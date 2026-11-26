@@ -1,0 +1,6 @@
+// Ustawienia podpisu. Uzupelnij DEVELOPMENT_TEAM (Xcode -> Settings -> Accounts, albo
+// developer.apple.com -> Membership -> Team ID) — albo wybierz zespol w Xcode
+// (Signing & Capabilities), wtedy ten plik moze zostac pusty.
+
+DEVELOPMENT_TEAM =
+PRODUCT_BUNDLE_IDENTIFIER = com.matura.app

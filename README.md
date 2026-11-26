@@ -10,7 +10,8 @@
 *Zwiastun (32 s) — kliknij obrazek, żeby obejrzeć na YouTube.*
 
 Gra do nauki angielskiego słownictwa, zbudowana wprost z dokumentu projektowego
-*Verbume — Verbum + Game*. Android, Kotlin, Jetpack Compose. Tryb CLASSIC z pełną progresją.
+*Verbume — Verbum + Game*. Kotlin Multiplatform i Compose Multiplatform: Android, a z tego
+samego kodu także iOS (w przygotowaniu — [`docs/IOS.md`](docs/IOS.md)). Tryb CLASSIC z pełną progresją.
 
 **Wersja 0.9.18** · 102 zestawy · 2084 hasła · 14 działów matury podstawowej
 
@@ -209,15 +210,17 @@ Minimalny Android: 7.0 (API 24). Aplikacja jest w orientacji pionowej.
 echo "sdk.dir=/sciezka/do/Android/Sdk" > local.properties
 
 ./gradlew :app:assembleDebug            # APK w app/build/outputs/apk/debug/
-./gradlew :app:testDebugUnitTest        # 483 testy
-./gradlew :app:testReleaseUnitTest      # 439 z nich, w konfiguracji wydania
+./gradlew :app:testDebugUnitTest        # 487 testów
+./gradlew :app:testReleaseUnitTest      # 443 z nich, w konfiguracji wydania
+./gradlew :app:compileKotlinIosArm64    # kod iOS — kompilacja także na Linuksie
 ```
 
 Android Studio: `File → Open` na katalogu repozytorium. Wymagany JDK 17 lub nowszy
-i Android SDK 36 (kod bajtowy powstaje pod Javę 17).
+i Android SDK 36 (kod bajtowy powstaje pod Javę 17). Aplikacja iOS buduje się tylko
+na macOS z Xcode — instrukcja w [`docs/IOS.md`](docs/IOS.md).
 
 **Dwa warianty testów uruchamiają różne zbiory, i to jest zamierzone.** Testy Compose
-i Robolectrica leżą w `app/src/testDebug/`, bo manifest testowy deklarujący
+i Robolectrica leżą w `app/src/androidUnitTestDebug/`, bo manifest testowy deklarujący
 `ComponentActivity` (`androidx.compose.ui:ui-test-manifest`) wchodzi tylko do wariantu
 debug. Wariant release składa się z inną scaloną konfiguracją, więc zielony debug nie
 dowodzi, że release się buduje — dlatego CI uruchamia oba.
@@ -238,7 +241,7 @@ sprawdza i przerywa, gdy cokolwiek się nie zgadza.
 
 ⚠️ **Ten wariant nie daje dziś działającego rozpoznawania offline.** Dostawca w
 `app/src/vosk/java/…/VoskVoiceInput.kt` jest kompletny, ale nikt go nie woła: ekran gry
-używa `rememberVoiceInput` z głównego źródła. Do podłączenia zostaje podmiana tego jednego
+używa `rememberGlos()`, które na Androidzie zwraca `rememberVoiceInput` z `androidMain`. Do podłączenia zostaje podmiana tego jednego
 wywołania w wariancie `vosk`. Dopóki jej nie ma, `-Pvosk=true` jedynie pogrubia paczkę
 z 17,7 MB do 99,5 MB. Bez tego kroku aplikacja buduje się normalnie, a głos idzie przez
 silniki systemowe — i to jest dzisiaj jedyna czynna droga głosu.
@@ -246,10 +249,10 @@ silniki systemowe — i to jest dzisiaj jedyna czynna droga głosu.
 ## Mapa kodu
 
 ```
-app/src/main/java/com/matura/app/
-  MainActivity.kt            punkt wejścia
+app/src/commonMain/kotlin/com/matura/app/     kod wspólny Androida i iOS
   model/Models.kt            zestawy, opcje, profil, wyniki, odznaki, postęp per słowo
   data/Repository.kt         zapis do JSON — atomowo, z kopią i kwarantanną
+  data/PlikiZapisu.kt        operacje na plikach pod zapisem (java.io / POSIX)
   data/BuiltInSets.kt        generowane zestawy słownictwa (nie edytuj ręcznie)
   game/Matching.kt           normalizacja i dopasowanie odpowiedzi
   game/GameEngine.kt         symulacja CLASSIC — czysty Kotlin, bez Androida
@@ -257,30 +260,41 @@ app/src/main/java/com/matura/app/
   learn/Srs.kt               pudełka powtórek i terminy
   learn/Sesja.kt             dzienna trasa nauki
   learn/Trudne.kt            dobór słów, które wygrywają z uczniem
-  learn/EntryId.kt           trwała tożsamość wpisu liczona z treści
+  learn/EntryId.kt           trwała tożsamość wpisu liczona z treści (własny SHA-256)
   learn/Podsumowanie.kt      liczby po rundzie (NIEPODŁĄCZONE — patrz niżej)
-  audio/Pronunciation.kt     nagrania z pakietu, TTS jako zapas
+  platform/Platforma.kt      czas, log, BuildInfo — expect/actual
+  audio/Pronunciation.kt     wymowa: nagrania z pakietu, synteza mowy jako zapas
+  ui/Platforma.kt            granica z systemem: grafika, dźwięk, głos, zgody
   ui/App.kt                  stos ekranów
   ui/PlayScreen.kt           plansza, rysowanie, pętla klatek
   ui/TrueFalseScreen.kt      ·  ui/MultipleChoiceScreen.kt  ·  ui/TimeAttackScreen.kt
   ui/DzisiejszaSesjaScreen.kt  ·  ui/TrudneSlowaScreen.kt
-  ui/VoiceInput.kt           drabinka silników mowy i strażnicy
+  ui/VoiceBar.kt             interfejs Glos i pasek trybu głosowego
   ui/VoicePolicy.kt          która droga głosu — czysta logika, bez Androida
-  ui/VoiceTest.kt            ·  ui/RawMicTest.kt      diagnostyka ścieżki głosu
   ui/Keyboard.kt             ograniczona klawiatura z dokumentu
   ui/Screens.kt              menu, zestawy, edytor, opcje, odznaki, wyniki
   ui/Common.kt               wspólne elementy (ScreenScaffold, InfoCard, przyciski)
   ui/Sprites.kt              rejestr sprite'ów, klatki animacji, kafelkowanie
+  ui/Px.kt                   lista grafik (generowana przez tools/gen-obrazy.py)
   ui/PixelFont.kt            renderer fontu bitmapowego font_8x8
+app/src/androidMain/kotlin/com/matura/app/    tylko Android
+  MainActivity.kt            punkt wejścia
+  ui/VoiceInput.kt           drabinka silników mowy i strażnicy
+  ui/VoiceTest.kt            ·  ui/RawMicTest.kt      diagnostyka ścieżki głosu
+  ui/Sound.kt                ·  ui/Platforma.android.kt  ·  data/PlikiJvm.kt
+app/src/iosMain/kotlin/com/matura/app/        tylko iOS (patrz docs/IOS.md)
 app/src/vosk/java/com/matura/app/ui/      kod wchodzący tylko z -Pvosk=true
-app/src/test/java/        439 testów, oba warianty — logika, zapis, migracje, głos
-app/src/testDebug/java/    44 testy Compose i Robolectrica (patrz wyżej)
+app/src/androidUnitTest/kotlin/        443 testy, oba warianty — logika, zapis, migracje, głos
+app/src/androidUnitTestDebug/kotlin/   44 testy Compose i Robolectrica (patrz wyżej)
+iosApp/                   aplikacja SwiftUI dla iOS, projekt XcodeGen
 tools/vosk-fetch.sh       odtworzenie modeli offline z paczek upstreamu
 tools/vosk-slim.py        odchudzanie modelu (dlaczego i jak — w nagłówku pliku)
+tools/ios-audio.sh        nagrania wymowy Ogg/Opus -> AAC dla iOS
+tools/gen-obrazy.py       lista grafik dla kodu wspólnego
 ```
 
 `GameEngine`, `Srs`, `Sesja`, `Trudne`, `Matching` i `VoicePolicy` celowo nie znają
-Androida ani Compose — dzięki temu mechanika i logika decyzji są testowane zwykłym
+Androida, iOS ani Compose — dzięki temu mechanika i logika decyzji są testowane zwykłym
 JUnitem, bez emulatora.
 
 **Niepodłączone (dwa miejsca):** `app/src/vosk/java/…/VoskVoiceInput.kt` — pełny dostawca

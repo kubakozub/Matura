@@ -13,7 +13,7 @@ Skrypt czyta hasla wprost z data/BuiltInSets.kt i normalizuje je DOKLADNIE tak j
 VoskGrammar.normalizeForGrammar w Kotlinie - jesli tamto sie zmieni, to musi zmienic sie tutaj.
 
 UZYCIE:
-    tools/vosk-oov.py                         # oba jezyki, modele z app/src/main/assets/vosk
+    tools/vosk-oov.py                         # oba jezyki, modele z app/src/vosk-assets/vosk (tools/vosk-fetch.sh)
     tools/vosk-oov.py --lista                 # same hasla, po jednym w linii (do wklejenia)
 """
 
@@ -23,8 +23,8 @@ import re
 import sys
 
 KORZEN = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ZESTAWY = os.path.join(KORZEN, "app/src/main/java/com/matura/app/data/BuiltInSets.kt")
-MODELE = os.path.join(KORZEN, "app/src/main/assets/vosk")
+ZESTAWY = os.path.join(KORZEN, "app/src/commonMain/kotlin/com/matura/app/data/BuiltInSets.kt")
+MODELE = os.path.join(KORZEN, "app/src/vosk-assets/vosk")
 
 # --- normalizacja: lustro VoskGrammar.normalizeForGrammar ---------------------------------
 ROZDZIELACZE = re.compile(r"[,;/]")

@@ -1,0 +1,65 @@
+# Projekt Xcode aplikacji Matura na iOS, generowany przez XcodeGen:
+#
+#     cd iosApp && ./setup.sh          # pierwszy raz (instaluje narzedzia, generuje projekt)
+#     xcodegen generate                # po zmianie tego pliku
+#
+# Plik .xcodeproj NIE jest w repozytorium — zrodlem prawdy jest ten plik.
+name: Matura
+
+options:
+  bundleIdPrefix: com.matura
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+  developmentLanguage: pl
+
+configFiles:
+  Debug: Configuration/Config.xcconfig
+  Release: Configuration/Config.xcconfig
+
+settings:
+  base:
+    # Wersja jak na Androidzie (app/build.gradle.kts: versionName / versionCode).
+    MARKETING_VERSION: "0.9.18"
+    CURRENT_PROJECT_VERSION: "35"
+
+targets:
+  Matura:
+    type: application
+    platform: iOS
+    sources:
+      - path: iosApp
+      # Grafiki pikselowe — TE SAME pliki co na Androidzie, bez kopii w repozytorium.
+      # Folder trafia do paczki jako "drawable-nodpi" (patrz iosMain/ui/Platforma.ios.kt).
+      - path: ../app/src/androidMain/res/drawable-nodpi
+        type: folder
+        buildPhase: resources
+      # Nagrania wymowy przekonwertowane z Ogg/Opus do AAC przez tools/ios-audio.sh.
+      - path: Generated/audio
+        type: folder
+        buildPhase: resources
+        optional: true
+    preBuildScripts:
+      - name: Nagrania wymowy (Ogg -> AAC)
+        script: |
+          "$SRCROOT/../tools/ios-audio.sh" --jesli-mozna
+        basedOnDependencyAnalysis: false
+      - name: Framework Kotlina (MaturaKit)
+        script: |
+          cd "$SRCROOT/.."
+          if [ -z "${JAVA_HOME:-}" ] && [ -x /usr/libexec/java_home ]; then
+            export JAVA_HOME="$(/usr/libexec/java_home -v 17 2>/dev/null || /usr/libexec/java_home)"
+          fi
+          ./gradlew :app:embedAndSignAppleFrameworkForXcode
+        basedOnDependencyAnalysis: false
+    settings:
+      base:
+        PRODUCT_NAME: Matura
+        INFOPLIST_FILE: iosApp/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        ENABLE_BITCODE: NO
+        FRAMEWORK_SEARCH_PATHS: "$(inherited) $(SRCROOT)/../app/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
+        OTHER_LDFLAGS: "$(inherited) -framework MaturaKit"

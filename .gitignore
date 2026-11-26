@@ -37,3 +37,14 @@ keystore.properties
 # Odtwarzane z paczek upstreamu przez tools/vosk-fetch.sh (wynik identyczny bajt
 # w bajt, sprawdzany skrotami z tools/vosk-models.sha256).
 app/src/vosk-assets/
+
+# iOS: projekt generuje XcodeGen z iosApp/project.yml, nagrania tools/ios-audio.sh
+iosApp/Matura.xcodeproj/
+iosApp/Generated/
+iosApp/build/
+xcuserdata/
+*.xcworkspace/xcuserdata/
+DerivedData/
+
+# Python
+__pycache__/

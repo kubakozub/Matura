@@ -1,10 +1,63 @@
 import java.util.Properties
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.multiplatform")
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.kotlin.plugin.serialization")
+    id("org.jetbrains.compose")
+}
+
+val zVoskiem = (project.findProperty("vosk") as String?)?.toBoolean() == true
+
+/**
+ * JEDEN MODUL, DWIE PLATFORMY.
+ *
+ *   src/commonMain   — gra, nauka (SRS), zapis, slownictwo, wszystkie ekrany Compose
+ *   src/androidMain  — MainActivity, rozpoznawanie mowy Androida, MediaPlayer/TTS, ToneGenerator
+ *   src/iosMain      — MainViewController, SFSpeechRecognizer, AVAudioPlayer/AVSpeechSynthesizer
+ *
+ * iOS dostaje framework MaturaKit, ktory dolacza projekt iosApp/ (XcodeGen). Budowanie
+ * i podpis wymagaja macOS z Xcode — patrz docs/IOS.md.
+ */
+kotlin {
+    compilerOptions {
+        // expect/actual na klasach (Sfx, Pronunciation, BuildInfo) — stabilne w praktyce, formalnie Beta.
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
+    androidTarget {
+        compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
+    }
+    listOf(iosX64(), iosArm64(), iosSimulatorArm64()).forEach { cel ->
+        cel.binaries.framework {
+            baseName = "MaturaKit"
+            isStatic = true
+        }
+    }
+
+    sourceSets {
+        commonMain.dependencies {
+            implementation(compose.runtime)
+            implementation(compose.foundation)
+            implementation(compose.material3)
+            implementation(compose.ui)
+            implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
+            implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
+            // LocalLifecycleOwner + ON_STOP (zejscie w tlo konczy nasluch) na obu platformach.
+            implementation("org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose:2.8.4")
+        }
+        androidMain.dependencies {
+            implementation("androidx.core:core-ktx:1.13.1")
+            implementation("androidx.activity:activity-compose:1.9.3")
+            implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+        }
+        // Wariant z rozpoznawaniem offline wnosi wlasne zrodla i testy (patrz android {} nizej).
+        if (zVoskiem) {
+            androidMain { kotlin.srcDir("src/vosk/java") }
+            getByName("androidUnitTest") { kotlin.srcDir("src/vosk/test/java") }
+        }
+    }
 }
 
 android {
@@ -29,8 +82,7 @@ android {
      * Kod Voska jest w obu paczkach; bez modeli sam zglasza, ze nie ma czym rozpoznawac
      * (VoskVoiceInput.maModel), wiec brak assetow nie jest awaria.
      */
-    val zModelamiOffline = (project.findProperty("vosk") as String?)?.toBoolean() == true
-    if (zModelamiOffline) {
+    if (zVoskiem) {
         // CZTERY architektury libvosk.so to 39 MB w paczce, a telefon uruchamia dokladnie jedna.
         // Zostaja te dwie, ktore wystepuja na prawdziwych telefonach. WYLACZNIE dla buildu
         // z Voskiem: w zwyklym wydaniu jedyna biblioteka natywna to libandroidx.graphics.path.so
@@ -38,8 +90,8 @@ android {
         // aplikacji urzadzenia x86_64 (Chromebooki, tablety) — Google Play filtruje po ABI.
         defaultConfig.ndk.abiFilters += listOf("arm64-v8a", "armeabi-v7a")
         sourceSets.getByName("main").assets.srcDir("src/vosk-assets")
-        sourceSets.getByName("main").java.srcDir("src/vosk/java")
-        sourceSets.getByName("test").java.srcDir("src/vosk/test/java")
+        // Zrodla i testy Voska dochodza w kotlin { sourceSets } — w module multiplatformowym
+        // kompilacje Kotlina skladaja zestawy zrodel Kotlina, nie java.srcDir z AGP.
     }
 
     androidResources {
@@ -80,10 +132,17 @@ android {
 
     buildTypes {
         release {
-            // R8 wylaczone swiadomie: wiekszosc rozmiaru to grafika PNG, ktorej
-            // i tak nie skurczy, a wlaczenie go bez testu na urzadzeniu grozi
-            // wywrotka dopiero u testerow. Reguly sa gotowe w proguard-rules.pro.
-            isMinifyEnabled = false
+            // R8 WLACZONE od 0.9.19. Do 0.9.18 bylo wylaczone z uzasadnieniem, ze "wiekszosc
+            // rozmiaru to grafika PNG" — audyt 2026-11-20 (perf-build) zmierzyl co innego: PNG to
+            // 66 kB, a nieobciety kod (dex) 19,4 MB, czyli 44% paczki. Ten sam kod po R8: 2,4 MB;
+            // pobranie z Google Play 14,1 MB -> ok. 8,6 MB. Zapis gry po R8 sprawdzony bajt w bajt
+            // (perf-build/evidence-log.txt: identyczne SHA-256 plikow zapisu z R8 i bez).
+            //
+            // PRZED WYSLANIEM DO PLAY: zainstaluj wydanie na telefonie i przejdz runde kazdego
+            // trybu, zapis, edytor zestawow, wymowe i tryb glosowy (docs/IOS.md -> "Kontrola
+            // wydania Androida"). R8 usuwa kod siegany przez refleksje, a to widac dopiero w dzialaniu.
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // brak keystore.properties -> paczka wychodzi niepodpisana,
             // do podpisania osobno (jarsigner) na maszynie, ktora ma klucz
@@ -103,10 +162,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
-    }
-
     buildFeatures {
         compose = true
         // BuildConfig.DEBUG bramkuje log sciezki glosowej: w buildzie debug chcemy pelny slad
@@ -122,19 +177,9 @@ android {
 }
 
 dependencies {
+    // Biblioteki Compose i serializacji sa w kotlin { sourceSets } wyzej. BOM zostaje
+    // WYLACZNIE dla narzedzi testowych Compose, ktore nie maja odpowiednika multiplatformowego.
     val composeBom = platform("androidx.compose:compose-bom:2024.10.01")
-    implementation(composeBom)
-
-    implementation("androidx.core:core-ktx:1.13.1")
-    implementation("androidx.activity:activity-compose:1.9.3")
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
-
-    implementation("androidx.compose.ui:ui")
-    implementation("androidx.compose.ui:ui-graphics")
-    implementation("androidx.compose.foundation:foundation")
-    implementation("androidx.compose.material3:material3")
-
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
 
     // ROZPOZNAWANIE MOWY OFFLINE (VoskVoiceInput). Wlasny mikrofon i wlasny dekoder, bez
     // android.speech.RecognitionService — patrz komentarz na gorze VoskVoiceInput.kt.
@@ -145,7 +190,7 @@ dependencies {
     // 0.3.47 nie dalaby sie wydac. Apache-2.0; ciagnie za soba net.java.dev.jna:jna:5.18.1.
     // Zaleznosc wchodzi TYLKO z -Pvosk=true, tak samo jak kod i modele: same biblioteki
     // natywne libvosk.so to 19 MB na dwa ABI, a bez modeli nie maja czego rozpoznawac.
-    if ((project.findProperty("vosk") as String?)?.toBoolean() == true) {
+    if (zVoskiem) {
         implementation("com.alphacephei:vosk-android:0.3.75")
     }
 
