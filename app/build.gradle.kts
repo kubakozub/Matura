@@ -52,10 +52,13 @@ kotlin {
             implementation("androidx.activity:activity-compose:1.9.3")
             implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
         }
-        // Wariant z rozpoznawaniem offline wnosi wlasne zrodla i testy (patrz android {} nizej).
+        // Wariant z rozpoznawaniem offline wnosi wlasne zrodla i testy (patrz android {} nizej);
+        // wariant domyslny spina rememberGlos() bezposrednio z silnikiem systemowym.
         if (zVoskiem) {
             androidMain { kotlin.srcDir("src/vosk/java") }
             getByName("androidUnitTest") { kotlin.srcDir("src/vosk/test/java") }
+        } else {
+            androidMain { kotlin.srcDir("src/bezVoska/kotlin") }
         }
     }
 }
@@ -76,11 +79,12 @@ android {
      * a nie domyslny tor. Dlatego modele leza w osobnym katalogu zrodel i wchodza do paczki
      * tylko na zadanie:
      *
-     *     ./gradlew assembleDebug                 -> 17,7 MB, silniki systemowe
-     *     ./gradlew assembleDebug -Pvosk=true     -> 99,5 MB, z rozpoznawaniem offline
+     *     ./gradlew assembleDebug                 -> ~17,6 MB debug / ~9,1 MB release, silniki systemowe
+     *     ./gradlew assembleDebug -Pvosk=true     -> z zapasowym rozpoznawaniem offline (GlosZapasowy + Vosk)
      *
-     * Kod Voska jest w obu paczkach; bez modeli sam zglasza, ze nie ma czym rozpoznawac
-     * (VoskVoiceInput.maModel), wiec brak assetow nie jest awaria.
+     * W wariancie z -Pvosk=true GlosZapasowy probuje najpierw silnika systemowego, a gdy na
+     * telefonie brak uslug mowy albo wszystkie milcza — plynnie przechodzi na VoskVoiceInput
+     * (jesli modele sa rozpakowane z src/vosk-assets i telefon nie jest low-RAM).
      */
     if (zVoskiem) {
         // CZTERY architektury libvosk.so to 39 MB w paczce, a telefon uruchamia dokladnie jedna.
@@ -107,8 +111,8 @@ android {
         applicationId = "com.matura.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = 35
-        versionName = "0.9.18"
+        versionCode = 36
+        versionName = "0.9.19"
 
     }
 
@@ -200,9 +204,6 @@ dependencies {
     testImplementation("androidx.test.ext:junit:1.2.1")
     testImplementation(composeBom)
     testImplementation("androidx.compose.ui:ui-test-junit4")
-    // Manifest testowy jest potrzebny OBU wariantom: Robolectric w testDebugUnitTest bierze go
-    // ze ścieżki debug, a testReleaseUnitTest z konfiguracji testowej. Sama zamiana debug->test
-    // wywraca 20 testów Compose, więc deklarujemy dwa razy.
+    // Manifest testowy (ComponentActivity) dla testow Compose/Robolectric w src/androidUnitTestDebug/.
     debugImplementation("androidx.compose.ui:ui-test-manifest")
-    testImplementation("androidx.compose.ui:ui-test-manifest")
 }

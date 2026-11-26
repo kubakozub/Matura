@@ -28,6 +28,7 @@ actual class Pronunciation(private val context: Context) {
     private var player: MediaPlayer? = null
     private var tts: TextToSpeech? = null
     private var ttsReady = false
+    private var pendingWord: String? = null
 
     /** word (lowercased) -> asset filename. Empty when the audio pack is absent. */
     private val index: Map<String, String> by lazy {
@@ -51,32 +52,46 @@ actual class Pronunciation(private val context: Context) {
     private fun playAsset(name: String) {
         runCatching {
             stop()
-            val fd = context.assets.openFd("$ASSET_DIR/$name")
-            player = MediaPlayer().apply {
-                setAudioAttributes(
+            val mp = MediaPlayer()
+            player = mp
+            context.assets.openFd("$ASSET_DIR/$name").use { fd ->
+                mp.setAudioAttributes(
                     AudioAttributes.Builder()
                         .setUsage(AudioAttributes.USAGE_MEDIA)
                         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                         .build()
                 )
-                setDataSource(fd.fileDescriptor, fd.startOffset, fd.length)
-                setOnCompletionListener { runCatching { it.release() }; if (player === this) player = null }
-                prepare()
-                start()
+                mp.setDataSource(fd.fileDescriptor, fd.startOffset, fd.length)
+                mp.setOnCompletionListener {
+                    runCatching { it.release() }
+                    if (player === it) player = null
+                }
+                mp.setOnErrorListener { m, _, _ ->
+                    runCatching { m.release() }
+                    if (player === m) player = null
+                    true
+                }
+                mp.prepare()
+                mp.start()
             }
-            fd.close()
         }.onFailure { stop() }
     }
 
     /** Fallback for words with no bundled clip — chiefly the player's own pasted lists. */
     private fun speak(word: String) {
         runCatching {
+            stop()
+            pendingWord = word
             if (tts == null) {
-                tts = TextToSpeech(context) { status ->
+                tts = TextToSpeech(context.applicationContext) { status ->
                     ttsReady = status == TextToSpeech.SUCCESS
-                    if (ttsReady) {
-                        runCatching { tts?.language = Locale.UK }
-                        runCatching { tts?.speak(word, TextToSpeech.QUEUE_FLUSH, null, UTTERANCE_ID) }
+                    val doPrzeczytania = pendingWord
+                    if (ttsReady && doPrzeczytania != null) {
+                        val wynikJezyka = runCatching { tts?.setLanguage(Locale.UK) }.getOrDefault(TextToSpeech.LANG_MISSING_DATA)
+                        if (wynikJezyka == TextToSpeech.LANG_MISSING_DATA || wynikJezyka == TextToSpeech.LANG_NOT_SUPPORTED) {
+                            runCatching { tts?.setLanguage(Locale.US) }
+                        }
+                        runCatching { tts?.speak(doPrzeczytania, TextToSpeech.QUEUE_FLUSH, null, UTTERANCE_ID) }
                     }
                 }
             } else if (ttsReady) {
@@ -86,14 +101,15 @@ actual class Pronunciation(private val context: Context) {
     }
 
     actual fun stop() {
+        pendingWord = null
         runCatching { player?.stop() }
         runCatching { player?.release() }
         player = null
+        runCatching { tts?.stop() }
     }
 
     actual fun release() {
         stop()
-        runCatching { tts?.stop() }
         runCatching { tts?.shutdown() }
         tts = null
         ttsReady = false
@@ -108,6 +124,6 @@ actual class Pronunciation(private val context: Context) {
 
 @Composable
 actual fun rememberPronunciation(): Pronunciation {
-    val kontekst = LocalContext.current
-    return remember(kontekst) { Pronunciation(kontekst) }
+    val appContext = LocalContext.current.applicationContext
+    return remember(appContext) { Pronunciation(appContext) }
 }

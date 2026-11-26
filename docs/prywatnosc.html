@@ -15,63 +15,52 @@ footer{margin-top:34px;padding-top:14px;border-top:1px solid #2B2F4A;font-size:1
 </style></head><body><main>
 
 <h1>POLITYKA PRYWATNO&#346;CI</h1>
-<p class="sub">Aplikacja <b>Matura</b> (com.matura.app) &middot; obowi&#261;zuje od 29 lipca 2026</p>
+<p class="sub">Aplikacja <b>Matura</b> (<code>com.matura.app</code>, Android i iOS) &middot; ostatnia aktualizacja: 16 wrze&#347;nia 2026</p>
 
 <div class="box">
-<p><b>Aplikacja nie zbiera &#380;adnych danych o u&#380;ytkowniku i nie wysy&#322;a niczego
-na zewn&#261;trz.</b> Nie jest to deklaracja intencji &mdash; aplikacja nie ma uprawnienia
-dost&#281;pu do internetu, wi&#281;c technicznie nie jest w stanie przes&#322;a&#263;
-&#380;adnej informacji.</p>
+<p><b>Gra dzia&#322;a na Twoim urz&#261;dzeniu.</b> Nie ma kont, logowania, reklam ani &#347;ledzenia.
+Aplikacja nie deklaruje uprawnienia dost&#281;pu do internetu (<code>INTERNET</code>), wi&#281;c sama nie mo&#380;e niczego wys&#322;a&#263;.</p>
 </div>
 
-<h2>Jakie dane s&#261; przetwarzane</h2>
-<p>Aplikacja zapisuje na urz&#261;dzeniu wy&#322;&#261;cznie to, co jest potrzebne do gry:</p>
+<h2>Co zapisujemy (tylko na urz&#261;dzeniu)</h2>
 <ul>
-<li>nazw&#281; gracza, je&#347;li zostanie wpisana (dowolny ci&#261;g znak&oacute;w, nie jest weryfikowana),</li>
-<li>ustawienia: liczb&#281; &#380;y&#263;, d&#378;wi&#281;k, tekstury, j&#281;zyk interfejsu, kierunek t&#322;umaczenia,</li>
-<li>zestawy s&#322;&oacute;wek utworzone przez u&#380;ytkownika,</li>
-<li>wyniki rozgrywek: punkty, poziom, liczb&#281; trafie&#324;, dat&#281; rozgrywki.</li>
+<li>nazw&#281; gracza, kt&oacute;r&#261; wpisujesz na starcie &mdash; pokazuje si&#281; przy Twoich wynikach,</li>
+<li>najlepsze wyniki i statystyki gry we wszystkich trybach,</li>
+<li>ustawienia (&#380;ycia, tempo, kierunek t&#322;umaczenia, j&#281;zyk, d&#378;wi&#281;k, klawiatura),</li>
+<li>zestawy s&#322;&oacute;wek, kt&oacute;re sam(a) dodasz,</li>
+<li>post&#281;p nauki (kt&oacute;re s&#322;owa znasz i kiedy wracaj&#261; do powt&oacute;rki),</li>
+<li>przerwan&#261; sesj&#281; &bdquo;Dzisiejsze 5 minut&rdquo;, &#380;eby da&#322;o si&#281; j&#261; wznowi&#263;.</li>
 </ul>
-<p>Wszystko to trafia do jednego pliku <code>matura.json</code> w prywatnym katalogu
-aplikacji na urz&#261;dzeniu. &#379;adna inna aplikacja nie ma do niego dost&#281;pu.</p>
+<p>Te dane le&#380;&#261; w prywatnym pliku <code>matura.json</code> w pami&#281;ci aplikacji i znikaj&#261; po jej odinstalowaniu
+(albo wyczyszczeniu danych aplikacji w ustawieniach systemu). Nie mamy do nich dost&#281;pu.</p>
 
-<h2>Czego aplikacja nie robi</h2>
+<h2>D&#378;wi&#281;k i wymowa</h2>
+<p>Efekty gry to proste tony liczone na urz&#261;dzeniu. Wymowa hase&#322; pochodzi z nagra&#324; do&#322;&#261;czonych do pakietu aplikacji &mdash;
+nic nie jest pobierane z sieci. Has&#322;a, kt&oacute;rych w tych nagraniach nie ma (na przyk&#322;ad z Twoich w&#322;asnych zestaw&oacute;w),
+czyta lektor systemowy telefonu: dostaje on sam tekst has&#322;a i to on decyduje, jak go wypowie.</p>
+
+<h2>Mikrofon i tryb g&#322;osowy</h2>
+<p>Tryb g&#322;osowy jest opcjonalny &mdash; mo&#380;esz zawsze gra&#263;, wpisuj&#261;c odpowiedzi z klawiatury. Je&#347;li go w&#322;&#261;czysz,
+aplikacja poprosi o zgod&#281; na mikrofon (<code>RECORD_AUDIO</code> na Androidzie; mikrofon i rozpoznawanie mowy na iOS).</p>
 <ul>
-<li>nie &#322;&#261;czy si&#281; z internetem &mdash; nie deklaruje uprawnienia <code>INTERNET</code>,</li>
-<li>nie zawiera reklam,</li>
-<li>nie zawiera analityki ani narz&#281;dzi &#347;ledz&#261;cych,</li>
-<li>nie korzysta z zewn&#281;trznych bibliotek reklamowych ani analitycznych,</li>
-<li>nie prosi o &#380;adne uprawnienia systemowe &mdash; ani o lokalizacj&#281;, ani o kontakty,
-    ani o aparat, ani o pliki,</li>
-<li>nie wymaga konta ani logowania,</li>
-<li>nie udost&#281;pnia niczego osobom trzecim, poniewa&#380; nie ma czego udost&#281;pni&#263;.</li>
+<li>Nie nagrywamy d&#378;wi&#281;ku i nie zapisujemy &#380;adnych plik&oacute;w audio &mdash; ani w czasie gry, ani poza ni&#261;. Wypowied&#378; idzie prosto do us&#322;ugi rozpoznawania mowy.</li>
+<li>Wypowied&#378; zamienia na tekst us&#322;uga rozpoznawania mowy zainstalowana w Twoim telefonie (na Androidzie najcz&#281;&#347;ciej Google lub producenta, na iOS us&#322;uga Apple; w wariancie offline &mdash; wbudowany model lokalny). Aplikacja dostaje sam tekst.</li>
+<li>Gdy korzystasz z us&#322;ugi systemowej, to ta us&#322;uga, a nie my, decyduje, GDZIE rozpozna Twoj&#261; wypowied&#378;: na urz&#261;dzeniu albo w swojej us&#322;udze sieciowej. W tym drugim przypadku wypowied&#378; trafia do dostawcy (najcz&#281;&#347;ciej Google lub Apple) i podlega JEGO polityce prywatno&#347;ci. Nie obiecujemy wi&#281;c, &#380;e d&#378;wi&#281;k nie opu&#347;ci telefonu &mdash; nie mamy nad tym kontroli.</li>
+<li>O rozpoznanie bez internetu prosimy tylko wtedy, gdy telefon potwierdzi pobrany model danego j&#281;zyka (na Androidzie 13 i nowszym albo przy zainstalowanym pakiecie dyktowania offline na iOS). Gdy silnik jej nie przyjmie albo zamilknie, ponawiamy rozpoznanie bez niej &mdash; i wtedy mo&#380;e ono p&oacute;j&#347;&#263; przez sie&#263;.</li>
+<li>To samo dotyczy systemowego okna dyktowania i mikrofonu na klawiaturze telefonu.</li>
+<li>Zgod&#281; na mikrofon cofniesz w <i>Ustawieniach systemu &rarr; Aplikacje &rarr; MATURA &rarr; Uprawnienia</i> (na iOS: <i>Ustawienia &rarr; Prywatno&#347;&#263; i ochrona</i>).</li>
 </ul>
 
-<h2>Usuwanie danych</h2>
-<p>Odinstalowanie aplikacji usuwa wszystkie zapisane dane. To samo daje
-<i>Ustawienia &rarr; Aplikacje &rarr; Matura &rarr; Pami&#281;&#263; &rarr; Wyczy&#347;&#263; dane</i>.
-Nie ma kopii poza urz&#261;dzeniem, wi&#281;c nie ma czego usuwa&#263; gdzie indziej.</p>
-
-<h2>Dzieci</h2>
-<p>Aplikacja nadaje si&#281; dla ka&#380;dej grupy wiekowej i nie zbiera danych od nikogo,
-w tym od dzieci.</p>
+<h2>Czego nie zbieramy</h2>
+<p>Adresu e-mail, lokalizacji, kontakt&oacute;w, zdj&#281;&#263;, identyfikator&oacute;w reklamowych. Brak reklam, analityki i bibliotek &#347;ledz&#261;cych.
+Nazwa gracza, kt&oacute;r&#261; wpisujesz, zostaje na telefonie &mdash; nigdzie jej nie wysy&#322;amy i nie musi by&#263; Twoim prawdziwym imieniem.</p>
 
 <h2>Demo przegl&#261;darkowe</h2>
-<p>Wersja dost&#281;pna pod adresem <a href="./">kubakozub.github.io/Matura</a> dzia&#322;a
-w ca&#322;o&#347;ci po stronie przegl&#261;darki. Zapisuje ustawienia, w&#322;asne zestawy
-i najlepszy wynik w pami&#281;ci lokalnej przegl&#261;darki (<code>localStorage</code>, klucze
-z przedrostkiem <code>matura_</code>). Te dane nigdzie nie s&#261; wysy&#322;ane
-i kasuje je wyczyszczenie danych witryny w przegl&#261;darce. Sam&#261; stron&#281; hostuje
-GitHub Pages, kt&oacute;ry &mdash; jak ka&#380;dy serwer &mdash; zapisuje techniczne logi
-&#380;&#261;da&#324;; podlegaj&#261; one
-<a href="https://docs.github.com/site-policy/privacy-policies/github-privacy-statement">polityce prywatno&#347;ci GitHuba</a>.</p>
-
-<h2>Zmiany</h2>
-<p>Je&#347;li aplikacja kiedykolwiek zacznie zbiera&#263; jakiekolwiek dane, ta strona
-zostanie zaktualizowana przed wydaniem takiej wersji, a data u g&oacute;ry zmieniona.</p>
+<p>Wersja dost&#281;pna pod adresem <a href="./">kubakozub.github.io/Matura</a> oraz <a href="https://matura.uk">matura.uk</a> dzia&#322;a
+w ca&#322;o&#347;ci po stronie przegl&#261;darki (<code>localStorage</code>, klucze z przedrostkiem <code>matura_</code>). Dane kasuje wyczyszczenie danych witryny.</p>
 
 <h2>Kontakt</h2>
-<p>Pytania dotycz&#261;ce prywatno&#347;ci: <b>jakubkozub1@gmail.com</b></p>
+<p>Pytania dotycz&#261;ce prywatno&#347;ci: <b>kuba1k@gmail.com</b></p>
 
 <footer>Matura &middot; kod &#378;r&oacute;d&#322;owy:
 <a href="https://github.com/kubakozub/Matura">github.com/kubakozub/Matura</a></footer>

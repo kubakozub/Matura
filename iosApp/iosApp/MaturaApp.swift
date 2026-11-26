@@ -18,7 +18,7 @@ struct ContentView: View {
             // Rysujemy od krawedzi do krawedzi — odstepy pod notch, pasek domowy i klawiature
             // liczy sam Compose (safeDrawingPadding), tak jak na Androidzie z enableEdgeToEdge.
             .ignoresSafeArea()
-            .background(Color(red: 0x0D / 255, green: 0x0F / 255, blue: 0x1A / 255))
+            .background(Color(red: Double(0x0D) / 255.0, green: Double(0x0F) / 255.0, blue: Double(0x1A) / 255.0))
     }
 }
 

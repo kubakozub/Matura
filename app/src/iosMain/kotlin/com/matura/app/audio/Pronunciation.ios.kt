@@ -6,10 +6,12 @@ import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.serialization.json.Json
 import platform.AVFAudio.AVAudioPlayer
 import platform.AVFAudio.AVAudioSession
+import platform.AVFAudio.AVAudioSessionCategoryOptionAllowBluetooth
 import platform.AVFAudio.AVAudioSessionCategoryOptionAllowBluetoothA2DP
 import platform.AVFAudio.AVAudioSessionCategoryOptionDefaultToSpeaker
 import platform.AVFAudio.AVAudioSessionCategoryOptionMixWithOthers
 import platform.AVFAudio.AVAudioSessionCategoryPlayAndRecord
+import platform.AVFAudio.AVAudioSessionCategoryPlayback
 import platform.AVFAudio.AVSpeechBoundary
 import platform.AVFAudio.AVSpeechSynthesisVoice
 import platform.AVFAudio.AVSpeechSynthesizer
@@ -26,14 +28,14 @@ import platform.Foundation.stringWithContentsOfFile
  * assets/audio na Androidzie, ale jako AAC (.m4a) — AVAudioPlayer nie odtwarza Ogg/Opus.
  * Konwersje robi tools/ios-audio.sh (ffmpeg); indeks slow -> plikow (index.json) jest wspolny.
  *
- * Inaczej niz na Androidzie: gdy nagrania brak w paczce (np. przed pierwsza konwersja),
+ * Gdy nagrania brak w paczce (np. wlasny zestaw ucznia albo przed pierwsza konwersja),
  * slowo czyta AVSpeechSynthesizer, zamiast milczec.
  */
 @OptIn(ExperimentalForeignApi::class)
 actual class Pronunciation internal constructor() {
 
     private var player: AVAudioPlayer? = null
-    private val synteza by lazy { AVSpeechSynthesizer() }
+    private var synteza: AVSpeechSynthesizer? = null
 
     /** slowo (male litery) -> nazwa pliku z assets/audio/index.json. */
     private val indeks: Map<String, String> by lazy {
@@ -59,7 +61,7 @@ actual class Pronunciation internal constructor() {
         val sciezka = NSBundle.mainBundle.pathForResource(plik.substringBeforeLast('.'), "m4a", "audio")
             ?: return false
         stop()
-        SesjaAudio.przygotuj()
+        SesjaAudio.przygotuj(nagrywanie = false)
         val p = AVAudioPlayer(contentsOfURL = NSURL.fileURLWithPath(sciezka), error = null)
         player = p
         p.prepareToPlay()
@@ -68,22 +70,26 @@ actual class Pronunciation internal constructor() {
 
     private fun czytaj(word: String) {
         runCatching {
-            SesjaAudio.przygotuj()
+            stop()
+            SesjaAudio.przygotuj(nagrywanie = false)
             val wypowiedz = AVSpeechUtterance.speechUtteranceWithString(word)
             wypowiedz.voice = AVSpeechSynthesisVoice.voiceWithLanguage("en-GB")
-            synteza.stopSpeakingAtBoundary(AVSpeechBoundary.AVSpeechBoundaryImmediate)
-            synteza.speakUtterance(wypowiedz)
+                ?: AVSpeechSynthesisVoice.voiceWithLanguage("en-US")
+            val s = synteza ?: AVSpeechSynthesizer().also { synteza = it }
+            s.stopSpeakingAtBoundary(AVSpeechBoundary.AVSpeechBoundaryImmediate)
+            s.speakUtterance(wypowiedz)
         }
     }
 
     actual fun stop() {
         runCatching { player?.stop() }
         player = null
+        runCatching { synteza?.stopSpeakingAtBoundary(AVSpeechBoundary.AVSpeechBoundaryImmediate) }
     }
 
     actual fun release() {
         stop()
-        runCatching { synteza.stopSpeakingAtBoundary(AVSpeechBoundary.AVSpeechBoundaryImmediate) }
+        synteza = null
     }
 }
 
@@ -91,27 +97,38 @@ actual class Pronunciation internal constructor() {
 actual fun rememberPronunciation(): Pronunciation = remember { Pronunciation() }
 
 /**
- * Jedna kategoria sesji audio dla calej aplikacji: odtwarzanie (wymowa, dzwieki) i nagrywanie
- * (tryb glosowy) bez przelaczania w trakcie rundy. DefaultToSpeaker — bez tego PlayAndRecord
- * gra przez sluchawke rozmowna; MixWithOthers — nie ucisza muzyki ucznia.
+ * Konfiguracja i reaktywacja sesji audio iOS.
+ *
+ * iOS sam dezaktywuje AVAudioSession po rozmowie telefonicznej, Siri, alarmie i po powrocie z tla,
+ * wiec `setActive(true)` musimy wolac za kazdym razem (a nie raz na cale zycie procesu).
+ * Do samego odtwarzania wymowy uzywamy `Playback`, a `PlayAndRecord` (z obsluga mikrofonow
+ * Bluetooth / AirPods oraz glosnika telefonu) wlaczamy dopiero wtedy, gdy startuje nagrywanie.
  */
 @OptIn(ExperimentalForeignApi::class)
 object SesjaAudio {
-    private var gotowa = false
-
-    fun przygotuj() {
-        if (gotowa) return
+    fun przygotuj(nagrywanie: Boolean = false): Boolean {
         val sesja = AVAudioSession.sharedInstance()
-        runCatching {
-            sesja.setCategory(
-                AVAudioSessionCategoryPlayAndRecord,
-                withOptions = AVAudioSessionCategoryOptionDefaultToSpeaker or
-                    AVAudioSessionCategoryOptionAllowBluetoothA2DP or
-                    AVAudioSessionCategoryOptionMixWithOthers,
-                error = null,
-            )
-            sesja.setActive(true, error = null)
-            gotowa = true
-        }
+        return runCatching {
+            val okKategoria = if (nagrywanie) {
+                sesja.setCategory(
+                    AVAudioSessionCategoryPlayAndRecord,
+                    withOptions = AVAudioSessionCategoryOptionDefaultToSpeaker or
+                        AVAudioSessionCategoryOptionAllowBluetooth or
+                        AVAudioSessionCategoryOptionAllowBluetoothA2DP or
+                        AVAudioSessionCategoryOptionMixWithOthers,
+                    error = null,
+                )
+            } else if (sesja.category != AVAudioSessionCategoryPlayAndRecord) {
+                sesja.setCategory(
+                    AVAudioSessionCategoryPlayback,
+                    withOptions = AVAudioSessionCategoryOptionMixWithOthers,
+                    error = null,
+                )
+            } else {
+                true
+            }
+            val okAktywna = sesja.setActive(true, error = null)
+            okKategoria && okAktywna
+        }.getOrDefault(false)
     }
 }

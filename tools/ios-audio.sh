@@ -39,7 +39,9 @@ for f in "$SRC"/*.ogg; do
     razem=$((razem + 1))
     cel="$OUT/$(basename "$f" .ogg).m4a"
     if [ -s "$cel" ] && [ "$cel" -nt "$f" ]; then continue; fi
-    ffmpeg -nostdin -loglevel error -y -i "$f" -vn -ac 1 -ar 24000 -c:a aac -b:a 32k -movflags +faststart "$cel"
+    tmp="$cel.tmp.m4a"
+    ffmpeg -nostdin -loglevel error -y -i "$f" -vn -ac 1 -ar 24000 -c:a aac -b:a 32k -movflags +faststart "$tmp"
+    mv -f "$tmp" "$cel"
     nowe=$((nowe + 1))
 done
 

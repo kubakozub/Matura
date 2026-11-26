@@ -8,16 +8,29 @@ import com.matura.app.model.WordSet
 /**
  * Wbudowane zestawy: slownictwo pod zakres tematyczny matury podstawowej,
  * podzielone na male zestawy po ok. 20 hasel - tyle mniej wiecej przerabia sie
- * w jednej rozgrywce, wiec powtorki dziejy sie same.
+ * w jednej rozgrywce, wiec powtorki dzieja sie same.
  *
- * Regula obowiazujaca kazda pozycje: haslo i tlumaczenie maja najwyzej dwa slowa.
- * 102 zestawow, 2084 hasel. Plik generowany - nie edytuj recznie.
+ * Kazde haslo angielskie ma najwyzej dwa slowa, a kazdy wariant tlumaczenia miesci
+ * sie w budzecie 25 znakow i 4 slow (patrz BuiltInSetsTest).
+ * 102 zestawow, 2084 hasel. Plik generowany - nie edytuj recznie slownictwa.
  */
 object BuiltInSets {
 
     /** Stale id zestawu losowego - dzieki niemu wszystkie losowe partie trafiaja
      *  do jednego rankingu, mimo ze kazda ma inne slowa. */
     const val MIX_ID = "mix-all"
+
+    /** Pula unikalnych hasel ze wszystkich dzialow, wyliczona raz (oszczedza ~411 kB przy kazdym losowaniu). */
+    private val UNIQUE_POOL: List<Entry> by lazy {
+        val pool = LinkedHashMap<String, Entry>()
+        for (set in all()) {
+            for (e in set.entries) {
+                val key = com.matura.app.game.Matching.normalize(e.term)
+                if (key.isNotEmpty()) pool.getOrPut(key) { e }
+            }
+        }
+        pool.values.toList()
+    }
 
     /**
      * Zestaw przekrojowy: slowa losowane ze WSZYSTKICH dzialow. Powstaje na nowo
@@ -28,14 +41,7 @@ object BuiltInSets {
      * miedzy dzialami (np. "healthy" w Zdrowiu i w Zywieniu).
      */
     fun randomMix(count: Int = 40, seed: Long = nanoTime()): WordSet {
-        val pool = LinkedHashMap<String, com.matura.app.model.Entry>()
-        for (set in all()) {
-            for (e in set.entries) {
-                val key = com.matura.app.game.Matching.normalize(e.term)
-                if (key.isNotEmpty()) pool.getOrPut(key) { e }
-            }
-        }
-        val picked = pool.values.toList().shuffled(kotlin.random.Random(seed)).take(count)
+        val picked = UNIQUE_POOL.shuffled(kotlin.random.Random(seed)).take(count)
         return WordSet(
             id = MIX_ID,
             title = "Losowanie ze wszystkich działów",
@@ -3148,8 +3154,10 @@ object BuiltInSets {
         ),
     )
 
-    fun all(): List<WordSet> = listOf(
-        set000(),
+    /** Katalog wyliczony raz i wspoldzielony w pamieci (WordSet i Entry sa niemutowalne). */
+    private val ALL: List<WordSet> by lazy {
+        listOf(
+            set000(),
         set001(),
         set002(),
         set003(),
@@ -3251,5 +3259,8 @@ object BuiltInSets {
         set099(),
         set100(),
         set101(),
-    )
+        )
+    }
+
+    fun all(): List<WordSet> = ALL
 }

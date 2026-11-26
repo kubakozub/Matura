@@ -2,31 +2,18 @@ package com.matura.app.ui
 
 import com.matura.app.platform.currentTimeMillis
 
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -34,6 +21,13 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -47,14 +41,26 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.matura.app.platform.BuildInfo as BuildConfig
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.matura.app.game.Crate
 import com.matura.app.game.FlashKind
 import com.matura.app.game.GameConfig
@@ -62,26 +68,26 @@ import com.matura.app.game.GameEngine
 import com.matura.app.game.GameSnapshot
 import com.matura.app.game.LearningEvent
 import com.matura.app.game.Matching
+import com.matura.app.game.Monster
 import com.matura.app.game.SubmitResult
+import com.matura.app.game.VoiceMatch
 import com.matura.app.learn.Attempt
 import com.matura.app.learn.Srs
+import com.matura.app.model.Direction
+import com.matura.app.model.Entry
 import com.matura.app.model.Options
 import com.matura.app.model.ScoreRecord
 import com.matura.app.model.TaskKind
+import com.matura.app.model.UiLanguage
 import com.matura.app.model.WordProgress
 import com.matura.app.model.WordSet
+import com.matura.app.platform.BuildInfo as BuildConfig
+import kotlinx.coroutines.delay
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.min
 import kotlin.math.roundToInt
-import com.matura.app.game.VoiceMatch
-import com.matura.app.model.Direction
-import com.matura.app.model.UiLanguage
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import kotlinx.coroutines.delay
 import kotlin.math.sin
 
 // ---- napisy i reguly ekranu ------------------------------------------------
@@ -112,31 +118,38 @@ fun opisStanuMikrofonu(stan: VoiceStan, lang: UiLanguage): String = when (stan) 
 /**
  * Czy wolno teraz wstrzymac runde "z urzedu" — po awarii drogi glosowej albo przy zejsciu
  * aplikacji w tlo.
- *
- * Awaria mikrofonu nie jest odpowiedzia ucznia. Potwor, ktory dochodzi do dziala, gdy uczen
- * czyta komunikat o bledzie i przesiada sie na klawiature, zabiera zycie za usterke silnika
- * mowy — a brief mowi wprost, ze brak transkrypcji nie jest dowodem niewiedzy. Zatrzymujemy
- * wiec plansze, ale tylko wtedy, gdy jest co zatrzymywac: przy wlasnej pauzie ucznia nie ma
- * czego zmieniac, a po koncu rundy pauza tylko zablokowalaby ekran wyniku.
  */
 fun wstrzymacRunde(paused: Boolean, gameOver: Boolean): Boolean = !paused && !gameOver
 
 /**
  * Podpis po awarii drogi glosowej (wyczerpana drabinka silnikow, brak okna systemowego).
- *
- * Bez "gra stoi": pauza po awarii konczy sie przy pierwszym klawiszu, wiec zdanie o wstrzymaniu
- * byloby falszywe pol sekundy pozniej. Sam fakt przerwy widac na planszy i na przycisku pauzy;
- * podpis mowi to, co zostaje prawda takze po wznowieniu — co uczen ma teraz zrobic.
  */
 fun podpisAwariiMikrofonu(lang: UiLanguage): String =
     t("Mikrofon zawiódł — wpisz odpowiedź", "Mic failed — type your answer", lang)
 
 /**
- * Podpis po odmowie zgody na mikrofon. Zastepuje [Str.micDenied] ("bez zgody tryb glosowy nie
- * zadziala"), bo tamto zdanie zostawia ucznia przed wstrzymana plansza bez zadnej dalszej drogi.
+ * Podpis po odmowie zgody na mikrofon.
  */
 fun podpisBrakuMikrofonu(lang: UiLanguage): String =
     t("Bez mikrofonu — wpisz odpowiedź", "No mic — type your answer", lang)
+
+private class FrameHolder(
+    var snap: GameSnapshot,
+    var monsterIds: List<Long> = emptyList(),
+    var crateIds: List<Long> = emptyList(),
+)
+
+private fun sameBoardIds(
+    monsters: List<Monster>,
+    crates: List<Crate>,
+    prevM: List<Long>,
+    prevC: List<Long>,
+): Boolean {
+    if (monsters.size != prevM.size || crates.size != prevC.size) return false
+    for (i in monsters.indices) if (monsters[i].id != prevM[i]) return false
+    for (i in crates.indices) if (crates[i].id != prevC[i]) return false
+    return true
+}
 
 @Composable
 fun PlayScreen(
@@ -146,41 +159,17 @@ fun PlayScreen(
     playerName: String,
     onExit: () -> Unit,
     onFinished: (ScoreRecord) -> Unit,
-    // Zmiana opcji z poziomu gry (awaryjne wlaczenie klawiatury telefonu). Idzie ta sama
-    // droga co ekran OPCJE, wiec zapis jest trwaly; domyslnie pusta — testy i podglad
-    // nie musza niczego podawac.
     onOptionsChange: (Options) -> Unit = {},
-    /**
-     * Historia nauki (SaveData.progress) — zwykle dane, nie repozytorium: ekran gry nie ma
-     * czytac z dysku, a silnik ma zostac testowalny bez Androida.
-     *
-     * PUSTA MAPA znaczy GRA O REKORD: slowa leca losowo, dokladnie jak przed wprowadzeniem
-     * harmonogramu. Mapa niepusta wlacza dobor z powtorek. Wartosc domyslna jest wiec takze
-     * zgodnoscia wstecz: wolajacy, ktory jeszcze nie podaje historii, dostaje zachowanie
-     * sprzed tej zmiany, a nie polowicznie wlaczona nauke.
-     */
     progress: Map<String, WordProgress> = emptyMap(),
-    /**
-     * Dzien harmonogramu w chwili wejscia do gry (Srs.dayOf). Parametr, a nie odczyt zegara
-     * w srodku silnika: caly harmonogram ma byc testowalny na granicy doby — patrz Srs.
-     */
     today: Int = Srs.dayOf(currentTimeMillis()),
-    /**
-     * Zapis jednej proby (Repository.recordAttempt). Domyslnie pusty, bo ekran ma dzialac
-     * takze tam, gdzie nikt postepu nie zbiera — w podgladzie i w testach Compose.
-     */
-    /**
-     * BEZ WARTOSCI DOMYSLNEJ — celowo. Gdy ten parametr mial domyslne nic-nie-rob, App.kt
-     * po prostu go nie podawal: kompilacja i testy byly zielone, a postep nauki nie zapisywal
-     * sie w ogole. Wymagany parametr sprawia, ze kazde nowe wywolanie ekranu musi rozstrzygnac,
-     * co zrobic z proba — a zapomnienie konczy sie bledem kompilacji, nie cicha strata danych.
-     */
     onAttempt: (Attempt) -> Unit,
+    targetKills: Int = 0,
+    onPopraw: ((List<Entry>) -> Unit)? = null,
 ) {
     var restarts by remember { mutableIntStateOf(0) }
-    // Systemowy back = czyste wyjscie do menu (bez cichego gubienia rundy na SetPick).
+    // Systemowy back = czyste wyjscie (bez cichego gubienia rundy na SetPick).
     BackHandler { onExit() }
-    val engine = remember(set.id, restarts, options.lives, options.direction, options.speed) {
+    val engine = remember(set.id, set.entries, restarts, options.lives, options.direction, options.speed, targetKills) {
         GameEngine(
             set = set,
             config = GameConfig(
@@ -190,96 +179,118 @@ fun PlayScreen(
                 // progress i today CELOWO nie sa kluczami remember. Plan rundy ma stac w
                 // miejscu od pierwszego do ostatniego potworka; gdyby byly kluczami, kazda
                 // poprawna odpowiedz (a wiec zapis postepu i nowa mapa) tworzylaby NOWY
-                // silnik i kasowala trwajaca gre. Przekroczenie polnocy UTC — tak samo.
+                // silnik i kasowala trwajaca gre.
                 progress = progress,
                 today = today,
+                targetKills = targetKills,
             ),
         )
     }
-    var snap by remember(engine) { mutableStateOf(engine.snapshot()) }
-    var highlighted by remember(engine) { mutableStateOf(emptySet<Long>()) }
-    var highlightedCrates by remember(engine) { mutableStateOf(emptySet<Long>()) }
+
+    val slad = rememberSladRundy(restarts, progress, today, onAttempt)
+
+    // Stan klatki czytany WYLACZNIE wewnatrz Canvas — ruch potworkow 60/120 Hz nie rekomponuje
+    // paska glosu ani 31 klawiszy klawiatury.
+    val frameHolder = remember(engine) { FrameHolder(engine.snapshot()) }
+    val frameTick = remember(engine) { mutableIntStateOf(0) }
+    val muzzleState = remember(engine) { mutableFloatStateOf(0f) }
+
+    var typedState by remember(engine) { mutableStateOf(engine.typed) }
+    var cursorState by remember(engine) { mutableIntStateOf(engine.cursor) }
+    var flashState by remember(engine) { mutableStateOf<FlashKind?>(null) }
+    var gameOverState by remember(engine) { mutableStateOf(engine.gameOver) }
+    var endSnap by remember(engine) { mutableStateOf<GameSnapshot?>(if (engine.gameOver) frameHolder.snap else null) }
     var paused by remember(engine) { mutableStateOf(false) }
     var reported by remember(engine) { mutableStateOf(false) }
-    var muzzle by remember(engine) { mutableFloatStateOf(0f) }
+
+    // Zbior (znormalizowany prompt, czy TERM_TO_DEF) obecny na planszy — zmienia sie tylko przy
+    // spawnie albo trafieniu (co kilka sekund), a nie w kazdej klatce.
+    var boardTargets by remember(engine) { mutableStateOf<List<Pair<String, Boolean>>>(emptyList()) }
+    var boardMonsterAnswers by remember(engine) { mutableStateOf<List<String>>(emptyList()) }
 
     val sprites = rememberSprites()
+    val bgCache = remember { TiledBackgroundCache() }
     val font = rememberPixelFont()
     val sfx = remember { Sfx() }
     DisposableEffect(Unit) { onDispose { sfx.release() } }
 
     var lastFlash by remember(engine) { mutableStateOf<FlashKind?>(null) }
 
-    // Domkniecie zapisu bierzemy ZAWSZE z ostatniego zlozenia - z tego samego powodu, co przy
-    // onExhausted nizej: petla klatek zyje dluzej niz jedno zlozenie, a wolajacy sklada lambde
-    // od nowa po kazdym odswiezeniu danych. Bez tego proby szlyby do domkniecia sprzed zapisu.
-    val zapiszNow by rememberUpdatedState(onAttempt)
+    fun syncInput() {
+        if (typedState != engine.typed) typedState = engine.typed
+        if (cursorState != engine.cursor) cursorState = engine.cursor
+    }
 
-    /**
-     * Jedna obserwacja gry -> jedna proba w harmonogramie.
-     *
-     * Rodzaj zadania w CLASSIC to ZAWSZE przypomnienie: uczen produkuje odpowiedz sam,
-     * z klawiatury albo glosem, i nie wybiera jej sposrod podanych. Od tego zalezy sufit
-     * awansu (Srs.ceilingFor), wiec nie jest to kosmetyka — z ROZPOZNANIEM slowo nigdy nie
-     * wyszloby z pudelka 1.
-     */
+    fun syncBoardIfChanged(live: GameSnapshot) {
+        if (!sameBoardIds(live.monsters, live.crates, frameHolder.monsterIds, frameHolder.crateIds)) {
+            frameHolder.monsterIds = live.monsters.map { it.id }
+            frameHolder.crateIds = live.crates.map { it.id }
+            boardMonsterAnswers = live.monsters.flatMap { it.answers }
+            boardTargets = buildList {
+                for (m in live.monsters) add(Matching.normalize(m.prompt) to (m.direction == Direction.TERM_TO_DEF))
+                for (c in live.crates) add(Matching.normalize(c.prompt) to (c.direction == Direction.TERM_TO_DEF))
+            }.distinct()
+        }
+    }
+
     fun zapiszProbe(zdarzenie: LearningEvent) {
-        zapiszNow(
+        slad.zanotuj(
             Attempt(
                 entryId = zdarzenie.entryId,
                 direction = zdarzenie.direction,
                 task = TaskKind.PRZYPOMNIENIE,
                 outcome = zdarzenie.outcome,
-                // Znacznik jednorazowosci musi byc unikalny takze MIEDZY rundami i po
-                // restarcie (WordProgress.lastAttemptId przezywa zapis), a silnik gry liczy
-                // proby od zera przy kazdej rundzie — sam numer powtorzylby sie w nastepnej
-                // grze i awans przepadlby jako "juz przetworzony". Czas dokladamy wiec tutaj,
-                // w warstwie, ktora ma prawo znac zegar.
                 id = zdarzenie.entryId + "#" + currentTimeMillis() + "#" + zdarzenie.nr,
             )
         )
     }
 
-    LaunchedEffect(engine, paused) {
-        if (paused) return@LaunchedEffect
+    LaunchedEffect(engine, paused, gameOverState) {
+        if (paused || gameOverState) return@LaunchedEffect
         var last = 0L
         while (true) {
             withFrameNanos { now ->
                 if (last != 0L) {
                     val dt = ((now - last) / 1_000_000_000.0).toFloat().coerceIn(0f, 0.05f)
                     engine.tick(dt)
-                    if (muzzle > 0f) muzzle -= dt
+                    if (muzzleState.floatValue > 0f) {
+                        muzzleState.floatValue = (muzzleState.floatValue - dt).coerceAtLeast(0f)
+                    }
                 }
                 last = now
-                snap = engine.snapshot()
-                highlighted = engine.highlightedIds()
-                highlightedCrates = engine.highlightedCrateIds()
+                val live = engine.snapshot()
+                frameHolder.snap = live
+                frameTick.intValue++
+                syncInput()
+                if (flashState != live.flash) flashState = live.flash
+                syncBoardIfChanged(live)
+                if (live.gameOver && !gameOverState) {
+                    endSnap = live
+                    gameOverState = true
+                }
             }
-            // Zdarzenia nauki odbieramy PO klatce, nie w jej domknieciu. Dwa powody: zapis idzie
-            // na dysk (Repository), a takiej pracy nie wklada sie w chwile, w ktorej liczy sie
-            // plynnosc planszy; a gdy petla zostanie tu przerwana (pauza, wyjscie), zdarzenia
-            // czekaja dalej w silniku, zamiast zniknac miedzy odebraniem a zapisem.
             for (p in engine.takeLearningEvents()) zapiszProbe(p)
         }
     }
 
-    LaunchedEffect(snap.flash) {
-        val f = snap.flash
+    LaunchedEffect(flashState) {
+        val f = flashState
         if (f != null && f != lastFlash) sfx.play(f, options.soundEnabled)
         lastFlash = f
     }
 
-    LaunchedEffect(snap.gameOver) {
-        if (snap.gameOver && !reported) {
+    LaunchedEffect(gameOverState) {
+        if (gameOverState && !reported) {
             reported = true
+            val finalSnap = endSnap ?: engine.snapshot().also { endSnap = it }
             onFinished(
                 ScoreRecord(
                     playerName = playerName,
                     setTitle = set.title,
-                    score = snap.score,
-                    level = snap.level,
-                    bestStreak = snap.bestStreak,
-                    kills = snap.kills,
+                    score = finalSnap.score,
+                    level = finalSnap.level,
+                    bestStreak = finalSnap.bestStreak,
+                    kills = finalSnap.kills,
                     playedAt = currentTimeMillis(),
                 )
             )
@@ -291,45 +302,29 @@ fun PlayScreen(
     fun submit() {
         if (paused) return
         val r = engine.submit()
-        if (r is SubmitResult.Fired) muzzle = 0.11f
-        // Zaliczona i chybiona odpowiedz sa zdarzeniami nauki. Odbieramy je TUTAJ, a nie
-        // dopiero w najblizszej klatce, bo klatki potrafia stanac (pauza po awarii mikrofonu,
-        // zejscie w tlo, koniec rundy) — a to, ze uczen odpowiedzial, wydarzylo sie mimo to.
+        if (r is SubmitResult.Fired) muzzleState.floatValue = 0.11f
+        val live = engine.snapshot()
+        frameHolder.snap = live
+        frameTick.intValue++
+        syncInput()
+        if (flashState != live.flash) flashState = live.flash
+        syncBoardIfChanged(live)
+        if (live.gameOver && !gameOverState) {
+            endSnap = live
+            gameOverState = true
+        }
         for (p in engine.takeLearningEvents()) zapiszProbe(p)
     }
 
     // ---- tryb glosowy -------------------------------------------------------
-    // Celnosc siedzi w VoiceMatch: slownik na planszy jest zamkniety, wiec zamiast
-    // pytac "czy transkrypt rowna sie odpowiedzi" szukamy najblizszej z kilkunastu.
     val voice = rememberGlos()
     val lang = options.uiLanguage
     var voiceMsg by remember(engine) { mutableStateOf("") }
     var lastSpoken by remember(engine) { mutableStateOf("") }
-    /**
-     * Numer wypowiedzi, ktora zaliczyla [lastSpoken]. Do 0.9.11 stalo tu okno 700 ms od
-     * poprzedniego trafienia i to ono mialo pilnowac, zeby jedna wypowiedz nie punktowala dwa
-     * razy. Odstep miedzy wynikiem czesciowym a koncowym TEJ SAMEJ wypowiedzi zalezy jednak od
-     * silnika i od ciszy po slowie - bywa dluzszy niz 700 ms (wtedy slowo liczylo sie dwa razy)
-     * albo krotszy niz przerwa miedzy dwoma osobnymi "kolano" (wtedy drugie nie liczylo sie
-     * wcale). Numer przebiegu rozstrzyga to bez zegara: patrz VoiceInput.wypowiedz.
-     */
     var lastSpokenWypowiedz by remember(engine) { mutableIntStateOf(0) }
-    /**
-     * Osobna, UJEMNA numeracja dla systemowego okna dyktowania - ono nie przechodzi przez
-     * VoiceInput, wiec nie ma numeru przebiegu. Bez tego dwa kolejne dyktowania tego samego
-     * slowa dzielilyby numer 0 i drugie przepadaloby jako "ta sama wypowiedz".
-     */
     var oknoWypowiedz by remember(engine) { mutableIntStateOf(0) }
-    /**
-     * Jezyk, w ktorym silnik NAPRAWDE transkrybuje biezacy nasluch — ustalany w chwili startu
-     * i podawany dalej do dopasowania. Liczenie go na nowo przy kazdej wypowiedzi rozjezdzalo sie
-     * z silnikiem w trybie losowym: plansza zmienia sklad w trakcie rundy, wiec silnik moglby
-     * transkrybowac en-US, a dopasowanie punktowac juz po polsku.
-     */
     var jezykNasluchuPolski by remember(engine) { mutableStateOf(true) }
 
-    // Odpowiedzi zestawu po obu stronach, znormalizowane dokladnie tak samo jak te, ktore
-    // GameEngine kladzie na plansze. Sluza WYLACZNIE wyborowi jezyka dla silnika mowy.
     val polskieOdpowiedzi = remember(set) {
         set.entries.flatMap { Matching.acceptedAnswers(it.definition) }.toSet()
     }
@@ -337,20 +332,6 @@ fun PlayScreen(
         set.entries.flatMap { Matching.acceptedAnswers(it.term) }.toSet()
     }
 
-    // Jezyk ODPOWIEDZI, nie pytania — to on idzie do silnika mowy jako EXTRA_LANGUAGE.
-    //
-    // Przy kierunku LOSOWYM GameEngine losuje kierunek dla kazdego wiersza osobno, wiec na planszy
-    // leza jednoczesnie odpowiedzi polskie i angielskie, a silnik przyjmuje tylko jeden jezyk.
-    // Do 0.9.10 rozstrzygal to ksztalt slowa i dla zestawu bez dwuznakow ("plecy", "kolano",
-    // "glowa") wychodzil ANGIELSKI. Teraz liczymy, ktora strona zestawu przewaza na planszy;
-    // zgadywanka zostaje na remis.
-    //
-    // UWAGA, zeby nie zamknac sprawy przedwczesnie: ta galaz dotyczy WYLACZNIE Direction.RANDOM.
-    // Kierunek domyslny to TERM_TO_DEF (angielski -> polski), gdzie jezyk bierze sie wprost
-    // z kierunku i pl-PL szlo do silnika juz w 0.9.10. Zgloszenia z Motoroli ta poprawka wiec
-    // NIE tlumaczy, dopoki nie wiemy, ze uzytkownik gral w trybie losowym — rozstrzyga to
-    // kierunek zapisany w dzienniku (nakladka diagnostyczna / logcat -s MaturaVoice) albo
-    // raport z ekranu OPCJE -> Test mowy.
     fun answeringPolish(): Boolean = when (options.direction) {
         Direction.DEF_TO_TERM -> false
         Direction.TERM_TO_DEF -> true
@@ -371,11 +352,22 @@ fun PlayScreen(
         }
     }.map { it.trim() }.filter { it.length > 1 }.distinct()
 
-    /**
-     * @param wypowiedz numer przebiegu rozpoznawania, z ktorego pochodzi ten wynik. Wynik
-     *        czesciowy i koncowy tej samej wypowiedzi maja ten sam numer, a spozniony wynik
-     *        poprzedniego cyklu - numer sprzed restartu; obie sytuacje maja dac jedno zaliczenie.
-     */
+    // Surowe slowa docelowe obecnych na planszy potworkow i skrzyn (z zachowaniem polskich znakow
+    // diakrytycznych dla gramatyki Vosk).
+    val rawBoardWords = remember(set, boardTargets) {
+        if (boardTargets.isEmpty()) emptyList()
+        else buildList {
+            for ((promptNorm, wprzod) in boardTargets) {
+                for (e in set.entries) {
+                    val p = if (wprzod) e.term else e.definition
+                    if (Matching.normalize(p) == promptNorm) {
+                        add((if (wprzod) e.definition else e.term).trim())
+                    }
+                }
+            }
+        }.filter { it.length > 1 }.distinct()
+    }
+
     fun onHeard(alternatives: List<String>, isFinal: Boolean, wypowiedz: Int) {
         if (paused) return
         val live = engine.snapshot()
@@ -383,11 +375,8 @@ fun PlayScreen(
         val board = (live.monsters.flatMap { it.answers } + live.crates.flatMap { it.answers }).distinct()
         if (board.isEmpty()) return
         val result = VoiceMatch.match(alternatives, board, jezykNasluchuPolski)
-        // Wynik czesciowy przyjmujemy tylko, gdy jest naprawde pewny - inaczej
-        // czekamy na koncowy, zeby nie strzelac w polowie slowa.
         if (!isFinal && result.best.score < 0.9) return
         if (!result.accepted) {
-            // Cudzyslow otwierajacy zalezy od jezyka interfejsu: polski „, angielski “; zamykajacy jest wspolny.
             if (isFinal) voiceMsg = t("\u201E", "\u201C", lang) + alternatives.first().trim() + "\u201D"
             return
         }
@@ -395,37 +384,27 @@ fun PlayScreen(
         if (!zaliczycWypowiedz(answer, lastSpoken, wypowiedz, lastSpokenWypowiedz)) return
         lastSpoken = answer
         lastSpokenWypowiedz = wypowiedz
-        engine.clearTyped()
-        for (ch in answer) engine.type(ch)
+        engine.setTyped(answer)
+        syncInput()
         submit()
         voiceMsg = "\u2713 " + answer
     }
 
     fun startVoice() {
         voiceMsg = ""
-        // Jezyk zapada TU i od tej chwili obowiazuje takze dopasowanie (onHeard) — obie strony
-        // musza mowic o tym samym, inaczej wracamy do bledu, ktory wlasnie naprawilismy.
         jezykNasluchuPolski = answeringPolish()
         voice.start(
             language = if (jezykNasluchuPolski) "pl-PL" else "en-US",
-            biasing = biasingWords(),
-            // Kierunek trafia do dziennika i logu: bez niego z raportu telefonu nie da sie
-            // odczytac, czy jezyk wybieral kierunek, czy heurystyka planszy.
+            biasing = rawBoardWords.ifEmpty { biasingWords() },
             kierunek = options.direction.name,
-            // Numer przebiegu czytamy W CHWILI wyniku, nie przy skladaniu wywolania:
-            // miedzy startem a wypowiedzia moglo byc kilka wznowien.
             onHeard = { alternatywy, koncowy -> onHeard(alternatywy, koncowy, voice.wypowiedz) },
         )
     }
 
-    // Podpowiedz o gluchym mikrofonie VoiceInput pokazuje sam (asynchronicznie, bez dostepu
-    // do Str) — podstawiamy mu wersje w jezyku interfejsu.
     LaunchedEffect(str) {
         voice.tekstCiszy = str.micSilentHint
         voice.tekstInnySilnik = str.voiceOtherEngine
         voice.tekstBrakMowy = str.voiceNoSpeech
-        // Bez tych szesciu linii friendlyError() zostaje przy polskich wartosciach domyslnych,
-        // wiec uczen z angielskim interfejsem dostaje polskie zdanie w chwili awarii glosu.
         voice.tekstBrakSieci = str.voiceNoNetwork
         voice.tekstBrakPakietuJezyka = str.voiceNoLanguagePack
         voice.tekstBrakPakietu = str.voiceNoPack
@@ -434,21 +413,22 @@ fun PlayScreen(
         voice.tekstJezykPolski = str.voiceLangPolish
         voice.tekstJezykAngielski = str.voiceLangEnglish
         voice.tekstBrakZgody = str.voiceNoPermission
-        // Brak pakietu offline nie jest awaria (nasluch idzie siecia), ale uczen ma prawo wiedziec,
-        // czemu glos nagle wymaga internetu — i jest to jedyna rzecz z tej listy, ktora moze
-        // naprawic sam. Propozycje pobrania pokazuje ekran testu mowy (OPCJE -> Test mowy),
-        // bo tam jest juz cala obsluga triggerModelDownload razem z postepem.
         voice.tekstBrakModeluOnDevice = str.voiceNoOfflinePack
+        voice.tekstPrzygotowanie = str.voskPreparing
+        voice.tekstBrakModelu = str.voskUnavailable
+        voice.tekstMalaPamiec = str.voskLowMemory
+        voice.tekstPrzelacznik = str.micPrivacyToggle
     }
 
-    // Jezyk silnika ustala sie RAZ, przy starcie nasluchu — a w trybie losowym plansza zmienia
-    // sklad w trakcie rundy i przewaga jezykowa potrafi sie odwrocic. Bez tego silnik dalej
-    // transkrybowalby en-US, gdy na planszy leza juz same polskie odpowiedzi (albo odwrotnie):
-    // ta sama awaria, ktora naprawia odpowiedziPoPolsku, tylko przesunieta w czas. Regula zmiany
-    // (histereza, zeby kazdy zabity potwor przy remisie nie restartowal nasluchu) siedzi
-    // w VoicePolicy i jest pokryta testem bez urzadzenia.
+    // Zaweza gramatyke wariantu offline (Vosk) do aktualnych celow na planszy.
+    LaunchedEffect(rawBoardWords, voice.listening, paused) {
+        if (voice.listening && !paused) {
+            voice.ustawSlownik(rawBoardWords.ifEmpty { biasingWords() })
+        }
+    }
+
     val glosyPlanszy = if (options.direction == Direction.RANDOM) {
-        policzStrony(snap.monsters.flatMap { it.answers }, polskieOdpowiedzi, angielskieOdpowiedzi)
+        policzStrony(boardMonsterAnswers, polskieOdpowiedzi, angielskieOdpowiedzi)
     } else null
     LaunchedEffect(glosyPlanszy, voice.listening, paused) {
         val glosy = glosyPlanszy ?: return@LaunchedEffect
@@ -456,13 +436,6 @@ fun PlayScreen(
         if (!zmienicJezykNasluchu(jezykNasluchuPolski, glosy)) return@LaunchedEffect
         val polski = !jezykNasluchuPolski
         val tag = if (polski) "pl-PL" else "en-US"
-        // WZNOWIENIE tej samej sesji, nie nowy start. stop() + start() kasowalo dziennik zdarzen
-        // (jedyne zrodlo nakladki diagnostycznej pod dlugim przytrzymaniem paska), zerowalo
-        // drabinke i mrugalo paskiem — a w trybie losowym plansza zmienia sklad po kazdym zabitym
-        // potworze, wiec trafialo czasem dokladnie w chwile, gdy uczen sprawdzal, czemu mikrofon
-        // milczy. Odstepu miedzy przelaczeniami pilnuje VoiceInput; gdy odmowi, czekamy tyle,
-        // ile trzeba, i probujemy raz jeszcze — inaczej ostatnia zmiana planszy w rundzie
-        // zostawilaby silnik w zlym jezyku do konca.
         if (!voice.przelaczJezyk(tag)) {
             delay(ODSTEP_JEZYKA_MS)
             if (!voice.listening || paused || !voice.przelaczJezyk(tag)) return@LaunchedEffect
@@ -470,38 +443,19 @@ fun PlayScreen(
         jezykNasluchuPolski = polski
     }
 
-    // NAPRAWDE OSTATNIA DESKA: klawiatura telefonu z wlasnym dyktowaniem. Gdy nie ma ani uslugi
-    // do zwiazania, ani okna systemowego (albo okno nie chce sie otworzyc), przelaczamy opcje
-    // "klawiatura telefonu" ta sama droga co ekran OPCJE — wiec ustawienie ZOSTAJE na kolejne
-    // gry. To nie jest rozpoznawanie mowy w aplikacji, tylko zwykle wprowadzanie tekstu;
-    // mikrofon pochodzi z klawiatury systemowej, wiec nie zawodzi tak, jak SpeechRecognizer.
-    // [podpis] — co zostaje pod przyciskiem; domyslnie instrukcja, jak uzyc mikrofonu klawiatury.
     /** Awaryjne przejscie na klawiature telefonu — tylko na te rozgrywke, bez zapisu w opcjach. */
     var klawiaturaTymczasowa by remember { mutableStateOf(false) }
     var nasluchPrzedDiagnostyka by remember { mutableStateOf(false) }
     fun klawiaturaAwaryjna(podpis: String = str.voiceKeyboardAuto, zapisz: Boolean = false) {
-        // Awaria silnika przelacza klawiature TYLKO na te rozgrywke: trwala zmiana ustawien bez
-        // pytania zabralaby uczniowi klawiature z gry na zawsze, a jedna wpadka silnika nie jest
-        // decyzja. Zapisujemy dopiero, gdy uczen sam wybral te droge (dotkniecie paska).
         if (zapisz && !options.systemKeyboard) onOptionsChange(options.copy(systemKeyboard = true))
         else if (!options.systemKeyboard) klawiaturaTymczasowa = true
         voiceMsg = podpis
     }
 
-    // UCZCIWOSC OCENIANIA. Gdy droga glosowa sie wyczerpie albo zgoda na mikrofon nie przyjdzie,
-    // plansza NIE moze isc dalej: potworki dochodzace do dziala odbieraja zycie i zeruja serie,
-    // czyli awaria silnika mowy zamienia sie w kare za odpowiedz, ktorej uczen nigdy nie udzielil.
-    //
-    // Uzywamy TEJ SAMEJ pauzy, ktora ma przycisk u gory (paused) — drugi, rownolegly mechanizm
-    // wstrzymania rozjechalby sie z nia przy pierwszej sciezce, ktorej ktos nie przewidzi.
-    // Flaga mowi tylko tyle, ze te pauze zalozyla awaria, a nie uczen: dzieki temu konczy sie
-    // sama przy pierwszym klawiszu (patrz [wznowPoAwarii]) — inaczej uczen wpisywalby odpowiedz
-    // w zatrzymana gre i nic by sie nie dzialo.
     var pauzaOdAwarii by remember(engine) { mutableStateOf(false) }
     fun bezpiecznaPrzerwa() {
-        if (wstrzymacRunde(paused, engine.snapshot().gameOver)) { paused = true; pauzaOdAwarii = true }
+        if (wstrzymacRunde(paused, engine.gameOver)) { paused = true; pauzaOdAwarii = true }
     }
-    /** Przesiadka na klawiature skonczona — presja czasu wraca dokladnie wtedy, gdy uczen pisze. */
     fun wznowPoAwarii() {
         if (pauzaOdAwarii) { pauzaOdAwarii = false; paused = false }
     }
@@ -509,102 +463,56 @@ fun PlayScreen(
     val podpisAwarii = podpisAwariiMikrofonu(lang)
     val podpisBezMikrofonu = podpisBrakuMikrofonu(lang)
 
-    // OSTATNIA DESKA RATUNKU (przed klawiatura): okno systemowe rozpoznawania mowy.
-    // Rozni sie od calej reszty w sposob zasadniczy — nie WIAZE sie z zadna usluga
-    // (to wlasnie wiazanie odmawia na czesci telefonow, m.in. Samsungach), tylko oddaje
-    // zadanie systemowi, ktory sam wybiera obslugujaca aplikacje. Dziala wszedzie, gdzie
-    // jest jakiekolwiek wprowadzanie glosowe. Cena: modalne okno zamiast ciaglego nasluchu,
-    // wiec gra jest na ten czas wstrzymana, a rozpoznanie dotyczy jednej wypowiedzi.
-    // Pamietamy, czy to MY wstrzymalismy gre na czas okna — zeby nie odwiesic pauzy,
-    // ktora uczen wlaczyl sam przed nacisnieciem mikrofonu.
     var pauzaOdOkna by remember { mutableStateOf(false) }
     val okno = rememberOknoMowy { slowa, kod ->
         if (pauzaOdOkna) { paused = false; pauzaOdOkna = false }
         if (!slowa.isNullOrEmpty()) {
             oknoWypowiedz -= 1
             onHeard(slowa.toList(), true, oknoWypowiedz)
+        } else {
+            voiceMsg = str.voiceDialogNoResult + " " + kod
         }
-        // Wynik okna ZAPISUJEMY w kodzie w nawiasie: "(0)" = okno zamkniete bez danych,
-        // "(0/0)" = okno zwrocilo pusta liste. Zdanie jest w jezyku interfejsu, kod zostaje
-        // dla diagnostyki — bez niego "nie zadzialalo" nie da sie odroznic od "zamknal okno".
-        else voiceMsg = str.voiceDialogNoResult + " " + kod
     }
 
     fun oknoSystemowe() {
-        // Okno tez jest nasluchem: jezyk zapada przy jego otwarciu i ten sam ma obowiazywac,
-        // gdy wynik wroci (onHeard) — nawet jesli plansza zmieni sie w miedzyczasie.
         jezykNasluchuPolski = answeringPolish()
-        // Gra stoi na czas okna — inaczej potworki szlyby dalej, gdy uczen mowi.
         if (!paused) { paused = true; pauzaOdOkna = true }
-        // Brak aplikacji od okna (ActivityNotFoundException) albo inna wywrotka przy starcie:
-        // nie komunikat o porazce, tylko klawiatura telefonu — ona jest zawsze.
         try { okno.otworz(if (jezykNasluchuPolski) "pl-PL" else "en-US", str.speakNow) } catch (_: Throwable) {
-            // Okno sie nie otworzylo, wiec pauza "na czas okna" traci powod — ale gra ma zostac
-            // wstrzymana dalej, juz jako przerwa na przesiadke (patrz bezpiecznaPrzerwa).
             if (pauzaOdOkna) { paused = false; pauzaOdOkna = false }
             bezpiecznaPrzerwa()
             klawiaturaAwaryjna(podpisAwarii)
         }
     }
 
-    // Gdy zwiazane silniki zawiodly: okno systemowe, a bez okna — klawiatura telefonu.
-    // Okno wstrzymuje runde SAMO (pauzaOdOkna) i samo ja odwiesza po wyniku, wiec presji czasu
-    // zdejmowac tu nie wolno — inaczej wynik z okna wrocilby do gry, ktora wciaz stoi, i onHeard
-    // by go odrzucil. Droga klawiaturowa takiego domkniecia nie ma i tam pauza jest potrzebna.
     fun awaryjnie() {
         if (voice.oknoDostepne) oknoSystemowe()
         else { bezpiecznaPrzerwa(); klawiaturaAwaryjna(podpisAwarii) }
     }
 
-    // ZGODA NA MIKROFON. Po odmowie sprawdzamy, czy system jeszcze pokaze pytanie
-    // (shouldShowRequestPermissionRationale). Jesli nie — odmowa jest trwala i jedyna droga
-    // to ustawienia aplikacji: NASTEPNE dotkniecie paska je otwiera, zamiast prosic w prozni.
-    // Tak samo traktujemy ERROR_INSUFFICIENT_PERMISSIONS od silnika — to ta sama blokada,
-    // tylko zgloszona z drugiej strony (np. mikrofon odebrany aplikacji w menedzerze uprawnien).
-    //
-    // Zgoda dotyczy TYLKO silnika (okno systemowe i klawiatura telefonu jej nie potrzebuja),
-    // a ustawienia otwieramy RAZ: uczen, ktory wrocil z nich bez zmiany, nie ma krecic sie
-    // w kolko ustawienia -> cicha odmowa -> ustawienia. Po tym dotkniecie schodzi do okna /
-    // klawiatury (VoicePolicy: settingsTried), a szczebel zgody wraca, gdy zgoda sie pojawi.
     val uprawnienia = rememberUprawnieniaMikrofonu()
     var ustawieniaPrzyDotknieciu by remember { mutableStateOf(false) }
     var ustawieniaOtwarte by remember { mutableStateOf(false) }
-    /** Czy przed prosba system deklarowal, ze warto pokazac uzasadnienie (czyli byla juz odmowa). */
     var uzasadnieniePrzed by remember { mutableStateOf(false) }
     var prosbyOZgode by remember { mutableStateOf(0) }
 
     fun zgodaNaMikrofon(): Boolean = uprawnienia.jest()
 
     fun odmowaMikrofonu() {
-        // Zgoda JEST, a mimo to "odmowa" (silnik zglosil kod 9 z wlasnej winy, kaprys AppOps):
-        // to awaria silnika, nie ucznia. shouldShowRequestPermissionRationale dla dozwolonego
-        // uprawnienia zwraca false i wygladaloby to jak odmowa trwala — ustawienia z juz
-        // wlaczonym mikrofonem nic by nie naprawily. Idziemy droga awaryjna (okno/klawiatura).
         if (zgodaNaMikrofon()) { awaryjnie(); return }
-        // shouldShowRequestPermissionRationale zwraca false takze wtedy, gdy uczen nigdy jeszcze
-        // nie odmowil (zamkniete okno, cofniecie). Sama ta flaga braloby pierwsze "nie teraz" za
-        // odmowe trwala i na zawsze zabieraloby szczebel zgody. Trwala = brak uzasadnienia PO
-        // prosbie i (byla juz odmowa wczesniej albo prosilismy co najmniej dwa razy).
         val uzasadnienie = uprawnienia.uzasadnienie()
         val uzasadnieniePo = uzasadnienie == true
         val trwala = uzasadnienie != null && !uzasadnieniePo && (uzasadnieniePrzed || prosbyOZgode >= 2)
-        // Odmowa zgody tez nie jest odpowiedzia ucznia: gra staje, zeby zdazyl przejsc na
-        // klawiature, zamiast tracic zycie przy czytaniu komunikatu.
         bezpiecznaPrzerwa()
         if (trwala) {
             ustawieniaPrzyDotknieciu = true
             ustawieniaOtwarte = false
             voiceMsg = str.micDeniedSettings
         } else {
-            // str.micDenied mowi tylko, ze bez zgody tryb glosowy nie zadziala — a uczen stoi
-            // wlasnie przed wstrzymana plansza i musi wiedziec, co ma teraz zrobic.
             voiceMsg = podpisBezMikrofonu
         }
     }
 
     fun otworzUstawienia() {
-        // Zaliczamy probe niezaleznie od wyniku: gdy ustawien nie da sie otworzyc, ponawianie
-        // tez nic nie da — nastepne dotkniecie ma isc do okna / klawiatury.
         ustawieniaOtwarte = true
         try {
             uprawnienia.otworzUstawienia()
@@ -612,28 +520,18 @@ fun PlayScreen(
     }
 
     val micPermission = rememberProsbaOZgode { granted ->
-        // Okno zgody potrafi wrocic po dluzszej chwili - uczen zdazyl wlaczyc pauze albo skonczyc
-        // gre. Bezwarunkowe startVoice() wlaczalo wtedy mikrofon do rundy, ktorej juz nie ma.
         when {
             !granted -> odmowaMikrofonu()
-            wznowicPoZgodzie(true, paused, engine.snapshot().gameOver) -> startVoice()
+            wznowicPoZgodzie(true, paused, engine.gameOver) -> startVoice()
             else -> voiceMsg = ""
         }
     }
 
-    // Droge glosu wybieramy PRZY DOTKNIECIU, nie przy zlozeniu ekranu: uczen mogl w miedzyczasie
-    // dac zgode w ustawieniach, doinstalowac aplikacje Google albo zwolnic mikrofon. Kolejnosc
-    // i regula siedza w VoicePolicy (czysta logika, testowana bez Androida).
     fun toggleVoice() {
-        // Powod wylaczenia idzie do dziennika diagnostyki: bez niego dotkniecie paska, pauza,
-        // zejscie w tlo i koniec drabinki zapisywaly sie w raporcie z telefonu identycznie.
         if (voice.listening) { voice.stop(PowodStop.DOTKNIECIE); voiceMsg = ""; return }
-        // Przy pauzie wyniki i tak sa odrzucane (onHeard), a pasek zapalilby sie na niby.
         if (paused) { voiceMsg = str.voicePaused; return }
         voice.refresh()
         val zgoda = zgodaNaMikrofon()
-        // Uczen sam wlaczyl mikrofon w ustawieniach — szczebel zgody zaczyna od nowa (a ze
-        // zgoda jest, VoicePolicy pojdzie prosto do silnika).
         if (zgoda && ustawieniaPrzyDotknieciu) { ustawieniaPrzyDotknieciu = false; ustawieniaOtwarte = false }
         when (VoicePolicy.path(zgoda, ustawieniaPrzyDotknieciu, voice.maSilnik, voice.oknoDostepne, ustawieniaOtwarte)) {
             VoicePath.OPEN_SETTINGS -> otworzUstawienia()
@@ -644,21 +542,13 @@ fun PlayScreen(
             }
             VoicePath.ENGINE -> startVoice()
             VoicePath.SYSTEM_DIALOG -> oknoSystemowe()
-            // Po wyczerpanym szczeblu zgody podpis dalej wskazuje prawdziwa naprawe (ustawienia);
-            // klawiatura z mikrofonem i tak jest juz na ekranie.
             VoicePath.KEYBOARD -> klawiaturaAwaryjna(
                 if (ustawieniaOtwarte) str.micDeniedSettings else str.voiceKeyboardAuto,
-                zapisz = true, // ta droga wybral uczen dotknieciem paska
+                zapisz = true,
             )
         }
     }
 
-    // Gdy drabinka silnikow sie wyczerpie, przechodzimy na okno systemowe (albo klawiature
-    // telefonu) zamiast konczyc komunikatem o porazce. Brak zgody zglaszany przez silnik
-    // traktujemy jak odmowe z okienka uprawnien.
-    // Efekt zaklada sie RAZ na VoiceInput, a awaryjnie()/odmowaMikrofonu() lapia options,
-    // str i engine z biezacego zlozenia — po "Zagraj jeszcze raz" (nowy engine) stare domkniecie
-    // czytaloby stara plansze. rememberUpdatedState zawsze wola wersje z ostatniego zlozenia.
     val awaryjnieNow by rememberUpdatedState({ awaryjnie() })
     val odmowaNow by rememberUpdatedState({ odmowaMikrofonu() })
     DisposableEffect(voice) {
@@ -667,25 +557,13 @@ fun PlayScreen(
         onDispose { voice.onExhausted = null; voice.onBrakZgody = null }
     }
 
-    // Pauza i koniec rundy koncza nasluch - mikrofon nie ma chodzic w tle.
-    LaunchedEffect(paused, snap.gameOver) {
-        if ((paused || snap.gameOver) && voice.listening) { voice.stop(PowodStop.PAUZA); voiceMsg = "" }
+    LaunchedEffect(paused, gameOverState) {
+        if ((paused || gameOverState) && voice.listening) { voice.stop(PowodStop.PAUZA); voiceMsg = "" }
     }
 
-    // ZEJSCIE W TLO (HOME, przelaczenie aplikacji, zgaszony ekran). Zadne z nich nie wyprowadza
-    // ekranu z kompozycji, wiec onDispose z rememberVoiceInput NIE leci, a pauza sama sie nie
-    // wlacza: do tej pory nasluch zostawal wlaczony poza aplikacja (mikrofon zajety, a od
-    // Androida 12 w tle i tak gluchy), a runda odliczala dalej. Oddajemy mikrofon od razu
-    // i wstrzymujemy plansze — czas spedzony poza gra nie jest odpowiedzia ucznia.
-    //
-    // Domkniecie przez rememberUpdatedState, bo "Zagraj jeszcze raz" tworzy NOWY stan paused
-    // (remember(engine)), a obserwator kluczowany wlascicielem cyklu zyje dalej i pisalby do
-    // poprzedniego — ta sama pulapka, ktora zalatano wyzej przy onExhausted.
     val wTlo by rememberUpdatedState({
         if (voice.listening) { voice.stop(PowodStop.TLO); voiceMsg = "" }
-        // To NIE jest pauza od awarii: powrot z tla ma byc swiadomy, wiec zdejmuje ja dopiero
-        // przycisk u gory, a nie pierwszy dotkniety klawisz.
-        if (wstrzymacRunde(paused, engine.snapshot().gameOver)) paused = true
+        if (wstrzymacRunde(paused, engine.gameOver)) paused = true
     })
     val wlascicielCyklu = LocalLifecycleOwner.current
     DisposableEffect(wlascicielCyklu) {
@@ -696,21 +574,9 @@ fun PlayScreen(
         onDispose { wlascicielCyklu.lifecycle.removeObserver(obserwator) }
     }
 
-    // DIAGNOSTYKA GLOSU (dlugie przytrzymanie paska): pelny zrzut w nakladce nad plansza,
-    // nie w podpisie pod przyciskiem — podpis ma jedna linie i stala wysokosc, zeby klawiatura
-    // pod nim nie skakala. Gra stoi na czas nakladki, tak jak przy oknie systemowym.
     var diagnostyka by remember { mutableStateOf<String?>(null) }
     var pauzaOdDiagnostyki by remember { mutableStateOf(false) }
     fun pokazDiagnostyke() {
-        // NAKLADKA DIAGNOSTYCZNA TYLKO W BUILDZIE DEBUG.
-        //
-        // To trzecia — obok OPCJE -> Test mowy i OPCJE -> Test mikrofonu — powierzchnia
-        // diagnostyczna, i jedyna, ktora uczen moze otworzyc PRZYPADKIEM: wystarczy przytrzymac
-        // pasek glosu chwile dluzej. Pokazuje przy tym zrzut, ktory jest jezykiem raportu
-        // (wersja Androida, nazwy pakietow uslug, kody bledow, poziom RMS), a od chwili ukrycia
-        // tamtych dwoch ekranow wskazuje na dodatek droge, ktorej w wydaniu juz nie ma
-        // (str.voiceTestWhere ponizej). W wersji ze sklepu dlugie przytrzymanie po prostu
-        // nic nie robi; w buildzie debug dziala jak dotad.
         if (!BuildConfig.DEBUG) return
         diagnostyka = voice.diagnostyka()
         nasluchPrzedDiagnostyka = voice.listening
@@ -719,33 +585,40 @@ fun PlayScreen(
     fun zamknijDiagnostyke() {
         diagnostyka = null
         if (pauzaOdDiagnostyki) { paused = false; pauzaOdDiagnostyki = false }
-        // Pauza na czas podgladu zatrzymala nasluch (LaunchedEffect). Skoro badalismy wlasnie
-        // dzialajacy mikrofon, wracamy do sluchania — inaczej diagnostyka konczy sesje.
         if (nasluchPrzedDiagnostyka) { nasluchPrzedDiagnostyka = false; startVoice() }
     }
 
-    // TRYB RUNDY jezykiem gracza. Uczen musi wiedziec, czy gra realizuje zaplanowana nauke,
-    // czy jest zwykla gra o wynik: dobor slow rozni sie miedzy nimi zasadniczo i bez podpisu
-    // wygladalby na kaprys losowania. Bez nowego ekranu przed gra — o trybie rozstrzyga to,
-    // czy wolajacy poda historie nauki tego zestawu (patrz [progress]).
     val podpisTrybu = if (engine.plannedLearning) t("NAUKA", "STUDY", lang) else t("REKORD", "SCORE", lang)
 
-    Column(
-        Modifier
-            .fillMaxSize()
-            .background(Palette.Background)
-    ) {
+    val podpisPaska = when {
+        voiceMsg.isNotEmpty() -> voiceMsg
+        voice.status.isNotEmpty() -> voice.status
+        voice.maSilnik || voice.listening -> opisStanuMikrofonu(voice.stan, lang)
+        else -> ""
+    }
+
+    @Composable
+    fun PlayField(modifier: Modifier) {
         Box(
-            Modifier
-                .weight(1f)
-                .fillMaxWidth()
+            modifier
                 .padding(5.dp)
                 .border(3.dp, Palette.Ink)
         ) {
             Canvas(Modifier.fillMaxSize()) {
+                // Odczyt frameTick i muzzleState tylko w fazie rysowania.
+                frameTick.intValue
+                val live = frameHolder.snap
                 drawField(
-                    snap, highlighted, highlightedCrates, theme, sprites, font, options,
-                    muzzle, podpisTrybu,
+                    snap = live,
+                    highlighted = engine.highlightedIds(),
+                    highlightedCrates = engine.highlightedCrateIds(),
+                    theme = theme,
+                    sprites = sprites,
+                    bgCache = bgCache,
+                    font = font,
+                    options = options,
+                    muzzle = muzzleState.floatValue,
+                    modeLabel = podpisTrybu,
                 )
             }
 
@@ -772,18 +645,40 @@ fun PlayScreen(
                 }
             }
 
-            Box(
+            // Gorne przyciski planszy: widoczny Wroc (konieczny m.in. na iOS bez sprzetowego Back)
+            // oraz Pauza/Wznow — oba maja pelne cele dotyku >= 48x48 dp.
+            Row(
                 Modifier
                     .align(Alignment.TopCenter)
-                    .padding(top = 5.dp)
-                    .background(Palette.Ink.copy(alpha = 0.75f))
-                    .border(2.dp, Palette.SurfaceHigh)
-                    // Wznowienie reka ucznia konczy takze pauze od awarii — inaczej flaga
-                    // zostalaby zapalona i nastepny klawisz "odwieszalby" gre, ktora juz idzie.
-                    .clickable { paused = !paused; if (!paused) pauzaOdAwarii = false }
-                    .padding(horizontal = 10.dp, vertical = 5.dp)
+                    .padding(top = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    Modifier
+                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                        .background(Palette.Ink.copy(alpha = 0.78f))
+                        .border(2.dp, Palette.SurfaceHigh)
+                        .clickable { onExit() }
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    PixelImage(pixel(Px.icon_back), Modifier.size(13.dp))
+                    Spacer(Modifier.width(6.dp))
+                    PixelText(str.back, color = Palette.Bone, glyphHeight = 8.dp, font = font)
+                }
+
+                Row(
+                    Modifier
+                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                        .background(Palette.Ink.copy(alpha = 0.78f))
+                        .border(2.dp, Palette.SurfaceHigh)
+                        .clickable { paused = !paused; if (!paused) pauzaOdAwarii = false }
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                ) {
                     PixelImage(pixel(Px.icon_pause), Modifier.size(13.dp))
                     Spacer(Modifier.width(7.dp))
                     PixelText(
@@ -794,112 +689,164 @@ fun PlayScreen(
                     )
                 }
             }
-
-            if (snap.gameOver) {
-                GameOverOverlay(snap, str, sprites, font, onAgain = { restarts++ }, onMenu = onExit)
-            }
-
-            diagnostyka?.let { tekst ->
-                DiagnosticsOverlay(tekst, str, font, onClose = { zamknijDiagnostyke() })
-            }
         }
+    }
 
-        AnswerBar(snap.typed, snap.cursor, font)
+    @Composable
+    fun ControlsPane(answerBarHeight: Dp, modifier: Modifier = Modifier) {
+        Column(modifier, verticalArrangement = Arrangement.Bottom) {
+            AnswerBar(typedState, cursorState, font, height = answerBarHeight)
 
-        // Podpis paska, od najwazniejszego: wlasny komunikat ekranu (trafienie, awaria, odmowa),
-        // potem konkretna podpowiedz silnika (gluchy mikrofon, inny silnik), a dopiero na koncu
-        // stan mikrofonu jezykiem gracza. Gdy silnika NIE MA, zostawiamy pusto — wtedy VoicePolicy
-        // wpisuje pod przyciskiem droge, ktora pojdzie dotkniecie (okno systemowe / klawiatura),
-        // a to jest w tej sytuacji jedyna informacja, ktora do czegos prowadzi.
-        val podpisPaska = when {
-            voiceMsg.isNotEmpty() -> voiceMsg
-            voice.status.isNotEmpty() -> voice.status
-            voice.maSilnik || voice.listening -> opisStanuMikrofonu(voice.stan, lang)
-            else -> ""
-        }
-
-        VoiceBar(
-            listening = voice.listening,
-            mode = voice.mode,
-            message = podpisPaska,
-            // Tylko w debug: w wydaniu null, zeby gest w ogole nie istnial (patrz VoiceBar).
-            onDiagnostyka = if (BuildConfig.DEBUG) ({ pokazDiagnostyke() }) else null,
-            str = str,
-            onToggle = { toggleVoice() },
-            dialogAvailable = voice.oknoDostepne,
-            hasEngine = voice.maSilnik,
-        )
-
-        if (options.systemKeyboard || klawiaturaTymczasowa) {
-            // POLE SYSTEMOWE. Wbudowana klawiatura pikselowa nie ma mikrofonu, a tryb glosowy
-            // aplikacji na czesci telefonow nie dziala (silnik odmawia obslugi aplikacjom trzecim).
-            // Zwykle pole tekstowe otwiera klawiature TELEFONU — a ta ma wlasne dyktowanie,
-            // ktore nie przechodzi przez ten mechanizm w ogole. To najpewniejsza droga do glosu.
-            val fokus = remember { FocusRequester() }
-            LaunchedEffect(Unit) { runCatching { fokus.requestFocus() } }
-            BasicTextField(
-                // Zrodlem prawdy zostaje silnik: pole pokazuje `snap.typed`, a kursor trzymamy
-                // na koncu, zeby dyktowanie doklejalo tekst tam, gdzie uzytkownik sie spodziewa.
-                value = TextFieldValue(snap.typed, TextRange(snap.typed.length)),
-                onValueChange = { nowa ->
-                    // Pisanie = koniec przesiadki po awarii mikrofonu (patrz wznowPoAwarii).
-                    wznowPoAwarii()
-                    if (paused) return@BasicTextField
-                    val czyste = nowa.text.filter { it.isLetter() || it == ' ' || it == '-' }.take(40)
-                    if (czyste != snap.typed) {
-                        engine.clearTyped()
-                        for (ch in czyste) engine.type(ch)
-                    }
-                },
-                singleLine = true,
-                textStyle = TextStyle(color = Palette.Ink, fontSize = 22.sp, textAlign = TextAlign.Center),
-                cursorBrush = androidx.compose.ui.graphics.SolidColor(Palette.Accent),
-                keyboardOptions = KeyboardOptions(
-                    autoCorrect = false,
-                    capitalization = KeyboardCapitalization.None,
-                    imeAction = ImeAction.Done,
-                ),
-                keyboardActions = KeyboardActions(onDone = { submit() }),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 10.dp, vertical = 8.dp)
-                    .background(Palette.Bone)
-                    .border(3.dp, Palette.Ink)
-                    .padding(14.dp)
-                    .focusRequester(fokus),
+            VoiceBar(
+                listening = voice.listening,
+                mode = voice.mode,
+                message = podpisPaska,
+                onDiagnostyka = if (BuildConfig.DEBUG) ({ pokazDiagnostyke() }) else null,
+                str = str,
+                onToggle = { toggleVoice() },
+                dialogAvailable = voice.oknoDostepne,
+                hasEngine = voice.maSilnik,
             )
+
+            if (options.systemKeyboard || klawiaturaTymczasowa) {
+                val fokus = remember { FocusRequester() }
+                LaunchedEffect(Unit) { runCatching { fokus.requestFocus() } }
+                BasicTextField(
+                    value = TextFieldValue(typedState, TextRange(typedState.length)),
+                    onValueChange = { nowa ->
+                        wznowPoAwarii()
+                        if (paused) return@BasicTextField
+                        val czyste = nowa.text
+                            .filter {
+                                it.isLetterOrDigit() || it == ' ' || it == '-' || it == '\'' || it == '\u2019'
+                            }
+                            .take(GameEngine.MAX_TYPED)
+                        if (czyste != engine.typed) {
+                            engine.setTyped(czyste)
+                            syncInput()
+                        }
+                    },
+                    singleLine = true,
+                    textStyle = TextStyle(color = Palette.Ink, fontSize = 22.sp, textAlign = TextAlign.Center),
+                    cursorBrush = androidx.compose.ui.graphics.SolidColor(Palette.Accent),
+                    keyboardOptions = KeyboardOptions(
+                        autoCorrectEnabled = false,
+                        capitalization = KeyboardCapitalization.None,
+                        imeAction = ImeAction.Done,
+                    ),
+                    keyboardActions = KeyboardActions(onDone = { submit() }),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 10.dp, vertical = 8.dp)
+                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                        .focusRequester(fokus),
+                    decorationBox = { innerTextField ->
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .defaultMinSize(minHeight = 48.dp)
+                                .background(Palette.Bone)
+                                .border(3.dp, Palette.Ink)
+                                .padding(horizontal = 14.dp, vertical = 10.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            innerTextField()
+                        }
+                    },
+                )
+            } else {
+                GameKeyboard(
+                    opisy = opisyKlawiszy(str),
+                    onChar = { c ->
+                        wznowPoAwarii()
+                        if (!paused) {
+                            engine.type(c)
+                            syncInput()
+                            sfx.key(options.soundEnabled)
+                        }
+                    },
+                    onBackspace = {
+                        wznowPoAwarii()
+                        if (!paused) {
+                            engine.backspace()
+                            syncInput()
+                        }
+                    },
+                    onEnter = { wznowPoAwarii(); submit() },
+                    onSpace = {
+                        wznowPoAwarii()
+                        if (!paused) {
+                            engine.type(' ')
+                            syncInput()
+                        }
+                    },
+                    onLeft = { engine.cursorLeft(); syncInput() },
+                    onRight = { engine.cursorRight(); syncInput() },
+                )
+            }
+        }
+    }
+
+    BoxWithConstraints(
+        Modifier
+            .fillMaxSize()
+            .background(Palette.Background)
+    ) {
+        val landscape = maxWidth > maxHeight
+        if (landscape) {
+            val barH = if (maxHeight < 420.dp) 48.dp else 60.dp
+            Row(Modifier.fillMaxSize()) {
+                PlayField(Modifier.weight(1f).fillMaxHeight())
+                ControlsPane(
+                    answerBarHeight = barH,
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                )
+            }
         } else {
-            GameKeyboard(
-                opisy = opisyKlawiszy(str),
-                // Pierwszy klawisz konczy pauze zalozona przez awarie mikrofonu — uczen przeszedl
-                // wlasnie na klawiature, wiec przerwa spelnila swoja role. Pauzy WLASNEJ (przycisk
-                // u gory, zejscie w tle) to nie rusza: tam czekamy na swiadome wznowienie.
-                onChar = { c -> wznowPoAwarii(); if (!paused) { engine.type(c); sfx.key(options.soundEnabled) } },
-                onBackspace = { wznowPoAwarii(); if (!paused) engine.backspace() },
-                onEnter = { wznowPoAwarii(); submit() },
-                onSpace = { wznowPoAwarii(); if (!paused) engine.type(' ') },
-                onLeft = { engine.cursorLeft() },
-                onRight = { engine.cursorRight() },
+            Column(Modifier.fillMaxSize()) {
+                PlayField(Modifier.weight(1f).fillMaxWidth())
+                ControlsPane(
+                    answerBarHeight = 64.dp,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+
+        if (gameOverState) {
+            val finalSnap = endSnap ?: frameHolder.snap
+            GameOverOverlay(
+                snap = finalSnap,
+                str = str,
+                lang = lang,
+                sprites = sprites,
+                font = font,
+                slad = slad,
+                set = set,
+                options = options,
+                today = today,
+                onPopraw = onPopraw,
+                onAgain = { restarts++ },
+                onMenu = onExit,
             )
+        }
+
+        diagnostyka?.let { tekst ->
+            DiagnosticsOverlay(tekst, str, font, onClose = { zamknijDiagnostyke() })
         }
     }
 }
 
-
 @Composable
-private fun AnswerBar(typed: String, cursor: Int, font: PixelFont) {
-    // The design puts the answer on a bone panel with ink lettering and a green caret.
+private fun AnswerBar(typed: String, cursor: Int, font: PixelFont, height: Dp = 64.dp) {
     Box(
         Modifier
             .fillMaxWidth()
-            .height(64.dp)
+            .height(height)
             .background(Palette.Bone)
             .border(3.dp, Palette.Ink),
         contentAlignment = Alignment.Center,
     ) {
         val safe = cursor.coerceIn(0, typed.length)
-        // Dlugie hasla (>16 znakow) zmniejszaja glify, zeby caly wpis + kursor miescil sie
-        // w pasku na waskich ekranach (wczesniej tekst >~22 znakow wychodzil poza krawedzie).
         val gh = (if (typed.length <= 16) 17f else (272f / (typed.length + 1)).coerceAtLeast(9f)).dp
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (safe > 0) {
@@ -929,49 +876,134 @@ private fun AnswerBar(typed: String, cursor: Int, font: PixelFont) {
 private fun GameOverOverlay(
     snap: GameSnapshot,
     str: Str,
+    lang: UiLanguage,
     sprites: Sprites,
     font: PixelFont,
+    slad: SladRundy,
+    set: WordSet,
+    options: Options,
+    today: Int,
+    onPopraw: ((List<Entry>) -> Unit)?,
     onAgain: () -> Unit,
     onMenu: () -> Unit,
 ) {
-    Box(
+    val ikona = if (snap.roundCleared) Px.icon_trophy else Px.skull
+    val naglowek = if (snap.roundCleared) str.roundComplete else str.gameOver
+    val kolorNaglowka = if (snap.roundCleared) Palette.Accent else Palette.Danger
+    val seriaEtykieta = t("SERIA", "STREAK", lang)
+
+    BoxWithConstraints(
         Modifier
             .fillMaxSize()
-            .background(Palette.Ink.copy(alpha = 0.86f)),
-        contentAlignment = Alignment.Center,
+            .background(Palette.Ink.copy(alpha = 0.92f))
+            .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            PixelImage(pixel(Px.skull), Modifier.size(60.dp))
-            Spacer(Modifier.height(12.dp))
-            PixelText(str.gameOver, color = Palette.Danger, glyphHeight = 18.dp, font = font)
-            Spacer(Modifier.height(16.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                PixelImage(sprites.coin, Modifier.size(26.dp))
-                Spacer(Modifier.width(9.dp))
-                PixelText("${snap.score}", color = Palette.Gold, glyphHeight = 26.dp, font = font)
+        val wide = maxWidth > maxHeight && maxWidth >= 560.dp
+        if (wide) {
+            Row(
+                Modifier.fillMaxSize(),
+                horizontalArrangement = Arrangement.spacedBy(18.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    PixelImage(pixel(ikona), Modifier.size(48.dp))
+                    Spacer(Modifier.height(10.dp))
+                    PixelText(naglowek, color = kolorNaglowka, glyphHeight = 15.dp, font = font)
+                    Spacer(Modifier.height(12.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        PixelImage(sprites.coin, Modifier.size(24.dp))
+                        Spacer(Modifier.width(8.dp))
+                        PixelText("${snap.score}", color = Palette.Gold, glyphHeight = 22.dp, font = font)
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    PixelText(
+                        "LVL ${snap.level}  ${str.killsLabel} ${snap.kills}  $seriaEtykieta ${snap.bestStreak}",
+                        color = Palette.Muted,
+                        glyphHeight = 8.dp,
+                        font = font,
+                    )
+                    Spacer(Modifier.height(18.dp))
+                    PrimaryButton(str.playAgain, Modifier.fillMaxWidth(), onClick = onAgain)
+                    Spacer(Modifier.height(10.dp))
+                    GhostButton(str.toMenu, Modifier.fillMaxWidth(), onClick = onMenu)
+                }
+
+                Column(
+                    Modifier
+                        .weight(1.15f)
+                        .verticalScroll(rememberScrollState()),
+                ) {
+                    BlokNaukiPoRundzie(
+                        slad = slad,
+                        set = set,
+                        options = options,
+                        today = today,
+                        str = str,
+                        onPopraw = onPopraw,
+                    )
+                }
             }
-            Spacer(Modifier.height(14.dp))
-            PixelText(
-                "LVL ${snap.level}  ${str.killsLabel} ${snap.kills}  x${snap.bestStreak}",
-                color = Palette.Muted,
-                glyphHeight = 9.dp,
-                font = font,
-            )
-            Spacer(Modifier.height(24.dp))
-            Row(horizontalArrangement = Arrangement.Center) {
-                PrimaryButton(str.playAgain, onClick = onAgain)
-                Spacer(Modifier.width(12.dp))
-                GhostButton(str.toMenu, onClick = onMenu)
+        } else {
+            Column(
+                Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    PixelImage(pixel(ikona), Modifier.size(52.dp))
+                    Spacer(Modifier.height(10.dp))
+                    PixelText(naglowek, color = kolorNaglowka, glyphHeight = 16.dp, font = font)
+                    Spacer(Modifier.height(12.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        PixelImage(sprites.coin, Modifier.size(24.dp))
+                        Spacer(Modifier.width(9.dp))
+                        PixelText("${snap.score}", color = Palette.Gold, glyphHeight = 24.dp, font = font)
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    PixelText(
+                        "LVL ${snap.level}  ${str.killsLabel} ${snap.kills}  $seriaEtykieta ${snap.bestStreak}",
+                        color = Palette.Muted,
+                        glyphHeight = 8.dp,
+                        font = font,
+                    )
+                    Spacer(Modifier.height(16.dp))
+                    BlokNaukiPoRundzie(
+                        slad = slad,
+                        set = set,
+                        options = options,
+                        today = today,
+                        str = str,
+                        onPopraw = onPopraw,
+                    )
+                }
+
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    PrimaryButton(str.playAgain, Modifier.weight(1f), onClick = onAgain)
+                    GhostButton(str.toMenu, Modifier.weight(1f), onClick = onMenu)
+                }
             }
         }
     }
 }
 
-/**
- * Zrzut diagnostyki glosu (VoiceInput.diagnostyka) nad plansza. Zwykla czcionka, nie pikselowa
- * (nazwy pakietow, polskie znaki), tekst zaznaczalny — zeby dalo sie go skopiowac i przeslac,
- * zamiast przepisywac z ekranu telefonu.
- */
 @Composable
 private fun DiagnosticsOverlay(text: String, str: Str, font: PixelFont, onClose: () -> Unit) {
     Box(
@@ -1004,8 +1036,6 @@ private fun DiagnosticsOverlay(text: String, str: Str, font: PixelFont, onClose:
                 )
             }
             Spacer(Modifier.height(10.dp))
-            // Nakladka pokazuje JEDEN przebieg drabinki. Pelna matryca silnikow siedzi na
-            // osobnym ekranie; stad tylko droga do niego — otwarcie go z gry skasowaloby runde.
             Text(
                 str.voiceTestWhere,
                 color = Palette.Muted,
@@ -1025,10 +1055,10 @@ private fun DrawScope.drawField(
     highlightedCrates: Set<Long>,
     theme: FieldTheme,
     sprites: Sprites,
+    bgCache: TiledBackgroundCache,
     font: PixelFont,
     options: Options,
     muzzle: Float,
-    /** "NAUKA" albo "REKORD" — patrz miejsce wywolania. */
     modeLabel: String,
 ) {
     val w = size.width
@@ -1036,12 +1066,16 @@ private fun DrawScope.drawField(
     val unit = min(w, h)
     val fs = (unit * 0.0065f).roundToInt().coerceAtLeast(1).toFloat()
 
-    drawRect(color = theme.field)
     clipRect {
-        drawTiledBackground(sprites.tiles(options.texture), (unit * 0.11f).coerceAtLeast(24f))
+        bgCache.draw(
+            target = this,
+            texture = options.texture,
+            fieldColor = theme.field,
+            tiles = sprites.tiles(options.texture),
+            approxSize = (unit * 0.11f).coerceAtLeast(24f),
+        )
     }
 
-    // A hit knocks the whole field about a little; keeps the camera alive without animation.
     val shake = if (snap.flash == FlashKind.LIFE_LOST) unit * 0.006f else 0f
 
     translate(
@@ -1061,7 +1095,6 @@ private fun DrawScope.drawField(
             stopnie(atan2((py(aim.y) - cy).toDouble(), (px(aim.x) - cx).toDouble())).toFloat()
         } else 0f
 
-        // corpses first, so a fresh kill sits behind whatever walks over it
         for (c in snap.corpses) {
             val art = sprites.art(c.spawnLevel, c.variant)
             drawSprite(
@@ -1128,14 +1161,6 @@ private fun DrawScope.drawField(
     }
 }
 
-/**
- * Centres one line of bitmap text horizontally on [cx], with its baseline box above [bottomY].
- *
- * Monsters enter from just outside the canvas, so a label centred on the sprite would hang off
- * the edge — until 0.7.0 a long word like "disciplined" read as "plined" for the first couple of
- * seconds, which is exactly the time the player needs to start typing. The label is therefore
- * kept inside the canvas; only the sprite walks in from off-screen.
- */
 private fun DrawScope.drawCentredLabel(
     font: PixelFont,
     text: String,
@@ -1151,7 +1176,7 @@ private fun DrawScope.drawCentredLabel(
     if (clampToCanvas) {
         val margin = 2f * scale
         x = when {
-            width + 2 * margin >= size.width -> (size.width - width) / 2f   // dłuższe niż ekran
+            width + 2 * margin >= size.width -> (size.width - width) / 2f
             else -> x.coerceIn(margin, size.width - width - margin)
         }
     }
@@ -1209,19 +1234,20 @@ private fun DrawScope.drawHud(
 ) {
     val pad = unit * 0.030f
     val iconH = unit * 0.048f
-
-    // lives, top-left
-    for (i in 0 until snap.maxLives) {
-        val sprite = if (i < snap.lives) sprites.heart else sprites.heartEmpty
-        drawSprite(sprite, pad + iconH / 2f + i * (iconH + unit * 0.012f), pad + iconH / 2f, iconH)
-    }
-
-    // ammo, top-right. Basic rounds are endless, so an "∞" readout could never change
-    // and only taught a mechanic the player cannot see yet: heavy rounds come from
-    // crates, which spawn from level 2 and only matter against armour from level 3.
-    // Show the heavy count alone, and only once it exists — its appearance is the cue.
     val midY = pad + iconH / 2f
     val textTop = midY - PixelFont.GLYPH_H * fs / 2f
+
+    // lives, top-left — dla >4 zyc zwarty licznik, zeby nie wchodzic pod srodkowe przyciski Wroc/Pauza.
+    if (snap.maxLives <= 4) {
+        for (i in 0 until snap.maxLives) {
+            val sprite = if (i < snap.lives) sprites.heart else sprites.heartEmpty
+            drawSprite(sprite, pad + iconH / 2f + i * (iconH + unit * 0.012f), midY, iconH)
+        }
+    } else {
+        drawSprite(sprites.heart, pad + iconH / 2f, midY, iconH)
+        drawPixelText(font, "${snap.lives}/${snap.maxLives}", pad + iconH + unit * 0.012f, textTop, fs, Palette.Bone)
+    }
+
     var rx = w - pad
     if (snap.heavyAmmo > 0) {
         val heavy = "×${snap.heavyAmmo}"
@@ -1253,9 +1279,7 @@ private fun DrawScope.drawHud(
     drawPixelText(font, lvl, lx, bottomTop, fs, Palette.Gold)
     drawSprite(sprites.iconTarget, lx - unit * 0.014f - iconH * 0.45f, bottomMid, iconH * 0.8f)
 
-    // Tryb rundy, dol-srodek — jedyne wolne miejsce miedzy wynikiem a poziomem. Mniejszy
-    // i przygaszony, bo to nie jest wynik gry, tylko odpowiedz na pytanie "czemu wyszlo
-    // wlasnie to slowo".
+    // Tryb rundy, dol-srodek.
     val modeScale = fs * 0.8f
     drawPixelText(
         font,
@@ -1267,7 +1291,5 @@ private fun DrawScope.drawHud(
     )
 }
 
-// Odpowiedniki Math.toDegrees / Math.toRadians (te same stale co w JDK), bo java.lang.Math
-// nie istnieje w kodzie wspolnym.
 private fun stopnie(radiany: Double): Double = radiany * 57.29577951308232
 private fun radiany(stopnie: Double): Double = stopnie * 0.017453292519943295

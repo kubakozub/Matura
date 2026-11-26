@@ -18,6 +18,7 @@ import com.matura.app.data.doBajtow
 import com.matura.app.platform.logW
 import org.jetbrains.skia.Image
 import platform.AVFAudio.AVAudioSession
+import platform.AVFAudio.AVAudioSessionRecordPermissionDenied
 import platform.AVFAudio.AVAudioSessionRecordPermissionGranted
 import platform.Foundation.NSBundle
 import platform.Foundation.NSData
@@ -71,10 +72,18 @@ actual fun rememberUprawnieniaMikrofonu(): UprawnieniaMikrofonu = remember {
         override fun jest(): Boolean = zgodaNaGlos()
 
         /**
-         * iOS pokazuje okienko zgody tylko raz; kolejna prosba wraca od razu z odmowa. false
-         * (a nie null) sprawia, ze po drugiej odmowie gra kieruje ucznia do Ustawien.
+         * iOS pokazuje okienko zgody tylko raz: przed odmowa zwracamy true (mozna pytac),
+         * a po pierwszej odmowie false — dzieki temu PlayScreen od razu kieruje ucznia do Ustawien,
+         * zamiast wymagac kolejnego martwego dotkniecia.
          */
-        override fun uzasadnienie(): Boolean? = false
+        override fun uzasadnienie(): Boolean? {
+            val mic = AVAudioSession.sharedInstance().recordPermission
+            val mowa = SFSpeechRecognizer.authorizationStatus()
+            val odmowa = mic == AVAudioSessionRecordPermissionDenied ||
+                mowa == SFSpeechRecognizerAuthorizationStatus.SFSpeechRecognizerAuthorizationStatusDenied ||
+                mowa == SFSpeechRecognizerAuthorizationStatus.SFSpeechRecognizerAuthorizationStatusRestricted
+            return !odmowa
+        }
 
         override fun otworzUstawienia() {
             val url = NSURL.URLWithString(UIApplicationOpenSettingsURLString)
@@ -110,19 +119,18 @@ actual fun rememberOknoMowy(onWynik: (slowa: List<String>?, kod: String) -> Unit
     remember { OknoMowy { _, _ -> throw UnsupportedOperationException("iOS: brak okna systemowego") } }
 
 @Composable
-actual fun EkranTestuMowy(str: Str, onBack: () -> Unit) = EkranNiedostepny(str, onBack)
+actual fun EkranTestuMowy(str: Str, onBack: () -> Unit) = EkranNiedostepny(str.voiceTest, str, onBack)
 
 @Composable
-actual fun EkranTestuMikrofonu(str: Str, onBack: () -> Unit) = EkranNiedostepny(str, onBack)
+actual fun EkranTestuMikrofonu(str: Str, onBack: () -> Unit) = EkranNiedostepny(str.rawMic, str, onBack)
 
 /** Ekrany diagnostyczne Androida (silniki SpeechRecognizer, AudioRecord) nie maja odpowiednika na iOS. */
 @Composable
-private fun EkranNiedostepny(str: Str, onBack: () -> Unit) {
-    ScreenScaffold(str.voiceTestOpen, onBack, str.back) {
+private fun EkranNiedostepny(tytul: String, str: Str, onBack: () -> Unit) {
+    ScreenScaffold(tytul, onBack, str.back) {
         Column(Modifier.fillMaxSize().padding(16.dp)) {
             Text(
-                "Diagnostyka mikrofonu jest dostępna tylko w wersji na Androida. " +
-                    "Na iOS rozpoznawanie mowy prowadzi system (Ustawienia → Prywatność → Rozpoznawanie mowy).",
+                str.iosDiagnosticsUnavailable,
                 color = Palette.Bone,
                 fontSize = 14.sp,
             )
@@ -135,4 +143,3 @@ actual fun rememberOtworzAdres(): (String) -> Unit {
     val uri = LocalUriHandler.current
     return remember(uri) { { adres -> runCatching { uri.openUri(adres) } } }
 }
-

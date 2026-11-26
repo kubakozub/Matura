@@ -3,29 +3,34 @@ package com.matura.app.ui
 import com.matura.app.platform.currentTimeMillis
 import com.matura.app.platform.nanoTime
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -35,42 +40,45 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.matura.app.game.FlashKind
 import com.matura.app.game.Matching
 import com.matura.app.learn.Attempt
 import com.matura.app.learn.Outcome
+import com.matura.app.learn.Srs
 import com.matura.app.model.Direction
+import com.matura.app.model.Entry
 import com.matura.app.model.GameMode
 import com.matura.app.model.Options
 import com.matura.app.model.ScoreRecord
 import com.matura.app.model.Speed
 import com.matura.app.model.TaskKind
 import com.matura.app.model.UiLanguage
+import com.matura.app.model.WordProgress
 import com.matura.app.model.WordSet
 import kotlin.math.ceil
 import kotlin.random.Random
 
 /**
  * TRYB "NA CZAS" (TIME ATTACK).
- *
- * Jeden wielki zegar na całą rozgrywkę — życia z [Options] nie obowiązują, walutą jest czas.
- * Gracz wpisuje tłumaczenie ekranową klawiaturą [GameKeyboard] i zatwierdza enterem:
- *   - trafienie  -> +10 x mnożnik serii, zielony błysk, BONUS +2 s, nowe hasło,
- *   - pomyłka    -> czerwony błysk, seria wyzerowana, KARA -3 s,
- *   - POMIŃ      -> KARA -5 s (i zerwana seria, bo łańcuch poprawnych odpowiedzi się urywa).
- *
- * Gra kończy się dokładnie wtedy, gdy zegar dobije do zera.
- *
- * @param onAttempt wynik JEDNEGO hasla dla harmonogramu powtorek (patrz [probaWpisania]).
- *   Ekran nie zna repozytorium i nie zaklada wlasnego — druga instancja
- *   [com.matura.app.data.Repository] ma wlasny bufor, wiec zapis wyniku gry nadpisalby postep
- *   z calej rozgrywki. Wolajacy podaje `repo.recordAttempt(proba, currentTimeMillis())`;
- *   domyslne nic-nie-rob zostawia tryb takim, jaki byl.
  */
 @Composable
 fun TimeAttackScreen(
@@ -80,34 +88,24 @@ fun TimeAttackScreen(
     playerName: String,
     onExit: () -> Unit,
     onFinished: (ScoreRecord) -> Unit,
-    /**
-     * BEZ WARTOSCI DOMYSLNEJ — celowo. Gdy ten parametr mial domyslne nic-nie-rob, App.kt
-     * po prostu go nie podawal: kompilacja i testy byly zielone, a postep nauki nie zapisywal
-     * sie w ogole. Wymagany parametr sprawia, ze kazde nowe wywolanie ekranu musi rozstrzygnac,
-     * co zrobic z proba — a zapomnienie konczy sie bledem kompilacji, nie cicha strata danych.
-     */
     onAttempt: (Attempt) -> Unit,
+    progress: Map<String, WordProgress> = emptyMap(),
+    today: Int = Srs.dayOf(currentTimeMillis()),
+    onPopraw: ((List<Entry>) -> Unit)? = null,
 ) {
     val lang = options.uiLanguage
 
-    // Sprzętowy/gestowy „wstecz" wychodzi z trybu (bez zapisu wyniku) — spójnie z ikoną wyjścia.
     BackHandler { onExit() }
 
-    // Licznik rund: każde "JESZCZE RAZ" podbija go o 1, a że wszystkie stany gry są na nim
-    // kluczowane przez remember(round), restart czyści planszę bez ręcznego zerowania pól.
     var round by remember { mutableIntStateOf(0) }
+    val slad = rememberSladRundy(round, progress, today, onAttempt)
 
-    // Świeże ziarno na każdą rundę — deterministyczny set.id.hashCode()+round dawał
-    // dokładnie te same pytania w każdej rozgrywce. nanoTime() losuje pulę od nowa.
     val seed = remember(round) { nanoTime().toInt() }
 
-    // Pula pytań jest tasowana raz na rundę; kierunek TERM_TO_DEF / DEF_TO_TERM / RANDOM
-    // rozstrzygamy w momencie budowania puli, tak samo jak robi to silnik trybu klasycznego.
-    val questions = remember(set.id, options.direction, round, seed) {
-        buildQuestions(set, options.direction, seed = seed)
+    val questions = remember(set.id, set.entries, options.direction, round, seed) {
+        buildQuestions(set, options.direction, seed = seed, progress = slad.przed, today = today)
     }
 
-    // --- zestaw bez użytecznych haseł: elegancki komunikat zamiast wywrotki ---------------
     if (questions.isEmpty()) {
         EmptySetNotice(str = str, lang = lang, onExit = onExit)
         return
@@ -127,8 +125,6 @@ fun TimeAttackScreen(
     var finished by remember(round) { mutableStateOf(false) }
     var reported by remember(round) { mutableStateOf(false) }
 
-    // Krótkotrwałe sprzężenie zwrotne: barwa błysku, etykieta zmiany czasu ("+2s"),
-    // oraz podpowiedź z poprawną odpowiedzią po pomyłce/pominięciu. Każde ma własne ttl.
     var flashColor by remember(round) { mutableStateOf<Color?>(null) }
     var flashTtl by remember(round) { mutableFloatStateOf(0f) }
     var delta by remember(round) { mutableStateOf("") }
@@ -136,32 +132,42 @@ fun TimeAttackScreen(
     var deltaTtl by remember(round) { mutableFloatStateOf(0f) }
     var hint by remember(round) { mutableStateOf("") }
     var hintTtl by remember(round) { mutableFloatStateOf(0f) }
-    // Licznik pomyłek na BIEŻĄCYM haśle — pełną odpowiedź pokazujemy dopiero po 2. błędzie.
     var wrongCount by remember(round) { mutableIntStateOf(0) }
+
+    val wlascicielCyklu = LocalLifecycleOwner.current
+    var aktywna by remember(wlascicielCyklu) {
+        mutableStateOf(wlascicielCyklu.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
+    }
+    DisposableEffect(wlascicielCyklu) {
+        val obs = LifecycleEventObserver { _, ev ->
+            when (ev) {
+                Lifecycle.Event.ON_START, Lifecycle.Event.ON_RESUME -> aktywna = true
+                Lifecycle.Event.ON_PAUSE, Lifecycle.Event.ON_STOP -> aktywna = false
+                else -> Unit
+            }
+        }
+        wlascicielCyklu.lifecycle.addObserver(obs)
+        onDispose { wlascicielCyklu.lifecycle.removeObserver(obs) }
+    }
 
     val sfx = remember { Sfx() }
     DisposableEffect(Unit) { onDispose { sfx.release() } }
 
     val question = questions[qIndex % questions.size]
 
-    // --- zegar: jeden pomiar na klatkę, zatrzymany po końcu gry ----------------------------
-    LaunchedEffect(round, finished) {
-        if (finished) return@LaunchedEffect
+    LaunchedEffect(round, finished, aktywna) {
+        if (finished || !aktywna) return@LaunchedEffect
         var last = 0L
         while (true) {
             withFrameNanos { now ->
                 if (last != 0L) {
-                    // dt przycięte do 50 ms — po powrocie z tła gracz nie traci całej rundy.
                     val dt = ((now - last) / 1_000_000_000.0).toFloat().coerceIn(0f, 0.05f)
                     timeLeft -= dt
-                    if (flashTtl > 0f) flashTtl -= dt
-                    if (deltaTtl > 0f) deltaTtl -= dt
-                    if (hintTtl > 0f) hintTtl -= dt
+                    if (flashTtl > 0f) flashTtl = (flashTtl - dt).coerceAtLeast(0f)
+                    if (deltaTtl > 0f) deltaTtl = (deltaTtl - dt).coerceAtLeast(0f)
+                    if (hintTtl > 0f) hintTtl = (hintTtl - dt).coerceAtLeast(0f)
                     if (timeLeft <= 0f) {
                         timeLeft = 0f
-                        // Haslo, na ktorym zastal ucznia koniec czasu, NIE trafia do
-                        // harmonogramu: uczen nie zdazyl odpowiedziec, a wyczerpanie budzetu
-                        // calej gry nie mowi nic o tym jednym slowie.
                         finished = true
                     }
                 }
@@ -170,7 +176,6 @@ fun TimeAttackScreen(
         }
     }
 
-    // onFinished dokładnie raz na rundę — strażnikiem jest `reported` kluczowane na round.
     LaunchedEffect(round, finished) {
         if (finished && !reported) {
             reported = true
@@ -183,35 +188,30 @@ fun TimeAttackScreen(
                     bestStreak = bestStreak,
                     kills = correct,
                     playedAt = currentTimeMillis(),
-                    // Jawny tryb — spójnie z pozostałymi trybami zapisującymi wynik.
                     mode = GameMode.TIME_ATTACK,
                 )
             )
         }
     }
 
-    /** Przechodzi do kolejnego hasła i czyści pole wpisywania oraz podpowiedź. */
     fun nextQuestion() {
         qIndex = (qIndex + 1) % questions.size
         typed = ""
         cursor = 0
-        // Podpowiedź i licznik pomyłek dotyczą poprzedniego hasła — zerujemy je przy zmianie.
         hint = ""
         hintTtl = 0f
         wrongCount = 0
     }
 
     fun adjustTime(seconds: Float, label: String, color: Color) {
-        // Sufit czasu = totalTime: bonusy nie mogą nabić zegara ponad budżet rundy.
         timeLeft = (timeLeft + seconds).coerceIn(0f, totalTime)
         delta = label
         deltaColor = color
         deltaTtl = 1.1f
     }
 
-    /** Zapis jednej proby do harmonogramu; osobno od punktacji, bo to dwie rozne rachuby. */
     fun zapiszProbe(q: TaQuestion, wynik: TaWynik) {
-        probaWpisania(q.entryId, q.termToDef, wynik, currentTimeMillis())?.let(onAttempt)
+        probaWpisania(q.entryId, q.termToDef, wynik, currentTimeMillis())?.let(slad::zanotuj)
     }
 
     fun submit() {
@@ -225,8 +225,6 @@ fun TimeAttackScreen(
             flashColor = Palette.Accent
             flashTtl = 0.22f
             sfx.play(FlashKind.HIT, options.soundEnabled)
-            // Jednoelementowy zestaw dostawałby bonus w kółko za to samo hasło (perpetuum mobile) —
-            // przy jednym pytaniu nie doładowujemy czasu.
             if (questions.size > 1) {
                 adjustTime(BONUS_HIT, "+${BONUS_HIT.toInt()}s", Palette.Accent)
             }
@@ -238,9 +236,6 @@ fun TimeAttackScreen(
             flashTtl = 0.22f
             sfx.play(FlashKind.MISS, options.soundEnabled)
             adjustTime(PENALTY_MISS, "${PENALTY_MISS.toInt()}s", Palette.Danger)
-            // Pomyłka nie zabiera hasła — gracz może poprawić literówkę, kosztem tykającego zegara.
-            // Pełną odpowiedź odsłaniamy dopiero po 2. błędzie na tym samym haśle, żeby tryb
-            // nie zmienił się w przepisywanie; po 1. błędzie zostaje sam czerwony błysk.
             wrongCount += 1
             if (wrongCount >= 2) {
                 hint = question.reveal
@@ -258,15 +253,12 @@ fun TimeAttackScreen(
         flashTtl = 0.22f
         sfx.play(FlashKind.LIFE_LOST, options.soundEnabled)
         adjustTime(PENALTY_SKIP, "${PENALTY_SKIP.toInt()}s", Palette.Gold)
-        // Zapamiętujemy poprawną odpowiedź PRZED zmianą hasła — nextQuestion() czyści hint,
-        // więc podpowiedź ustawiamy dopiero PO nim, inaczej nigdy by się nie pokazała.
         val reveal = question.reveal
         nextQuestion()
         hint = reveal
         hintTtl = 2.0f
     }
 
-    // --- ekran końcowy --------------------------------------------------------------------
     if (finished) {
         ResultScreen(
             lang = lang,
@@ -276,108 +268,203 @@ fun TimeAttackScreen(
             skipped = skipped,
             bestStreak = bestStreak,
             level = 1 + correct / 10,
+            slad = slad,
+            set = set,
+            options = options,
+            today = today,
+            onPopraw = onPopraw,
             onAgain = { round += 1 },
             onMenu = onExit,
         )
         return
     }
 
-    // --- rozgrywka ------------------------------------------------------------------------
-    Column(
-        Modifier
-            .fillMaxSize()
-            .background(Palette.Background)
-            .statusBarsPadding()
-    ) {
-        TimeAttackHud(
-            timeLeft = timeLeft,
-            totalTime = totalTime,
-            score = score,
-            streak = streak,
-            delta = delta,
-            deltaColor = deltaColor,
-            deltaVisible = deltaTtl > 0f,
-            lang = lang,
-            onQuit = onExit,
-        )
+    val deltaVisible by remember { derivedStateOf { deltaTtl > 0f } }
+    val hintVisible by remember { derivedStateOf { hintTtl > 0f } }
+    val flashActive by remember { derivedStateOf { flashTtl > 0f } }
 
-        Box(
-            Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .padding(horizontal = 10.dp, vertical = 8.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            PromptPanel(
-                prompt = question.prompt,
-                hint = if (hintTtl > 0f) hint else null,
-                lang = lang,
-            )
-            // Błysk kładziemy na cały obszar hasła — czytelny sygnał, a nie ruszamy układu.
-            val fc = flashColor
-            if (fc != null && flashTtl > 0f) {
-                Box(
-                    Modifier
-                        .fillMaxSize()
-                        .background(fc.copy(alpha = 0.22f * (flashTtl / 0.22f).coerceIn(0f, 1f)))
+    @Composable
+    fun InputSection(modifier: Modifier = Modifier) {
+        Column(modifier, verticalArrangement = Arrangement.Bottom) {
+            if (!options.systemKeyboard) {
+                AnswerField(typed = typed, cursor = cursor)
+            }
+
+            SkipBar(lang = lang, onSkip = { skip() })
+
+            if (options.systemKeyboard) {
+                val fokus = remember { FocusRequester() }
+                LaunchedEffect(Unit) { runCatching { fokus.requestFocus() } }
+                BasicTextField(
+                    value = TextFieldValue(typed, TextRange(typed.length)),
+                    onValueChange = { nowa ->
+                        val czyste = nowa.text
+                            .filter {
+                                it.isLetterOrDigit() || it == ' ' || it == '-' || it == '\'' || it == '\u2019'
+                            }
+                            .take(MAX_INPUT)
+                        typed = czyste
+                        cursor = czyste.length
+                    },
+                    singleLine = true,
+                    textStyle = TextStyle(color = Palette.Ink, fontSize = 20.sp, textAlign = TextAlign.Center),
+                    cursorBrush = androidx.compose.ui.graphics.SolidColor(Palette.Accent),
+                    keyboardOptions = KeyboardOptions(
+                        autoCorrectEnabled = false,
+                        capitalization = KeyboardCapitalization.None,
+                        imeAction = ImeAction.Done,
+                    ),
+                    keyboardActions = KeyboardActions(onDone = { submit() }),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                        .focusRequester(fokus),
+                    decorationBox = { innerTextField ->
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .defaultMinSize(minHeight = 48.dp)
+                                .background(Palette.Bone)
+                                .border(3.dp, Palette.Ink)
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            innerTextField()
+                        }
+                    },
+                )
+            } else {
+                GameKeyboard(
+                    opisy = opisyKlawiszy(str),
+                    onChar = { c ->
+                        if (typed.length < MAX_INPUT) {
+                            val safe = cursor.coerceIn(0, typed.length)
+                            typed = typed.substring(0, safe) + c + typed.substring(safe)
+                            cursor = safe + 1
+                            sfx.key(options.soundEnabled)
+                        }
+                    },
+                    onBackspace = {
+                        val safe = cursor.coerceIn(0, typed.length)
+                        if (safe > 0) {
+                            typed = typed.substring(0, safe - 1) + typed.substring(safe)
+                            cursor = safe - 1
+                        }
+                    },
+                    onEnter = { submit() },
+                    onSpace = {
+                        val safe = cursor.coerceIn(0, typed.length)
+                        if (typed.length < MAX_INPUT && safe > 0 && typed.getOrNull(safe - 1) != ' ') {
+                            typed = typed.substring(0, safe) + ' ' + typed.substring(safe)
+                            cursor = safe + 1
+                        }
+                    },
+                    onLeft = { cursor = (cursor - 1).coerceAtLeast(0) },
+                    onRight = { cursor = (cursor + 1).coerceAtMost(typed.length) },
                 )
             }
         }
+    }
 
-        AnswerField(typed = typed, cursor = cursor)
+    BoxWithConstraints(
+        Modifier
+            .fillMaxSize()
+            .background(Palette.Background)
+    ) {
+        val landscape = maxWidth > maxHeight
+        if (landscape) {
+            Row(Modifier.fillMaxSize()) {
+                Column(Modifier.weight(1f).fillMaxHeight()) {
+                    TimeAttackHud(
+                        timeLeftProvider = { timeLeft },
+                        totalTime = totalTime,
+                        score = score,
+                        streak = streak,
+                        delta = delta,
+                        deltaColor = deltaColor,
+                        deltaVisible = deltaVisible,
+                        lang = lang,
+                        backLabel = str.back,
+                        onQuit = onExit,
+                    )
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        PromptPanel(
+                            prompt = question.prompt,
+                            hint = if (hintVisible) hint else null,
+                            lang = lang,
+                        )
+                        val fc = flashColor
+                        if (fc != null && flashActive) {
+                            Canvas(Modifier.fillMaxSize()) {
+                                val alpha = 0.22f * (flashTtl / 0.22f).coerceIn(0f, 1f)
+                                if (alpha > 0f) drawRect(color = fc.copy(alpha = alpha))
+                            }
+                        }
+                    }
+                }
+                InputSection(Modifier.weight(1f).fillMaxHeight())
+            }
+        } else {
+            Column(Modifier.fillMaxSize()) {
+                TimeAttackHud(
+                    timeLeftProvider = { timeLeft },
+                    totalTime = totalTime,
+                    score = score,
+                    streak = streak,
+                    delta = delta,
+                    deltaColor = deltaColor,
+                    deltaVisible = deltaVisible,
+                    lang = lang,
+                    backLabel = str.back,
+                    onQuit = onExit,
+                )
 
-        SkipBar(lang = lang, onSkip = { skip() })
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    PromptPanel(
+                        prompt = question.prompt,
+                        hint = if (hintVisible) hint else null,
+                        lang = lang,
+                    )
+                    val fc = flashColor
+                    if (fc != null && flashActive) {
+                        Canvas(Modifier.fillMaxSize()) {
+                            val alpha = 0.22f * (flashTtl / 0.22f).coerceIn(0f, 1f)
+                            if (alpha > 0f) drawRect(color = fc.copy(alpha = alpha))
+                        }
+                    }
+                }
 
-        GameKeyboard(
-            opisy = opisyKlawiszy(str),
-            onChar = { c ->
-                if (typed.length < MAX_INPUT) {
-                    val safe = cursor.coerceIn(0, typed.length)
-                    typed = typed.substring(0, safe) + c + typed.substring(safe)
-                    cursor = safe + 1
-                    sfx.key(options.soundEnabled)
-                }
-            },
-            onBackspace = {
-                val safe = cursor.coerceIn(0, typed.length)
-                if (safe > 0) {
-                    typed = typed.substring(0, safe - 1) + typed.substring(safe)
-                    cursor = safe - 1
-                }
-            },
-            onEnter = { submit() },
-            onSpace = {
-                // Wiodąca spacja i podwójne spacje tylko śmiecą w polu — blokujemy je od razu.
-                val safe = cursor.coerceIn(0, typed.length)
-                if (typed.length < MAX_INPUT && safe > 0 && typed.getOrNull(safe - 1) != ' ') {
-                    typed = typed.substring(0, safe) + ' ' + typed.substring(safe)
-                    cursor = safe + 1
-                }
-            },
-            onLeft = { cursor = (cursor - 1).coerceAtLeast(0) },
-            onRight = { cursor = (cursor + 1).coerceAtMost(typed.length) },
-        )
+                InputSection(Modifier.fillMaxWidth())
+            }
+        }
     }
 }
-
-// ---------------------------------------------------------------------------------------
-// Stałe trybu
-// ---------------------------------------------------------------------------------------
 
 private const val POINTS_PER_HIT = 10
 private const val BONUS_HIT = 2f
 private const val PENALTY_MISS = -3f
 private const val PENALTY_SKIP = -5f
-private const val MAX_INPUT = 40
+private const val MAX_INPUT = 120
 
-/** Budżet czasu na całą grę zależy wyłącznie od ustawienia tempa. */
 private fun timeBudgetFor(tempo: Speed): Float = when (tempo) {
     Speed.SLOW -> 120f
     Speed.NORMAL -> 90f
     Speed.FAST -> 60f
 }
 
-/** Mnożnik serii — progi te same, co odznaki badge_x2 / x3 / x5. */
 private fun multiplierFor(streak: Int): Int = when {
     streak >= 9 -> 5
     streak >= 6 -> 3
@@ -392,39 +479,18 @@ private fun badgeFor(multiplier: Int): Obraz? = when (multiplier) {
     else -> null
 }
 
-/** Lokalne napisy tego ekranu — klasa [Str] jest wspólna, więc jej nie dotykamy. */
 private fun t(pl: String, en: String, lang: UiLanguage) = if (lang == UiLanguage.PL) pl else en
 
 private data class TaQuestion(
-    /**
-     * Trwaly identyfikator wpisu — postep nauki wisi na nim, nie na tresci hasla.
-     * Pusty w zestawach sprzed wersjonowania (patrz [probaWpisania]).
-     */
     val entryId: String,
-    /** true = pokazujemy haslo, uczen wpisuje tlumaczenie. Stad kierunek postepu. */
     val termToDef: Boolean,
     val prompt: String,
     val answers: List<String>,
-    /** Surowa poprawna odpowiedź — pokazywana jako podpowiedź po pomyłce lub pominięciu. */
     val reveal: String,
 )
 
-/** Trzy wyjscia z jednego hasla w tym trybie. Nazwane, bo od nich zalezy zapis postepu. */
 internal enum class TaWynik { TRAFIONE, POMYLKA, POMINIETE }
 
-/**
- * Rozstrzygniecie jednego hasla w trybie NA CZAS przelozone na probe dla harmonogramu.
- *
- * Rodzaj zadania to [TaskKind.PRZYPOMNIENIE] i to jest tu rzecz najwazniejsza: uczen nie
- * wybiera sposrod podanych, tylko WPISUJE odpowiedz z klawiatury — razem z pisownia. Tylko
- * takie zadanie moze wyniesc slowo ponad pudelko 1, bo tylko ono dowodzi samodzielnego
- * przypomnienia. Presja czasu tego nie zmienia: sprawdzamy to samo, tylko szybciej.
- *
- * Czysta funkcja, zeby klasyfikacje dalo sie sprawdzic testem bez rysowania gry.
- *
- * @return `null` dla wpisu bez identyfikatora — Srs.key rzuca wtedy wyjatkiem, a stary plik
- *   zapisu nie ma prawa wywrocic gry.
- */
 internal fun probaWpisania(
     entryId: String,
     termToDef: Boolean,
@@ -435,33 +501,42 @@ internal fun probaWpisania(
     val outcome = when (wynik) {
         TaWynik.TRAFIONE -> Outcome.POPRAWNA
         TaWynik.POMYLKA -> Outcome.BLEDNA
-        // POMIN to nie jest bledna odpowiedz (uczen zadnej nie podal), ale nie jest tez
-        // zdarzeniem bez sladu: ekran odslania wtedy poprawne tlumaczenie na dwie sekundy.
-        // Bez oznaczenia dnia jako "z pomoca" to samo haslo, wpisane przy kolejnym obiegu puli
-        // z pamieci ekranu, awansowaloby slowo — czyli aplikacja twierdzilaby, ze uczen je umie,
-        // dokladnie po tym, jak sam powiedzial, ze nie umie.
         TaWynik.POMINIETE -> Outcome.POKAZANA
     }
     return Attempt(
         entryId = entryId,
-        // Kierunek rozlosowano przy budowie puli — RANDOM nie ma jak tu wpasc.
         direction = if (termToDef) Direction.TERM_TO_DEF else Direction.DEF_TO_TERM,
         task = TaskKind.PRZYPOMNIENIE,
         outcome = outcome,
-        // Znacznik jednorazowosci — jedna odpowiedz nie moze dac dwoch awansow.
         id = "$entryId#$nowMs",
     )
 }
 
-private fun buildQuestions(set: WordSet, direction: Direction, seed: Int): List<TaQuestion> {
+private fun buildQuestions(
+    set: WordSet,
+    direction: Direction,
+    seed: Int,
+    progress: Map<String, WordProgress> = emptyMap(),
+    today: Int = 0,
+): List<TaQuestion> {
     val random = Random(seed)
     val out = ArrayList<TaQuestion>(set.entries.size)
     for (e in set.entries) {
+        val termPrompt = e.term.trim()
+        val defPrompt = e.definition.trim()
         val termToDef = TaQuestion(
-            e.id, true, e.term.trim(), Matching.acceptedAnswers(e.definition), e.definition.trim(),
+            e.id,
+            true,
+            termPrompt,
+            Matching.answersForPrompt(set.entries, termPrompt, true).toList(),
+            defPrompt,
         )
         val defToTerm = TaQuestion(
-            e.id, false, e.definition.trim(), Matching.acceptedAnswers(e.term), e.term.trim(),
+            e.id,
+            false,
+            defPrompt,
+            Matching.answersForPrompt(set.entries, defPrompt, false).toList(),
+            termPrompt,
         )
         out += when (direction) {
             Direction.TERM_TO_DEF -> termToDef
@@ -469,17 +544,25 @@ private fun buildQuestions(set: WordSet, direction: Direction, seed: Int): List<
             Direction.RANDOM -> if (random.nextBoolean()) termToDef else defToTerm
         }
     }
-    // Wiersz bez hasła albo bez akceptowalnej odpowiedzi nie nadaje się na pytanie.
-    return out.filter { it.prompt.isNotBlank() && it.answers.isNotEmpty() }.shuffled(random)
+    val valid = out.filter { it.prompt.isNotBlank() && it.answers.isNotEmpty() }.shuffled(random)
+    if (progress.isEmpty()) return valid
+    val (zalegle, reszta) = valid.partition { q ->
+        q.entryId.isNotBlank() &&
+            Srs.isDue(
+                Srs.progressOf(
+                    progress,
+                    q.entryId,
+                    if (q.termToDef) Direction.TERM_TO_DEF else Direction.DEF_TO_TERM,
+                ),
+                today,
+            )
+    }
+    return zalegle + reszta
 }
-
-// ---------------------------------------------------------------------------------------
-// Kawałki UI
-// ---------------------------------------------------------------------------------------
 
 @Composable
 private fun TimeAttackHud(
-    timeLeft: Float,
+    timeLeftProvider: () -> Float,
     totalTime: Float,
     score: Int,
     streak: Int,
@@ -487,12 +570,20 @@ private fun TimeAttackHud(
     deltaColor: Color,
     deltaVisible: Boolean,
     lang: UiLanguage,
+    backLabel: String,
     onQuit: () -> Unit,
 ) {
-    val seconds = ceil(timeLeft).toInt().coerceAtLeast(0)
-    // Ostatnie 10 sekund: zegar czerwienieje i pulsuje w rytm półsekundowy.
-    val low = timeLeft <= 10f
-    val blinkOn = !low || ((timeLeft * 2f).toInt() % 2 == 0)
+    val seconds by remember {
+        derivedStateOf { ceil(timeLeftProvider()).toInt().coerceAtLeast(0) }
+    }
+    val halfTick by remember {
+        derivedStateOf {
+            val tl = timeLeftProvider()
+            if (tl > 10f) -1 else (tl * 2f).toInt()
+        }
+    }
+    val low = halfTick >= 0
+    val blinkOn = !low || (halfTick % 2 == 0)
     val clockColor = when {
         low && blinkOn -> Palette.Danger
         low -> Palette.Gold
@@ -500,7 +591,6 @@ private fun TimeAttackHud(
     }
     val multiplier = multiplierFor(streak)
 
-    // Ciaśniejszy pionowy padding (6.dp zamiast 8.dp) — na 360x640 dp HUD brakowało wysokości.
     Column(
         Modifier
             .fillMaxWidth()
@@ -513,15 +603,17 @@ private fun TimeAttackHud(
             Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // Wyjście w trakcie gry — bez zapisu wyniku, celowo małe, żeby nie kusiło.
             Box(
                 Modifier
+                    .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                     .background(Palette.Ink)
                     .border(2.dp, Palette.SurfaceHigh)
+                    .semantics { contentDescription = backLabel }
                     .clickable { onQuit() }
-                    .padding(horizontal = 7.dp, vertical = 6.dp)
+                    .padding(horizontal = 7.dp, vertical = 6.dp),
+                contentAlignment = Alignment.Center,
             ) {
-                PixelImage(pixel(Px.icon_back), Modifier.size(13.dp))
+                PixelImage(pixel(Px.icon_back), Modifier.size(14.dp))
             }
 
             Spacer(Modifier.width(10.dp))
@@ -530,11 +622,10 @@ private fun TimeAttackHud(
             Spacer(Modifier.width(6.dp))
             PixelText("$seconds", color = clockColor, glyphHeight = 18.dp)
             Spacer(Modifier.width(3.dp))
-            PixelText("s", color = Palette.Dim, glyphHeight = 9.dp)
+            PixelText("s", color = Palette.Muted, glyphHeight = 9.dp)
 
             Spacer(Modifier.weight(1f))
 
-            // Etykieta zmiany czasu ("+2s" / "-3s") miga tuż obok punktów.
             if (deltaVisible && delta.isNotEmpty()) {
                 PixelText(delta, color = deltaColor, glyphHeight = 12.dp)
                 Spacer(Modifier.width(8.dp))
@@ -546,22 +637,23 @@ private fun TimeAttackHud(
 
         Spacer(Modifier.height(8.dp))
 
-        // Pasek czasu: prosty prostokąt z wypełnieniem — zostaje ostry przy każdej skali.
         Box(
             Modifier
                 .fillMaxWidth()
                 .height(10.dp)
                 .background(Palette.Ink)
                 .border(2.dp, Palette.SurfaceHigh)
+                .padding(2.dp)
         ) {
-            val fraction = (timeLeft / totalTime).coerceIn(0f, 1f)
-            if (fraction > 0f) {
-                Box(
-                    Modifier
-                        .fillMaxWidth(fraction)
-                        .fillMaxHeight()
-                        .background(if (low) Palette.Danger else Palette.Accent)
-                )
+            Canvas(Modifier.fillMaxSize()) {
+                val tl = timeLeftProvider()
+                val f = if (totalTime <= 0f) 0f else (tl / totalTime).coerceIn(0f, 1f)
+                if (f > 0f) {
+                    drawRect(
+                        color = if (tl <= 10f) Palette.Danger else Palette.Accent,
+                        size = Size(size.width * f, size.height),
+                    )
+                }
             }
         }
 
@@ -572,7 +664,7 @@ private fun TimeAttackHud(
             Spacer(Modifier.width(6.dp))
             PixelText(
                 t("SERIA $streak", "STREAK $streak", lang),
-                color = if (streak > 0) Palette.Cyan else Palette.Dim,
+                color = if (streak > 0) Palette.Cyan else Palette.Muted,
                 glyphHeight = 9.dp,
             )
             Spacer(Modifier.weight(1f))
@@ -580,7 +672,7 @@ private fun TimeAttackHud(
             if (badge != null) {
                 PixelImage(pixel(badge), Modifier.size(24.dp))
             } else {
-                PixelText("x1", color = Palette.Dim, glyphHeight = 9.dp)
+                PixelText("x1", color = Palette.Muted, glyphHeight = 9.dp)
             }
         }
     }
@@ -589,8 +681,6 @@ private fun TimeAttackHud(
 @Composable
 private fun PromptPanel(prompt: String, hint: String?, lang: UiLanguage) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        // Szerokość zawijania liczona z realnej szerokości panelu, więc długie hasła
-        // mieszczą się także na wąskim (360 dp) ekranie.
         val textWidth = maxWidth - 36.dp
         Column(
             Modifier
@@ -602,7 +692,7 @@ private fun PromptPanel(prompt: String, hint: String?, lang: UiLanguage) {
         ) {
             PixelText(
                 t("PRZETŁUMACZ", "TRANSLATE", lang),
-                color = Palette.Dim,
+                color = Palette.Muted,
                 glyphHeight = 8.dp,
             )
             Spacer(Modifier.height(12.dp))
@@ -647,8 +737,6 @@ private fun AnswerField(typed: String, cursor: Int) {
                 .padding(horizontal = 12.dp, vertical = 12.dp),
             contentAlignment = Alignment.CenterStart,
         ) {
-            // Kursor wstawiamy w tekst jako zwykły znak — dzięki temu zawijanie liczy się
-            // dla całej zawartości pola i nic nie ucieka poza panel.
             val safe = cursor.coerceIn(0, typed.length)
             val display = typed.substring(0, safe) + "_" + typed.substring(safe)
             PixelText(
@@ -667,7 +755,7 @@ private fun SkipBar(lang: UiLanguage, onSkip: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 10.dp, vertical = 8.dp),
+            .padding(horizontal = 10.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
@@ -684,10 +772,12 @@ private fun SkipBar(lang: UiLanguage, onSkip: () -> Unit) {
         Spacer(Modifier.width(10.dp))
         Box(
             Modifier
+                .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                 .background(Palette.Surface)
                 .border(3.dp, Palette.SurfaceHigh)
                 .clickable { onSkip() }
-                .padding(horizontal = 14.dp, vertical = 9.dp)
+                .padding(horizontal = 14.dp, vertical = 9.dp),
+            contentAlignment = Alignment.Center,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PixelText(t("POMIŃ", "SKIP", lang), color = Palette.Bone, glyphHeight = 10.dp)
@@ -707,10 +797,14 @@ private fun ResultScreen(
     skipped: Int,
     bestStreak: Int,
     level: Int,
+    slad: SladRundy,
+    set: WordSet,
+    options: Options,
+    today: Int,
+    onPopraw: ((List<Entry>) -> Unit)?,
     onAgain: () -> Unit,
     onMenu: () -> Unit,
 ) {
-    // Medal wyłącznie z liczby trafień — czytelna nagroda, bez zależności od profilu.
     val medal: ImageBitmap? = when {
         correct >= 25 -> pixel(Px.medal_gold)
         correct >= 15 -> pixel(Px.medal_silver)
@@ -718,71 +812,130 @@ private fun ResultScreen(
         else -> null
     }
 
-    Column(
+    BoxWithConstraints(
         Modifier
             .fillMaxSize()
             .background(Palette.Background)
-            .statusBarsPadding()
-            // Przewijanie: na niskich ekranach medal + statystyki wypychały przyciski
-            // DO MENU / JESZCZE RAZ poza widok — teraz da się do nich doscrollować.
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 18.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+            .padding(horizontal = 18.dp, vertical = 14.dp),
     ) {
-        PixelImage(medal ?: pixel(Px.icon_clock), Modifier.size(56.dp))
-        Spacer(Modifier.height(14.dp))
-        PixelText(
-            t("KONIEC CZASU", "TIME'S UP", lang),
-            color = Palette.Danger,
-            glyphHeight = 18.dp,
-            maxWidthDp = 300.dp,
-        )
-        Spacer(Modifier.height(18.dp))
+        val wide = maxWidth > maxHeight && maxWidth >= 560.dp
+        if (wide) {
+            Row(
+                Modifier.fillMaxSize(),
+                horizontalArrangement = Arrangement.spacedBy(18.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(
+                    Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    PixelImage(medal ?: pixel(Px.icon_clock), Modifier.size(46.dp))
+                    Spacer(Modifier.height(10.dp))
+                    PixelText(
+                        t("KONIEC CZASU", "TIME'S UP", lang),
+                        color = Palette.Danger,
+                        glyphHeight = 15.dp,
+                        maxWidthDp = 280.dp,
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        PixelImage(pixel(Px.coin), Modifier.size(22.dp))
+                        Spacer(Modifier.width(8.dp))
+                        PixelText("$score", color = Palette.Gold, glyphHeight = 22.dp)
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .background(Palette.Surface)
+                            .border(3.dp, Palette.Ink)
+                            .padding(horizontal = 13.dp, vertical = 6.dp)
+                    ) {
+                        StatRow(label = t("Poprawne odpowiedzi", "Correct answers", lang), value = "$correct", icon = pixel(Px.checkmark))
+                        StatRow(label = t("Pominięte", "Skipped", lang), value = "$skipped", icon = pixel(Px.cross))
+                        StatRow(label = str.bestStreakLabel, value = "$bestStreak", icon = pixel(Px.icon_star))
+                        StatRow(label = str.level, value = "$level", icon = pixel(Px.icon_trophy))
+                    }
+                    Spacer(Modifier.height(14.dp))
+                    PrimaryButton(t("JESZCZE RAZ", "PLAY AGAIN", lang), Modifier.fillMaxWidth(), onClick = onAgain)
+                    Spacer(Modifier.height(8.dp))
+                    GhostButton(t("DO MENU", "TO MENU", lang), Modifier.fillMaxWidth(), onClick = onMenu)
+                }
+                Column(Modifier.weight(1.15f).verticalScroll(rememberScrollState())) {
+                    BlokNaukiPoRundzie(
+                        slad = slad,
+                        set = set,
+                        options = options,
+                        today = today,
+                        str = str,
+                        onPopraw = onPopraw,
+                    )
+                }
+            }
+        } else {
+            Column(
+                Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    PixelImage(medal ?: pixel(Px.icon_clock), Modifier.size(50.dp))
+                    Spacer(Modifier.height(12.dp))
+                    PixelText(
+                        t("KONIEC CZASU", "TIME'S UP", lang),
+                        color = Palette.Danger,
+                        glyphHeight = 17.dp,
+                        maxWidthDp = 300.dp,
+                    )
+                    Spacer(Modifier.height(14.dp))
 
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            PixelImage(pixel(Px.coin), Modifier.size(26.dp))
-            Spacer(Modifier.width(9.dp))
-            PixelText("$score", color = Palette.Gold, glyphHeight = 26.dp)
-        }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        PixelImage(pixel(Px.coin), Modifier.size(24.dp))
+                        Spacer(Modifier.width(9.dp))
+                        PixelText("$score", color = Palette.Gold, glyphHeight = 24.dp)
+                    }
 
-        Spacer(Modifier.height(20.dp))
+                    Spacer(Modifier.height(14.dp))
 
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .background(Palette.Surface)
-                .border(3.dp, Palette.Ink)
-                .padding(horizontal = 14.dp, vertical = 6.dp)
-        ) {
-            StatRow(
-                label = t("Poprawne odpowiedzi", "Correct answers", lang),
-                value = "$correct",
-                icon = pixel(Px.checkmark),
-            )
-            StatRow(
-                label = t("Pominięte", "Skipped", lang),
-                value = "$skipped",
-                icon = pixel(Px.cross),
-            )
-            StatRow(
-                label = str.bestStreakLabel,
-                value = "x$bestStreak",
-                icon = pixel(Px.icon_star),
-            )
-            StatRow(
-                label = str.level,
-                value = "$level",
-                icon = pixel(Px.icon_trophy),
-            )
-        }
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .background(Palette.Surface)
+                            .border(3.dp, Palette.Ink)
+                            .padding(horizontal = 14.dp, vertical = 6.dp)
+                    ) {
+                        StatRow(label = t("Poprawne odpowiedzi", "Correct answers", lang), value = "$correct", icon = pixel(Px.checkmark))
+                        StatRow(label = t("Pominięte", "Skipped", lang), value = "$skipped", icon = pixel(Px.cross))
+                        StatRow(label = str.bestStreakLabel, value = "$bestStreak", icon = pixel(Px.icon_star))
+                        StatRow(label = str.level, value = "$level", icon = pixel(Px.icon_trophy))
+                    }
 
-        Spacer(Modifier.height(24.dp))
+                    Spacer(Modifier.height(14.dp))
+                    BlokNaukiPoRundzie(
+                        slad = slad,
+                        set = set,
+                        options = options,
+                        today = today,
+                        str = str,
+                        onPopraw = onPopraw,
+                    )
+                }
 
-        Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-            PrimaryButton(t("JESZCZE RAZ", "PLAY AGAIN", lang), onClick = onAgain)
-            Spacer(Modifier.width(12.dp))
-            GhostButton(t("DO MENU", "TO MENU", lang), onClick = onMenu)
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    PrimaryButton(t("JESZCZE RAZ", "PLAY AGAIN", lang), Modifier.weight(1f), onClick = onAgain)
+                    GhostButton(t("DO MENU", "TO MENU", lang), Modifier.weight(1f), onClick = onMenu)
+                }
+            }
         }
     }
 }

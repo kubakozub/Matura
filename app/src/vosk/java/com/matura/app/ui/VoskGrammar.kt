@@ -87,6 +87,7 @@ object VoskGrammar {
     // Matching.normalize dla porownywania tekstu) wywaliloby te slowa z gramatyki.
     private val NIE_LITERA = Regex("[^\\p{L}\\p{Nd} ]")
     private val WIELE_SPACJI = Regex("\\s+")
+    private val NAWIASY = Regex("\\([^)]*\\)")
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -107,9 +108,17 @@ object VoskGrammar {
     fun warianty(raw: String): List<String> {
         val out = LinkedHashSet<String>()
         normalizeForGrammar(raw).let { if (it.isNotEmpty()) out.add(it) }
+        val bezGlosy = NAWIASY.replace(raw, " ")
+        if (bezGlosy != raw) {
+            normalizeForGrammar(bezGlosy).let { if (it.isNotEmpty()) out.add(it) }
+        }
         if (ROZDZIELACZE.containsMatchIn(raw)) {
             for (czesc in ROZDZIELACZE.split(raw)) {
                 normalizeForGrammar(czesc).let { if (it.isNotEmpty()) out.add(it) }
+                val czescBezGlosy = NAWIASY.replace(czesc, " ")
+                if (czescBezGlosy != czesc) {
+                    normalizeForGrammar(czescBezGlosy).let { if (it.isNotEmpty()) out.add(it) }
+                }
             }
         }
         return out.toList()

@@ -3,6 +3,7 @@ package com.matura.app.ui
 import com.matura.app.platform.currentTimeMillis
 import com.matura.app.platform.nanoTime
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.text.style.TextAlign
@@ -41,10 +44,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.matura.app.game.FlashKind
 import com.matura.app.game.Matching
 import com.matura.app.learn.Attempt
 import com.matura.app.learn.Outcome
+import com.matura.app.learn.Srs
 import com.matura.app.model.Direction
 import com.matura.app.model.Entry
 import com.matura.app.model.GameMode
@@ -53,6 +60,7 @@ import com.matura.app.model.ScoreRecord
 import com.matura.app.model.Speed
 import com.matura.app.model.TaskKind
 import com.matura.app.model.UiLanguage
+import com.matura.app.model.WordProgress
 import com.matura.app.model.WordSet
 import kotlin.random.Random
 
@@ -61,61 +69,24 @@ import kotlin.random.Random
  *
  * Ekran pokazuje hasło i JEDNĄ propozycję tłumaczenia. Gracz rozstrzyga, czy propozycja
  * pasuje. Mniej więcej połowa pytań jest prawdziwa, reszta ma tłumaczenie podmienione
- * z innego hasła w zbiorze — przy czym podmianka nigdy nie może być *także* poprawna
- * (zbiory z synonimami, np. "auto" i "samochód", potrafią się nakładać), więc kandydatów
- * przesiewamy przez [Matching.acceptedAnswers].
- *
- * Cała pętla stoi na [withFrameNanos] — bez dodatkowych zależności i bez licznika, który
- * biegłby dalej po opuszczeniu ekranu.
+ * z innego hasła w zbiorze — przy czym podmianka nigdy nie może być *także* poprawna.
  */
 
-// ---- napisy ----------------------------------------------------------------
-
-/** Lokalna tablica napisów — [Str] jest plikiem wspólnym i nie wolno go rozszerzać. */
 private fun t(pl: String, en: String, lang: UiLanguage) = if (lang == UiLanguage.PL) pl else en
 
-// ---- model pytania ---------------------------------------------------------
-
 private data class TfQuestion(
-    /**
-     * Trwaly identyfikator wpisu, o ktory pytamy. Postep nauki wisi na nim, a nie na tresci —
-     * pusty tylko w zestawach sprzed wersjonowania (patrz [probaPrawdaFalsz]).
-     */
     val entryId: String,
-    /** true = pytamy haslem, oceniana propozycja jest tlumaczenie. Stad kierunek postepu. */
     val termToDef: Boolean,
-    /** Hasło pokazane u góry panelu. */
     val prompt: String,
-    /** Propozycja tłumaczenia, którą ocenia gracz. */
     val shown: String,
-    /** Faktycznie poprawne tłumaczenie [prompt] — pokazujemy je przy pomyłce. */
     val correct: String,
     val isTrue: Boolean,
 )
 
 private enum class TfPhase { ASK, FEEDBACK, OVER }
 
-/**
- * Powod, dla ktorego runda sie skonczyla — steruje tekstem feedbacku, a przez
- * [probaPrawdaFalsz] takze zapisem postepu. Stad `internal`, a nie `private`: test rodzaju
- * zadania nazywa te trzy wyjscia po imieniu.
- */
 internal enum class TfOutcome { RIGHT, WRONG, TIMEOUT }
 
-/**
- * Rozstrzygniecie jednej rundy prawda/falsz przelozone na probe dla harmonogramu powtorek.
- *
- * Rodzaj zadania to [TaskKind.ROZPOZNANIE] — uczen OCENIA podana propozycje, wiec odpowiedz
- * "falsz" dowodzi tylko tego, ze odroznil dwa znaczenia, a nie ze umie przetlumaczyc haslo
- * sam. Sufit awansu (pudelko 1, "poznane") ma tu nawet mocniejsze uzasadnienie niz przy ABCD:
- * przy dwoch przyciskach zgadywanie trafia co drugi raz.
- *
- * Czysta funkcja, bo klasyfikacja jest merytoryczna i ma wlasny test (RodzajZadaniaTest);
- * w srodku ekranu bylaby sprawdzalna dopiero przez rysowanie calej gry.
- *
- * @return `null` dla wpisu bez identyfikatora — Srs.key rzuca wtedy wyjatkiem, a stary plik
- *   zapisu nie ma prawa wywrocic gry.
- */
 internal fun probaPrawdaFalsz(
     entryId: String,
     termToDef: Boolean,
@@ -126,32 +97,23 @@ internal fun probaPrawdaFalsz(
     val outcome = when (wynik) {
         TfOutcome.RIGHT -> Outcome.POPRAWNA
         TfOutcome.WRONG -> Outcome.BLEDNA
-        // Zejscie zegara kosztuje zycie, ale nie jest bledna odpowiedzia: uczen nic nie
-        // powiedzial o tym slowie. Panel odslania wtedy poprawne tlumaczenie, wiec dzien
-        // zostaje oznaczony jako "z pomoca" i to samo haslo, trafione za chwile, nie awansuje.
         TfOutcome.TIMEOUT -> Outcome.POKAZANA
     }
     return Attempt(
         entryId = entryId,
-        // Kierunek rozstrzygnieto przy budowie pytania — RANDOM nie ma jak tu wpasc.
         direction = if (termToDef) Direction.TERM_TO_DEF else Direction.DEF_TO_TERM,
         task = TaskKind.ROZPOZNANIE,
         outcome = outcome,
-        // Znacznik jednorazowosci — jedna odpowiedz nie moze dac dwoch awansow.
         id = "$entryId#$nowMs",
     )
 }
 
-// ---- reguły ----------------------------------------------------------------
-
-/** Limit czasu na odpowiedź; SPOKOJNA 8 s, NORMALNA 6 s, SZYBKA 4 s. */
 private fun answerTime(tempo: Speed): Float = when (tempo) {
     Speed.SLOW -> 8f
     Speed.NORMAL -> 6f
     Speed.FAST -> 4f
 }
 
-/** Mnożnik serii: 3+ => x2, 6+ => x3, 9+ => x5. Kolejność warunków od najwyższego. */
 private fun multiplierFor(streak: Int): Int = when {
     streak >= 9 -> 5
     streak >= 6 -> 3
@@ -159,41 +121,43 @@ private fun multiplierFor(streak: Int): Int = when {
     else -> 1
 }
 
-/** Poziom rośnie co 10 poprawnych odpowiedzi. */
 private fun levelFor(correctCount: Int): Int = correctCount / 10 + 1
 
-/**
- * Losuje jedno pytanie. Zwraca `null`, gdy zbiór jest za ubogi (mniej niż 2 hasła).
- *
- * [avoidPrompt] pozwala nie powtarzać tego samego hasła dwa razy pod rząd — przy
- * bardzo małych zbiorach i tak czasem trzeba je powtórzyć, dlatego to tylko preferencja.
- */
 private fun buildQuestion(
     entries: List<Entry>,
     direction: Direction,
     rnd: Random,
     avoidPrompt: String?,
+    progress: Map<String, WordProgress> = emptyMap(),
+    today: Int = 0,
 ): TfQuestion? {
     if (entries.size < 2) return null
 
-    // Kierunek rozstrzygamy PRZED wyborem indeksu — przy RANDOM strona pytania musi być
-    // znana już teraz, żeby anty-powtórka porównywała avoidPrompt z właściwą stroną wiersza.
     val termToDef = when (direction) {
         Direction.TERM_TO_DEF -> true
         Direction.DEF_TO_TERM -> false
         Direction.RANDOM -> rnd.nextBoolean()
     }
+    val dir = if (termToDef) Direction.TERM_TO_DEF else Direction.DEF_TO_TERM
 
-    // Wybór hasła: kilka podejść, żeby nie trafić od razu w to samo co poprzednio.
-    var idx = rnd.nextInt(entries.size)
+    // Gdy podano historie SRS, preferujemy hasla zalegle (~75% szans, jesli takie sa).
+    val dueIndices = if (progress.isNotEmpty()) {
+        entries.indices.filter { i ->
+            val e = entries[i]
+            e.id.isNotBlank() && Srs.isDue(Srs.progressOf(progress, e.id, dir), today)
+        }
+    } else emptyList()
+
+    val poolIndices = if (dueIndices.isNotEmpty() && rnd.nextInt(4) != 0) dueIndices else entries.indices.toList()
+
+    var idx = poolIndices[rnd.nextInt(poolIndices.size)]
     if (avoidPrompt != null) {
         var tries = 0
         while (tries < 6) {
             val e = entries[idx]
-            // Porównujemy stronę PYTANIA (term gdy termToDef, inaczej definition).
             val p = (if (termToDef) e.term else e.definition).trim()
             if (p != avoidPrompt) break
-            idx = rnd.nextInt(entries.size)
+            idx = poolIndices[rnd.nextInt(poolIndices.size)]
             tries++
         }
     }
@@ -203,22 +167,14 @@ private fun buildQuestion(
     val correct = (if (termToDef) entry.definition else entry.term).trim()
     if (prompt.isEmpty() || correct.isEmpty()) return null
 
-    // Około połowa pytań ma tłumaczenie prawidłowe.
     if (rnd.nextBoolean()) {
         return TfQuestion(entry.id, termToDef, prompt, correct, correct, isTrue = true)
     }
 
-    // Podmianka: dowolne inne hasło, ale odrzucamy takie, które po normalizacji
-    // dzieli choć jedną akceptowaną odpowiedź z poprawną — inaczej "fałsz" byłby prawdą.
-    // Bierzemy sumę odpowiedzi WSZYSTKICH wierszy o tym samym pytaniu (hasła wieloznaczne
-    // typu "ręka" -> arm/hand), a nie tylko odpowiedź z wylosowanego wiersza.
     val correctAnswers = Matching.answersForPrompt(entries, prompt, termToDef)
     val promptKey = Matching.normalize(prompt)
     for (j in entries.indices.shuffled(rnd)) {
         if (j == idx) continue
-        // Wiersz, którego strona PYTANIA normalizuje się jak prompt, to inny wariant tego
-        // samego hasła — jego odpowiedź jest de facto poprawna, więc nie może być fałszem
-        // (inaczej "ręka"(arm) dostałaby "hand" jako rzekomy fałsz).
         val candPrompt = (if (termToDef) entries[j].term else entries[j].definition).trim()
         if (Matching.normalize(candPrompt) == promptKey) continue
         val cand = (if (termToDef) entries[j].definition else entries[j].term).trim()
@@ -229,16 +185,9 @@ private fun buildQuestion(
         return TfQuestion(entry.id, termToDef, prompt, cand, correct, isTrue = false)
     }
 
-    // Cały zbiór okazał się synonimami jednego pojęcia — nie da się ułożyć fałszu.
     return TfQuestion(entry.id, termToDef, prompt, correct, correct, isTrue = true)
 }
 
-/**
- * Czy dla [entry] w kierunku [termToDef] da się w ogóle ułożyć fałszywą podmiankę.
- * Ta sama logika odsiewu co w [buildQuestion] (suma odpowiedzi po prompcie + pomijanie
- * wierszy o tym samym pytaniu) — służy do wcześniejszego odfiltrowania niegrywalnych
- * wierszy, żeby cichy fallback `isTrue = true` nie był osiągalny w normalnej rozgrywce.
- */
 private fun hasFalseCandidate(entries: List<Entry>, entry: Entry, termToDef: Boolean): Boolean {
     val prompt = (if (termToDef) entry.term else entry.definition).trim()
     val correct = (if (termToDef) entry.definition else entry.term).trim()
@@ -253,21 +202,11 @@ private fun hasFalseCandidate(entries: List<Entry>, entry: Entry, termToDef: Boo
         if (cand.isEmpty()) continue
         val candAnswers = Matching.acceptedAnswers(cand)
         if (candAnswers.isEmpty()) continue
-        // Grywalny fałsz = kandydat, który NIE dzieli żadnej poprawnej odpowiedzi.
         if (candAnswers.none { it in correctAnswers }) return true
     }
     return false
 }
 
-// ---- ekran -----------------------------------------------------------------
-
-/**
- * @param onAttempt wynik JEDNEJ rundy dla harmonogramu powtorek. Ekran nie zna repozytorium
- *   i nie zaklada wlasnego — druga instancja [com.matura.app.data.Repository] ma wlasny bufor,
- *   wiec zapis wyniku gry nadpisalby postep z calej rozgrywki. Wolajacy podaje
- *   `repo.recordAttempt(proba, currentTimeMillis())`; domyslne nic-nie-rob zostawia
- *   tryb takim, jaki byl.
- */
 @Composable
 fun TrueFalseScreen(
     set: WordSet,
@@ -276,37 +215,23 @@ fun TrueFalseScreen(
     playerName: String,
     onExit: () -> Unit,
     onFinished: (ScoreRecord) -> Unit,
-    /**
-     * BEZ WARTOSCI DOMYSLNEJ — celowo. Gdy ten parametr mial domyslne nic-nie-rob, App.kt
-     * po prostu go nie podawal: kompilacja i testy byly zielone, a postep nauki nie zapisywal
-     * sie w ogole. Wymagany parametr sprawia, ze kazde nowe wywolanie ekranu musi rozstrzygnac,
-     * co zrobic z proba — a zapomnienie konczy sie bledem kompilacji, nie cicha strata danych.
-     */
     onAttempt: (Attempt) -> Unit,
+    progress: Map<String, WordProgress> = emptyMap(),
+    today: Int = Srs.dayOf(currentTimeMillis()),
+    onPopraw: ((List<Entry>) -> Unit)? = null,
 ) {
     val lang = options.uiLanguage
 
-    // Sprzętowy/gestowy "wstecz" wychodzi do menu tak samo jak przycisk w nagłówku.
     BackHandler { onExit() }
 
-    // Grywalne są tylko wiersze wypełnione po obu stronach, dla których w danym kierunku
-    // da się w ogóle ułożyć fałszywą podmiankę. Zestaw samych synonimów zostaje odsiany tu,
-    // dzięki czemu cichy fallback isTrue=true w buildQuestion nie jest osiągalny.
     val usable = remember(set.id, set.entries, options.direction) {
-        // Wiersz grywalny = obie strony niepuste PO NORMALIZACJI (jak w MultipleChoice); wiersz
-        // z samej interpunkcji dawał pusty klucz i psuł odsiew fałszów.
         val complete = set.entries.filter {
             Matching.normalize(it.term).isNotEmpty() && Matching.normalize(it.definition).isNotEmpty()
         }
 
-        // hasFalseCandidate liczy kandydatów na fałsz po CAŁEJ liście, ale buildQuestion losuje
-        // z przefiltrowanej listy — wiersz mógł więc być "grywalny" dzięki kandydatowi, który sam
-        // wypadł z odsiewu, i cichy fallback isTrue=true stawał się osiągalny. Filtrujemy więc do
-        // PUNKTU STAŁEGO: powtarzamy odsiew na już zawężonej liście, aż przestanie się kurczyć.
         fun playable(pool: List<Entry>, entry: Entry): Boolean = when (options.direction) {
             Direction.TERM_TO_DEF -> hasFalseCandidate(pool, entry, termToDef = true)
             Direction.DEF_TO_TERM -> hasFalseCandidate(pool, entry, termToDef = false)
-            // RANDOM losuje kierunek per pytanie, więc wiersz musi mieć fałsz w OBU stronach.
             Direction.RANDOM ->
                 hasFalseCandidate(pool, entry, termToDef = true) &&
                     hasFalseCandidate(pool, entry, termToDef = false)
@@ -321,13 +246,13 @@ fun TrueFalseScreen(
         current
     }
 
-    // Do zbudowania fałszywej pary trzeba minimum dwóch grywalnych haseł — inaczej komunikat.
     if (usable.size < 2) {
         NotEnoughEntries(str, lang, onExit)
         return
     }
 
     var restarts by remember { mutableIntStateOf(0) }
+    val slad = rememberSladRundy(restarts, progress, today, onAttempt)
 
     val maxLives = options.lives.coerceIn(1, 9)
     val limit = answerTime(options.speed)
@@ -346,7 +271,24 @@ fun TrueFalseScreen(
     var timeLeft by remember(restarts) { mutableFloatStateOf(limit) }
     var reported by remember(restarts) { mutableStateOf(false) }
     var question by remember(restarts) {
-        mutableStateOf(buildQuestion(usable, options.direction, rnd, null))
+        mutableStateOf(buildQuestion(usable, options.direction, rnd, null, progress, today))
+    }
+
+    // Wstrzymanie zegara przy zejsciu aplikacji w tlo (ON_PAUSE / ON_STOP).
+    val wlascicielCyklu = LocalLifecycleOwner.current
+    var aktywna by remember(wlascicielCyklu) {
+        mutableStateOf(wlascicielCyklu.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
+    }
+    DisposableEffect(wlascicielCyklu) {
+        val obs = LifecycleEventObserver { _, ev ->
+            when (ev) {
+                Lifecycle.Event.ON_START, Lifecycle.Event.ON_RESUME -> aktywna = true
+                Lifecycle.Event.ON_PAUSE, Lifecycle.Event.ON_STOP -> aktywna = false
+                else -> Unit
+            }
+        }
+        wlascicielCyklu.lifecycle.addObserver(obs)
+        onDispose { wlascicielCyklu.lifecycle.removeObserver(obs) }
     }
 
     val sfx = remember { Sfx() }
@@ -354,15 +296,12 @@ fun TrueFalseScreen(
 
     val level = levelFor(correctCount)
 
-    /** Zamyka rundę: zapisuje wynik i przechodzi w fazę feedbacku. */
     fun settle(result: TfOutcome) {
         if (phase != TfPhase.ASK) return
         outcome = result
-        // Postep nauki liczy sie inaczej niz punkty: strata zycia za zejscie zegara zostaje,
-        // ale harmonogram nie dostaje z tego bledu (patrz probaPrawdaFalsz).
         question?.let { q ->
             probaPrawdaFalsz(q.entryId, q.termToDef, result, currentTimeMillis())
-                ?.let(onAttempt)
+                ?.let(slad::zanotuj)
         }
         if (result == TfOutcome.RIGHT) {
             val before = levelFor(correctCount)
@@ -383,13 +322,12 @@ fun TrueFalseScreen(
         phase = TfPhase.FEEDBACK
     }
 
-    /** Po feedbacku: albo koniec gry, albo nowe pytanie i pełny pasek czasu. */
     fun advance() {
         if (lives <= 0) {
             phase = TfPhase.OVER
             return
         }
-        val next = buildQuestion(usable, options.direction, rnd, question?.prompt)
+        val next = buildQuestion(usable, options.direction, rnd, question?.prompt, slad.po, today)
         if (next == null) {
             phase = TfPhase.OVER
             return
@@ -400,14 +338,12 @@ fun TrueFalseScreen(
         phase = TfPhase.ASK
     }
 
-    // Odliczanie czasu na odpowiedź. Restart licznika przy każdej zmianie pytania/fazy.
-    LaunchedEffect(restarts, qIndex, phase) {
-        if (phase != TfPhase.ASK) return@LaunchedEffect
+    LaunchedEffect(restarts, qIndex, phase, aktywna) {
+        if (phase != TfPhase.ASK || !aktywna) return@LaunchedEffect
         var last = 0L
         while (true) {
             withFrameNanos { now ->
                 if (last != 0L) {
-                    // dt przycięte, żeby zgubiona klatka nie zjadła od razu pół sekundy
                     val dt = ((now - last) / 1_000_000_000.0).toFloat().coerceIn(0f, 0.05f)
                     timeLeft = (timeLeft - dt).coerceAtLeast(0f)
                 }
@@ -420,9 +356,8 @@ fun TrueFalseScreen(
         }
     }
 
-    // Krótka pauza z zielonym / czerwonym znakiem, zanim wskoczy kolejne pytanie.
-    LaunchedEffect(restarts, qIndex, phase) {
-        if (phase != TfPhase.FEEDBACK) return@LaunchedEffect
+    LaunchedEffect(restarts, qIndex, phase, aktywna) {
+        if (phase != TfPhase.FEEDBACK || !aktywna) return@LaunchedEffect
         val hold = if (outcome == TfOutcome.RIGHT) 0.75f else 1.35f
         var last = 0L
         var elapsed = 0f
@@ -437,7 +372,6 @@ fun TrueFalseScreen(
         advance()
     }
 
-    // Wynik zgłaszany DOKŁADNIE RAZ na przebieg — pilnuje tego flaga `reported`.
     LaunchedEffect(restarts, phase) {
         if (phase == TfPhase.OVER && !reported) {
             reported = true
@@ -468,6 +402,12 @@ fun TrueFalseScreen(
                 correctCount = correctCount,
                 bestStreak = bestStreak,
                 lang = lang,
+                str = str,
+                slad = slad,
+                set = set,
+                options = options,
+                today = today,
+                onPopraw = onPopraw,
                 onAgain = { restarts += 1 },
                 onMenu = onExit,
             )
@@ -476,61 +416,95 @@ fun TrueFalseScreen(
 
         val q = question ?: return@ScreenScaffold
 
-        Column(Modifier.fillMaxSize()) {
-            TfHud(
-                lives = lives,
-                maxLives = maxLives,
-                score = score,
-                level = level,
-                streak = streak,
-                lang = lang,
-            )
-            Spacer(Modifier.height(10.dp))
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val compactLandscape = maxWidth > maxHeight && maxHeight < 480.dp
+            if (compactLandscape) {
+                Row(
+                    Modifier.fillMaxSize(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Box(Modifier.weight(1.2f).fillMaxHeight().padding(bottom = 10.dp)) {
+                        QuestionPanel(q = q, phase = phase, outcome = outcome, gained = gained, leveledUp = leveledUp, lang = lang)
+                    }
+                    Column(
+                        Modifier.weight(1f).fillMaxHeight().padding(bottom = 10.dp),
+                        verticalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Column {
+                            TfHud(lives = lives, maxLives = maxLives, score = score, level = level, streak = streak, lang = lang)
+                            Spacer(Modifier.height(8.dp))
+                            TimeBar(fractionProvider = { if (limit <= 0f) 0f else timeLeft / limit })
+                        }
+                        Row(Modifier.fillMaxWidth()) {
+                            AnswerButton(
+                                label = t("PRAWDA", "TRUE", lang),
+                                icon = pixel(Px.checkmark),
+                                face = Palette.Accent,
+                                shadow = Palette.AccentDim,
+                                enabled = phase == TfPhase.ASK,
+                                modifier = Modifier.weight(1f),
+                                onClick = { settle(if (q.isTrue) TfOutcome.RIGHT else TfOutcome.WRONG) },
+                            )
+                            Spacer(Modifier.width(10.dp))
+                            AnswerButton(
+                                label = t("FAŁSZ", "FALSE", lang),
+                                icon = pixel(Px.cross),
+                                face = Palette.Danger,
+                                shadow = Palette.Ink,
+                                enabled = phase == TfPhase.ASK,
+                                modifier = Modifier.weight(1f),
+                                onClick = { settle(if (q.isTrue) TfOutcome.WRONG else TfOutcome.RIGHT) },
+                            )
+                        }
+                    }
+                }
+            } else {
+                Column(Modifier.fillMaxSize()) {
+                    TfHud(
+                        lives = lives,
+                        maxLives = maxLives,
+                        score = score,
+                        level = level,
+                        streak = streak,
+                        lang = lang,
+                    )
+                    Spacer(Modifier.height(10.dp))
 
-            // Pasek czasu barwi się ostrzegawczo, gdy zostaje mniej niż połowa.
-            val fraction = if (limit <= 0f) 0f else timeLeft / limit
-            TimeBar(
-                fraction = fraction,
-                color = when {
-                    fraction > 0.5f -> Palette.Accent
-                    fraction > 0.25f -> Palette.Gold
-                    else -> Palette.Danger
-                },
-            )
-            Spacer(Modifier.height(12.dp))
+                    TimeBar(fractionProvider = { if (limit <= 0f) 0f else timeLeft / limit })
+                    Spacer(Modifier.height(12.dp))
 
-            Box(Modifier.weight(1f)) {
-                QuestionPanel(q = q, phase = phase, outcome = outcome, gained = gained, leveledUp = leveledUp, lang = lang)
+                    Box(Modifier.weight(1f)) {
+                        QuestionPanel(q = q, phase = phase, outcome = outcome, gained = gained, leveledUp = leveledUp, lang = lang)
+                    }
+
+                    Spacer(Modifier.height(12.dp))
+                    Row(Modifier.fillMaxWidth()) {
+                        AnswerButton(
+                            label = t("PRAWDA", "TRUE", lang),
+                            icon = pixel(Px.checkmark),
+                            face = Palette.Accent,
+                            shadow = Palette.AccentDim,
+                            enabled = phase == TfPhase.ASK,
+                            modifier = Modifier.weight(1f),
+                            onClick = { settle(if (q.isTrue) TfOutcome.RIGHT else TfOutcome.WRONG) },
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        AnswerButton(
+                            label = t("FAŁSZ", "FALSE", lang),
+                            icon = pixel(Px.cross),
+                            face = Palette.Danger,
+                            shadow = Palette.Ink,
+                            enabled = phase == TfPhase.ASK,
+                            modifier = Modifier.weight(1f),
+                            onClick = { settle(if (q.isTrue) TfOutcome.WRONG else TfOutcome.RIGHT) },
+                        )
+                    }
+                    Spacer(Modifier.height(16.dp))
+                }
             }
-
-            Spacer(Modifier.height(12.dp))
-            Row(Modifier.fillMaxWidth()) {
-                AnswerButton(
-                    label = t("PRAWDA", "TRUE", lang),
-                    icon = pixel(Px.checkmark),
-                    face = Palette.Accent,
-                    shadow = Palette.AccentDim,
-                    enabled = phase == TfPhase.ASK,
-                    modifier = Modifier.weight(1f),
-                    onClick = { settle(if (q.isTrue) TfOutcome.RIGHT else TfOutcome.WRONG) },
-                )
-                Spacer(Modifier.width(10.dp))
-                AnswerButton(
-                    label = t("FAŁSZ", "FALSE", lang),
-                    icon = pixel(Px.cross),
-                    face = Palette.Danger,
-                    shadow = Palette.Ink,
-                    enabled = phase == TfPhase.ASK,
-                    modifier = Modifier.weight(1f),
-                    onClick = { settle(if (q.isTrue) TfOutcome.WRONG else TfOutcome.RIGHT) },
-                )
-            }
-            Spacer(Modifier.height(16.dp))
         }
     }
 }
-
-// ---- części ekranu ---------------------------------------------------------
 
 @Composable
 private fun TfHud(
@@ -550,10 +524,18 @@ private fun TfHud(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            for (i in 0 until maxLives) {
-                PixelImage(if (i < lives) heart else heartEmpty, Modifier.size(17.dp))
-                Spacer(Modifier.width(3.dp))
+        if (maxLives <= 6) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                for (i in 0 until maxLives) {
+                    PixelImage(if (i < lives) heart else heartEmpty, Modifier.size(17.dp))
+                    Spacer(Modifier.width(3.dp))
+                }
+            }
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                PixelImage(heart, Modifier.size(17.dp))
+                Spacer(Modifier.width(6.dp))
+                PixelText("$lives/$maxLives", color = Palette.Bone, glyphHeight = 9.dp)
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -572,7 +554,6 @@ private fun TfHud(
     ) {
         Pill("LVL $level", Palette.Cyan)
         Row(verticalAlignment = Alignment.CenterVertically) {
-            // Odznaka mnożnika pojawia się dopiero od serii 3
             val badge: ImageBitmap? = when (multiplier) {
                 5 -> pixel(Px.badge_x5)
                 3 -> pixel(Px.badge_x3)
@@ -593,7 +574,7 @@ private fun TfHud(
 }
 
 @Composable
-private fun TimeBar(fraction: Float, color: Color) {
+private fun TimeBar(fractionProvider: () -> Float) {
     Box(
         Modifier
             .fillMaxWidth()
@@ -602,12 +583,17 @@ private fun TimeBar(fraction: Float, color: Color) {
             .border(2.dp, Palette.SurfaceHigh)
             .padding(3.dp)
     ) {
-        Box(
-            Modifier
-                .fillMaxHeight()
-                .fillMaxWidth(fraction.coerceIn(0f, 1f))
-                .background(color)
-        )
+        Canvas(Modifier.fillMaxSize()) {
+            val f = fractionProvider().coerceIn(0f, 1f)
+            if (f > 0f) {
+                val barColor = when {
+                    f > 0.5f -> Palette.Accent
+                    f > 0.25f -> Palette.Gold
+                    else -> Palette.Danger
+                }
+                drawRect(color = barColor, size = Size(size.width * f, size.height))
+            }
+        }
     }
 }
 
@@ -627,8 +613,6 @@ private fun QuestionPanel(
             .border(3.dp, Palette.Ink)
             .padding(14.dp)
     ) {
-        // BoxWithConstraints daje realną szerokość panelu, więc zawijanie tekstu
-        // bitmapowego działa tak samo na 360 dp i na tablecie.
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val inner = maxWidth
             Column(
@@ -638,7 +622,7 @@ private fun QuestionPanel(
             ) {
                 PixelText(
                     t("CZY TO ZNACZY?", "DOES IT MEAN?", lang),
-                    color = Palette.Dim,
+                    color = Palette.Muted,
                     glyphHeight = 8.dp,
                     maxWidthDp = inner,
                 )
@@ -652,7 +636,6 @@ private fun QuestionPanel(
                 )
 
                 Spacer(Modifier.height(12.dp))
-                // Cienka linia rozdzielająca hasło od ocenianej propozycji
                 Box(
                     Modifier
                         .width(70.dp)
@@ -676,7 +659,6 @@ private fun QuestionPanel(
     }
 }
 
-/** Dobiera wysokość glifu do długości napisu, żeby długie hasła nie zalewały panelu. */
 private fun glyphFor(text: String, big: Boolean): Dp = when {
     text.length <= 12 -> if (big) 24.dp else 19.dp
     text.length <= 24 -> if (big) 18.dp else 15.dp
@@ -721,8 +703,6 @@ private fun Feedback(
                 PixelText("+$gained", color = Palette.Gold, glyphHeight = 13.dp)
             }
             if (!right) {
-                // Przy pomyłce od razu pokazujemy właściwe tłumaczenie — to jest nauka słówek,
-                // a nie tylko punktacja.
                 Spacer(Modifier.height(10.dp))
                 Text(
                     "${t("Poprawna odpowiedź", "Correct answer", lang)}: ${q.correct}",
@@ -755,6 +735,7 @@ private fun AnswerButton(
 ) {
     Box(
         modifier
+            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
             .background(shadow)
             .padding(bottom = 4.dp)
             .background(if (enabled) face else Palette.Dim)
@@ -778,48 +759,124 @@ private fun TfGameOver(
     correctCount: Int,
     bestStreak: Int,
     lang: UiLanguage,
+    str: Str,
+    slad: SladRundy,
+    set: WordSet,
+    options: Options,
+    today: Int,
+    onPopraw: ((List<Entry>) -> Unit)?,
     onAgain: () -> Unit,
     onMenu: () -> Unit,
 ) {
-    Column(
-        Modifier
-            .fillMaxSize()
-            // Przewijanie, żeby na niskich ekranach statystyki i przyciski się mieściły (jak w McGameOver).
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        PixelImage(pixel(Px.skull), Modifier.size(56.dp))
-        Spacer(Modifier.height(12.dp))
-        PixelText(t("KONIEC GRY", "GAME OVER", lang), color = Palette.Danger, glyphHeight = 18.dp)
-        Spacer(Modifier.height(18.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            PixelImage(pixel(Px.coin), Modifier.size(26.dp))
-            Spacer(Modifier.width(9.dp))
-            PixelText("$score", color = Palette.Gold, glyphHeight = 26.dp)
-        }
-        Spacer(Modifier.height(18.dp))
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val wide = maxWidth > maxHeight && maxWidth >= 560.dp
+        if (wide) {
+            Row(
+                Modifier.fillMaxSize().padding(bottom = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(
+                    Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    PixelImage(pixel(Px.skull), Modifier.size(46.dp))
+                    Spacer(Modifier.height(8.dp))
+                    PixelText(t("KONIEC GRY", "GAME OVER", lang), color = Palette.Danger, glyphHeight = 15.dp)
+                    Spacer(Modifier.height(12.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        PixelImage(pixel(Px.coin), Modifier.size(22.dp))
+                        Spacer(Modifier.width(8.dp))
+                        PixelText("$score", color = Palette.Gold, glyphHeight = 22.dp)
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .background(Palette.Surface)
+                            .border(2.dp, Palette.Ink)
+                            .padding(horizontal = 12.dp, vertical = 4.dp)
+                    ) {
+                        StatRow(t("Poziom", "Level", lang), "$level", icon = pixel(Px.icon_star))
+                        StatRow(t("Poprawne odpowiedzi", "Correct answers", lang), "$correctCount", icon = pixel(Px.icon_target))
+                        StatRow(t("Najdłuższa seria", "Best streak", lang), "$bestStreak", icon = pixel(Px.icon_trophy))
+                    }
+                    Spacer(Modifier.height(14.dp))
+                    PrimaryButton(t("JESZCZE RAZ", "PLAY AGAIN", lang), Modifier.fillMaxWidth(), onClick = onAgain)
+                    Spacer(Modifier.height(8.dp))
+                    GhostButton(t("DO MENU", "TO MENU", lang), Modifier.fillMaxWidth(), onClick = onMenu)
+                }
+                Column(Modifier.weight(1.15f).verticalScroll(rememberScrollState())) {
+                    BlokNaukiPoRundzie(
+                        slad = slad,
+                        set = set,
+                        options = options,
+                        today = today,
+                        str = str,
+                        onPopraw = onPopraw,
+                    )
+                }
+            }
+        } else {
+            Column(
+                Modifier.fillMaxSize().padding(bottom = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Spacer(Modifier.height(6.dp))
+                    PixelImage(pixel(Px.skull), Modifier.size(50.dp))
+                    Spacer(Modifier.height(10.dp))
+                    PixelText(t("KONIEC GRY", "GAME OVER", lang), color = Palette.Danger, glyphHeight = 17.dp)
+                    Spacer(Modifier.height(14.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        PixelImage(pixel(Px.coin), Modifier.size(24.dp))
+                        Spacer(Modifier.width(9.dp))
+                        PixelText("$score", color = Palette.Gold, glyphHeight = 24.dp)
+                    }
+                    Spacer(Modifier.height(14.dp))
 
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .background(Palette.Surface)
-                .border(2.dp, Palette.Ink)
-                .padding(horizontal = 14.dp, vertical = 6.dp)
-        ) {
-            StatRow(t("Poziom", "Level", lang), "$level", icon = pixel(Px.icon_star))
-            StatRow(t("Poprawne odpowiedzi", "Correct answers", lang), "$correctCount", icon = pixel(Px.icon_target))
-            StatRow(t("Najdłuższa seria", "Best streak", lang), "$bestStreak", icon = pixel(Px.icon_trophy))
-        }
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .background(Palette.Surface)
+                            .border(2.dp, Palette.Ink)
+                            .padding(horizontal = 14.dp, vertical = 6.dp)
+                    ) {
+                        StatRow(t("Poziom", "Level", lang), "$level", icon = pixel(Px.icon_star))
+                        StatRow(t("Poprawne odpowiedzi", "Correct answers", lang), "$correctCount", icon = pixel(Px.icon_target))
+                        StatRow(t("Najdłuższa seria", "Best streak", lang), "$bestStreak", icon = pixel(Px.icon_trophy))
+                    }
 
-        Spacer(Modifier.height(22.dp))
-        PrimaryButton(t("JESZCZE RAZ", "PLAY AGAIN", lang), Modifier.fillMaxWidth(), onClick = onAgain)
-        Spacer(Modifier.height(10.dp))
-        GhostButton(t("DO MENU", "TO MENU", lang), Modifier.fillMaxWidth(), onClick = onMenu)
+                    Spacer(Modifier.height(14.dp))
+                    BlokNaukiPoRundzie(
+                        slad = slad,
+                        set = set,
+                        options = options,
+                        today = today,
+                        str = str,
+                        onPopraw = onPopraw,
+                    )
+                }
+
+                Row(
+                    Modifier.fillMaxWidth().padding(top = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    PrimaryButton(t("JESZCZE RAZ", "PLAY AGAIN", lang), Modifier.weight(1f), onClick = onAgain)
+                    GhostButton(t("DO MENU", "TO MENU", lang), Modifier.weight(1f), onClick = onMenu)
+                }
+            }
+        }
     }
 }
 
-/** Zbiór z jednym (albo zerem) użytecznym hasłem nie pozwala ułożyć fałszywej pary. */
 @Composable
 private fun NotEnoughEntries(str: Str, lang: UiLanguage, onExit: () -> Unit) {
     ScreenScaffold(

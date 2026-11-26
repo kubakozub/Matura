@@ -18,3 +18,16 @@ actual object BuildInfo {
     /** Framework z konfiguracji Debug w Xcode (embedAndSignAppleFrameworkForXcode). */
     actual val DEBUG: Boolean = kotlin.native.Platform.isDebugBinary
 }
+
+actual class Zamek {
+    private val lock = platform.Foundation.NSRecursiveLock()
+
+    actual fun <T> podZamkiem(blok: () -> T): T {
+        lock.lock()
+        return try {
+            blok()
+        } finally {
+            lock.unlock()
+        }
+    }
+}

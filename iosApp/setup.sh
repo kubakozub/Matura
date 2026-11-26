@@ -44,7 +44,11 @@ say "Nagrania wymowy (Ogg -> AAC)"
 ../tools/ios-audio.sh
 
 say "Framework Kotlina — pierwsza kompilacja (kilka minut, potem przyrostowo)"
-(cd .. && ./gradlew :app:linkDebugFrameworkIosSimulatorArm64)
+if [ "$(uname -m)" = "x86_64" ]; then
+    (cd .. && ./gradlew :app:linkDebugFrameworkIosX64)
+else
+    (cd .. && ./gradlew :app:linkDebugFrameworkIosSimulatorArm64)
+fi
 
 say "Projekt Xcode"
 xcodegen generate

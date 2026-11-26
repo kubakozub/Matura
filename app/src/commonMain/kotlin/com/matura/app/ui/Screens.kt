@@ -36,6 +36,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -63,26 +65,34 @@ fun FieldInput(
     placeholder: String = "",
     modifier: Modifier = Modifier,
     fontSize: Int = 14,
+    opis: String? = null,
 ) {
-    Box(
-        modifier
-            .background(Palette.Ink)
-            .border(2.dp, Palette.SurfaceHigh)
-            .padding(horizontal = 10.dp, vertical = 10.dp),
-        contentAlignment = Alignment.CenterStart,
-    ) {
-        if (value.isEmpty() && placeholder.isNotEmpty()) {
-            Text(placeholder, color = Palette.Dim, fontSize = fontSize.sp)
-        }
-        BasicTextField(
-            value = value,
-            onValueChange = onValueChange,
-            singleLine = true,
-            textStyle = TextStyle(color = Palette.Bone, fontSize = fontSize.sp),
-            cursorBrush = SolidColor(Palette.Accent),
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
+    BasicTextField(
+        value = value,
+        onValueChange = onValueChange,
+        singleLine = true,
+        textStyle = TextStyle(color = Palette.Bone, fontSize = fontSize.sp),
+        cursorBrush = SolidColor(Palette.Accent),
+        modifier = modifier
+            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+            .then(if (opis != null) Modifier.semantics { contentDescription = opis } else Modifier),
+        decorationBox = { innerTextField ->
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .defaultMinSize(minHeight = 48.dp)
+                    .background(Palette.Ink)
+                    .border(2.dp, Palette.SurfaceHigh)
+                    .padding(horizontal = 10.dp, vertical = 10.dp),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                if (value.isEmpty() && placeholder.isNotEmpty()) {
+                    Text(placeholder, color = Palette.Muted, fontSize = fontSize.sp)
+                }
+                innerTextField()
+            }
+        },
+    )
 }
 
 // ---- start -----------------------------------------------------------------
@@ -94,6 +104,7 @@ fun StartScreen(str: Str, profile: Profile, onPlayAnonymously: (String) -> Unit)
         Modifier
             .fillMaxSize()
             .background(Palette.Background)
+            .verticalScroll(rememberScrollState())
             .padding(22.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -106,7 +117,13 @@ fun StartScreen(str: Str, profile: Profile, onPlayAnonymously: (String) -> Unit)
         Column(Modifier.fillMaxWidth()) {
             Text(str.yourName, color = Palette.Muted, fontSize = 12.sp)
             Spacer(Modifier.height(6.dp))
-            FieldInput(name, { name = it }, placeholder = str.defaultPlayerName, modifier = Modifier.fillMaxWidth())
+            FieldInput(
+                name,
+                { name = it },
+                placeholder = str.defaultPlayerName,
+                modifier = Modifier.fillMaxWidth(),
+                opis = str.yourName,
+            )
         }
         Spacer(Modifier.height(20.dp))
 
@@ -274,7 +291,11 @@ fun ModePickScreen(
     onPickMode: (GameMode) -> Unit,
 ) {
     ScreenScaffold(str.chooseMode, onBack, str.back) {
-        Column(Modifier.fillMaxSize()) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState()),
+        ) {
             if (set != null) {
                 PixelText(set.title, color = Palette.Bone, glyphHeight = 11.dp, maxWidthDp = 300.dp)
                 Spacer(Modifier.height(12.dp))
@@ -308,6 +329,7 @@ fun SetsScreen(
             Row(
                 Modifier
                     .fillMaxWidth()
+                    .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                     .background(Palette.AccentDim)
                     .padding(bottom = 4.dp)
                     .background(Palette.Accent)
@@ -357,11 +379,13 @@ fun SetsScreen(
                             Row {
                                 Row(
                                     Modifier
+                                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                                         .background(Palette.Surface)
                                         .border(3.dp, Palette.SurfaceHigh)
                                         .clickable { onEdit(set) }
                                         .padding(horizontal = 16.dp, vertical = 13.dp),
                                     verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.Center,
                                 ) {
                                     PixelImage(pixel(Px.icon_edit), Modifier.size(14.dp))
                                     Spacer(Modifier.width(7.dp))
@@ -372,6 +396,7 @@ fun SetsScreen(
                                     val armed = pendingDelete == set.id
                                     Box(
                                         Modifier
+                                            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                                             .background(if (armed) Palette.Danger else Palette.Surface)
                                             .border(3.dp, Palette.Danger)
                                             .clickable {
@@ -383,7 +408,8 @@ fun SetsScreen(
                                                     pendingDelete = set.id
                                                 }
                                             }
-                                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                                        contentAlignment = Alignment.Center,
                                     ) {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             PixelImage(pixel(Px.icon_trash), Modifier.size(14.dp))
@@ -433,7 +459,14 @@ fun SetEditorScreen(
             item {
                 Text(str.setTitle, color = Palette.Muted, fontSize = 12.sp)
                 Spacer(Modifier.height(5.dp))
-                FieldInput(title, { title = it }, placeholder = "...", modifier = Modifier.fillMaxWidth(), fontSize = 16)
+                FieldInput(
+                    title,
+                    { title = it },
+                    placeholder = "...",
+                    modifier = Modifier.fillMaxWidth(),
+                    fontSize = 16,
+                    opis = str.setTitle,
+                )
                 Spacer(Modifier.height(14.dp))
             }
             item {
@@ -441,18 +474,27 @@ fun SetEditorScreen(
                     Column(Modifier.weight(1f)) {
                         PixelText(str.terms, color = Palette.Accent, glyphHeight = 9.dp)
                         Spacer(Modifier.height(4.dp))
-                        FieldInput(termLang, { termLang = it }, modifier = Modifier.fillMaxWidth(), fontSize = 12)
+                        FieldInput(
+                            termLang,
+                            { termLang = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            fontSize = 12,
+                            opis = str.termLanguageLabel,
+                        )
                     }
                     Box(
                         Modifier
                             .padding(horizontal = 7.dp)
+                            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                             .background(Palette.Surface)
                             .border(2.dp, Palette.SurfaceHigh)
+                            .semantics { contentDescription = str.swapLanguages }
                             .clickable {
                                 val t = termLang; termLang = defLang; defLang = t
                                 for (i in rows.indices) rows[i] = rows[i].second to rows[i].first
                             }
-                            .padding(horizontal = 9.dp, vertical = 9.dp)
+                            .padding(horizontal = 9.dp, vertical = 9.dp),
+                        contentAlignment = Alignment.Center,
                     ) {
                         // Zwykla czcionka: bitmapowa nie ma "<" ani ">" (podstawia "/"), wiec przycisk
                         // zamiany stron czytal sie jako "//".
@@ -461,15 +503,22 @@ fun SetEditorScreen(
                     Column(Modifier.weight(1f)) {
                         PixelText(str.definitions, color = Palette.Accent, glyphHeight = 9.dp)
                         Spacer(Modifier.height(4.dp))
-                        FieldInput(defLang, { defLang = it }, modifier = Modifier.fillMaxWidth(), fontSize = 12)
+                        FieldInput(
+                            defLang,
+                            { defLang = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            fontSize = 12,
+                            opis = str.definitionLanguageLabel,
+                        )
                     }
                 }
                 Spacer(Modifier.height(5.dp))
-                Text(str.swapLanguages, color = Palette.Dim, fontSize = 10.sp)
+                Text(str.swapLanguages, color = Palette.Muted, fontSize = 10.sp)
                 Spacer(Modifier.height(12.dp))
             }
 
             itemsIndexed(rows) { index, row ->
+                val nr = index + 1
                 Row(
                     Modifier
                         .fillMaxWidth()
@@ -477,19 +526,32 @@ fun SetEditorScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        "${index + 1}",
-                        color = Palette.Dim,
+                        "$nr",
+                        color = Palette.Muted,
                         fontSize = 11.sp,
                         modifier = Modifier.width(20.dp),
                     )
-                    FieldInput(row.first, { rows[index] = it to rows[index].second }, modifier = Modifier.weight(1f))
+                    FieldInput(
+                        row.first,
+                        { rows[index] = it to rows[index].second },
+                        modifier = Modifier.weight(1f),
+                        opis = str.rowTermLabel(nr),
+                    )
                     Spacer(Modifier.width(6.dp))
-                    FieldInput(row.second, { rows[index] = rows[index].first to it }, modifier = Modifier.weight(1f))
+                    FieldInput(
+                        row.second,
+                        { rows[index] = rows[index].first to it },
+                        modifier = Modifier.weight(1f),
+                        opis = str.rowDefinitionLabel(nr),
+                    )
                     Spacer(Modifier.width(4.dp))
                     Box(
                         Modifier
+                            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                            .semantics { contentDescription = str.deleteRowLabel(nr) }
                             .clickable { if (rows.size > 1) rows.removeAt(index) }
-                            .padding(6.dp)
+                            .padding(6.dp),
+                        contentAlignment = Alignment.Center,
                     ) {
                         PixelImage(pixel(Px.cross), Modifier.size(15.dp))
                     }
@@ -509,7 +571,10 @@ fun SetEditorScreen(
                 PrimaryButton(str.save, modifier = Modifier.fillMaxWidth()) {
                     val entries = rows
                         .map { Entry(it.first.trim(), it.second.trim()) }
-                        .filter { it.term.isNotBlank() && it.definition.isNotBlank() }
+                        .filter {
+                            com.matura.app.game.Matching.normalize(it.term).isNotEmpty() &&
+                                com.matura.app.game.Matching.normalize(it.definition).isNotEmpty()
+                        }
                     if (entries.isEmpty()) {
                         error = str.needTwoEntries
                     } else {
@@ -554,7 +619,11 @@ fun OptionsScreen(
                 ) {
                     Toggle(options.soundEnabled) { onChange(options.copy(soundEnabled = it)) }
                 }
-                OptionRow(str.systemKeyboard, icon = Px.icon_settings) {
+                OptionRow(
+                    str.systemKeyboard,
+                    icon = Px.icon_settings,
+                    subtitle = str.systemKeyboardHint,
+                ) {
                     Toggle(options.systemKeyboard) { onChange(options.copy(systemKeyboard = it)) }
                 }
                 OptionRow(str.lives, icon = Px.heart) {
@@ -655,7 +724,12 @@ fun OptionsScreen(
 }
 
 @Composable
-private fun OptionRow(label: String, icon: Obraz, control: @Composable () -> Unit) {
+private fun OptionRow(
+    label: String,
+    icon: Obraz,
+    subtitle: String? = null,
+    control: @Composable () -> Unit,
+) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -663,10 +737,19 @@ private fun OptionRow(label: String, icon: Obraz, control: @Composable () -> Uni
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.weight(1f).padding(end = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             PixelImage(pixel(icon), Modifier.size(22.dp))
             Spacer(Modifier.width(10.dp))
-            Text(label, color = Palette.Bone, fontSize = 14.sp)
+            Column {
+                Text(label, color = Palette.Bone, fontSize = 14.sp)
+                if (subtitle != null) {
+                    Spacer(Modifier.height(2.dp))
+                    Text(subtitle, color = Palette.Muted, fontSize = 11.sp, lineHeight = 15.sp)
+                }
+            }
         }
         control()
     }
@@ -768,7 +851,7 @@ fun AchievementsScreen(str: Str, profile: Profile, onBack: () -> Unit) {
     ScreenScaffold(str.achievements, onBack, str.back) {
         val star = pixel(Px.icon_star)
         val lock = pixel(Px.lock)
-        val isPl = str.play == "GRAJ"
+        val isPl = str.lang == UiLanguage.PL
         LazyColumn(Modifier.fillMaxSize()) {
             item {
                 Box(
@@ -803,7 +886,7 @@ fun AchievementsScreen(str: Str, profile: Profile, onBack: () -> Unit) {
                         Column(Modifier.weight(1f)) {
                             PixelText(
                                 if (isPl) a.titlePl else a.titleEn,
-                                color = if (got) Palette.Bone else Palette.Dim,
+                                color = if (got) Palette.Bone else Palette.Muted,
                                 glyphHeight = 10.dp,
                                 maxWidthDp = 200.dp,
                             )
@@ -907,7 +990,7 @@ fun ScoresScreen(str: Str, data: SaveData, onBack: () -> Unit) {
                         Text(s.setTitle, color = Palette.Bone, fontSize = 13.sp,
                             maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(
-                            "${modeLabel(s.mode)} · LVL ${s.level} · ${str.killsLabel} ${s.kills} · x${s.bestStreak}",
+                            "${modeLabel(s.mode)} · LVL ${s.level} · ${str.killsLabel} ${s.kills} · ${str.bestStreakLabel} ${s.bestStreak}",
                             color = Palette.Muted, fontSize = 10.sp,
                             maxLines = 1, overflow = TextOverflow.Ellipsis,
                         )

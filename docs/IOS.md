@@ -1,44 +1,41 @@
 # Matura na iOS (Kotlin Multiplatform)
 
 Od gałęzi `kmp-ios` aplikacja jest **jednym modułem Kotlin Multiplatform** (`:app`), z którego
-powstają dwie aplikacje: Android (jak dotąd, APK/AAB) i iOS (framework `MaturaKit` osadzony
-w małej aplikacji SwiftUI z katalogu `iosApp/`). Gra, nauka, zapis i wszystkie ekrany są
-napisane **raz**, w Compose Multiplatform.
+powstają dwie aplikacje: Android (APK/AAB) i iOS (framework `MaturaKit` osadzony w aplikacji
+SwiftUI z katalogu `iosApp/`). Gra, system powtórek SRS, zapis i wszystkie ekrany są napisane
+**raz**, w Compose Multiplatform (`1.7.3`).
 
 > [!IMPORTANT]
-> Wersja na iOS **nie była jeszcze uruchomiona na iPhonie ani w symulatorze** — migracja
-> powstała na Linuksie. Sprawdzone jest tyle: cały kod (`commonMain` + `iosMain`) kompiluje
-> się dla `iosArm64` i `iosSimulatorArm64`, a Android przechodzi wszystkie testy.
-> Linkowanie frameworka i budowa aplikacji wymagają macOS z Xcode (patrz niżej; to samo
-> sprawdza job `ios` w CI).
+> Kod `commonMain` + `iosMain` kompiluje się na Linuksie dla `iosArm64`, `iosSimulatorArm64`
+> i `iosX64`, natomiast linkowanie frameworka `MaturaKit`, konwersja audio i uruchomienie na
+> symulatorze / iPhonie wymagają macOS z Xcode (sprawdza to również job `ios` w CI).
 
 ## Podział kodu
 
 ```
-app/src/commonMain/   gra (GameEngine), nauka (Srs, Sesja, Trudne), zapis (Repository),
-                      słownictwo (BuiltInSets), WSZYSTKIE ekrany Compose
+app/src/commonMain/   gra (GameEngine), nauka (Srs, Sesja, Trudne, Podsumowanie),
+                      zapis (Repository), słownictwo (BuiltInSets), WSZYSTKIE ekrany Compose
 app/src/androidMain/  MainActivity, rozpoznawanie mowy Androida (VoiceInput), MediaPlayer/TTS,
                       ToneGenerator, java.io pod zapisem (PlikiJvm), assets/ i res/
+app/src/bezVoska/     domyślne spięcie rememberGlos() z silnikiem systemowym Androida
+app/src/vosk/         zapasowy silnik offline Vosk (GlosZapasowy + VoskVoiceInput, -Pvosk=true)
 app/src/iosMain/      MainViewController, SFSpeechRecognizer (IosGlos), AVAudioPlayer/
-                      AVSpeechSynthesizer, POSIX pod zapisem (PlikiIos)
-iosApp/               aplikacja SwiftUI (MaturaApp.swift), Info.plist, ikona, XcodeGen
+                      AVSpeechSynthesizer, POSIX pod zapisem (PlikiIos), NSRecursiveLock (Zamek)
+iosApp/               aplikacja SwiftUI (MaturaApp.swift), Info.plist, PrivacyInfo, XcodeGen
 ```
 
 Granica między kodem wspólnym a systemem to dwa pliki z deklaracjami `expect`:
 
-- `commonMain/…/platform/Platforma.kt` — czas, log, `BuildInfo.DEBUG`, synchronizacja;
+- `commonMain/…/platform/Platforma.kt` — czas, log, `BuildInfo.DEBUG`, reentrant `Zamek`;
 - `commonMain/…/ui/Platforma.kt` — grafika, dźwięki, głos, zgoda na mikrofon, „wstecz",
   ekrany diagnostyczne, otwieranie adresów.
-
-Na Androidzie każda implementacja `actual` owija **dokładnie ten sam kod**, który był w ekranach
-do 0.9.18 — zachowanie aplikacji ze sklepu się nie zmienia.
 
 ### Zasoby — jedno źródło dla obu platform
 
 | Zasób | Android | iOS |
 |---|---|---|
-| Grafiki pikselowe | `androidMain/res/drawable-nodpi/*.png` | ten sam katalog, dołączany przez `project.yml` jako folder `drawable-nodpi` |
-| Nagrania wymowy | `androidMain/assets/audio/*.ogg` (Opus) | `iosApp/Generated/audio/*.m4a` (AAC) z `tools/ios-audio.sh` — AVAudioPlayer nie gra Ogg |
+| Grafiki pikselowe (155 PNG) | `androidMain/res/drawable-nodpi/*.png` | ten sam katalog, dołączany przez `project.yml` jako folder `drawable-nodpi` |
+| Nagrania wymowy (1955 plików) | `androidMain/assets/audio/*.ogg` (Opus) | `iosApp/Generated/audio/*.m4a` (AAC) z `tools/ios-audio.sh` — `AVAudioPlayer` nie gra Ogg |
 | Indeks słów → nagrań | `assets/audio/index.json` | kopia w `Generated/audio/index.json` |
 
 Po dodaniu albo usunięciu grafiki: `python3 tools/gen-obrazy.py` (generuje `Px.kt` i
@@ -48,93 +45,78 @@ Po dodaniu albo usunięciu grafiki: `python3 tools/gen-obrazy.py` (generuje `Px.
 
 | | Android | iOS |
 |---|---|---|
-| Rozpoznawanie mowy | drabinka silników, okno systemowe, strażnicy ciszy | jeden silnik (`SFSpeechRecognizer`); na urządzeniu, gdy iOS ma pakiet języka, inaczej przez serwery Apple |
-| Zgody | mikrofon | mikrofon **i** rozpoznawanie mowy (iOS pyta osobno) |
-| Słowo bez nagrania | TextToSpeech | `AVSpeechSynthesizer` (także gdy nagrań nie przekonwertowano) |
+| Rozpoznawanie mowy | drabinka silników, okno systemowe, strażnicy ciszy (+ opcjonalny Vosk) | `SFSpeechRecognizer` + `AVAudioEngine` (z obsługą słuchawek Bluetooth `AllowBluetooth` i automatycznym przejściem online, gdy brak pobranego pakietu dyktowania offline) |
+| Zgody | mikrofon (`RECORD_AUDIO`) | mikrofon **i** rozpoznawanie mowy (iOS pyta osobno) |
+| Słowo bez nagrania | `TextToSpeech` (`en-GB` → `en-US`) | `AVSpeechSynthesizer` (`en-GB` → `en-US`) |
 | Dźwięki gry | `ToneGenerator` | systemowe dźwięki interfejsu (`AudioServicesPlaySystemSound`) |
-| Przycisk WYJDŹ | jest | brak — aplikacje iOS nie zamykają się same (wytyczne Apple) |
-| „Wstecz" | przycisk/gest systemowy | strzałki na ekranach |
-| Test mowy / mikrofonu (debug) | są | ekran z informacją, że to tylko Android |
+| Przycisk WYJDŹ w menu | jest | brak — aplikacje iOS nie zamykają się same (wytyczne Apple) |
+| „Wstecz" w grze | przycisk ekranowy **Wróć** + gest systemowy | przycisk ekranowy **Wróć** (>= 48 × 48 dp) na każdym ekranie, także na planszy CLASSIC |
+| Test mowy / mikrofonu (debug) | pełna matryca diagnostyczna | dwujęzyczna informacja o zarządzaniu mową przez iOS |
 | Katalog danych | `Context.filesDir` | `Library/Application Support/Matura` |
-
-Zapis gry ma na iOS tę samą semantykę co na Androidzie (plik tymczasowy, `fsync`, `rename(2)`,
-kopia `.bak`, kwarantanna) — `PlikiIos` implementuje ten sam interfejs `PlikiZapisu`.
 
 ## Pierwsze uruchomienie (Mac)
 
-Wymagania: macOS, Xcode 15 lub nowszy, Homebrew. Resztę doinstaluje skrypt.
+Wymagania: macOS, Xcode 15 lub nowszy, Homebrew. Resztę doinstaluje skrypt:
 
 ```bash
 cd iosApp && ./setup.sh
 ```
 
-Skrypt sprawdza Xcode, instaluje JDK 17, XcodeGen i ffmpeg, konwertuje nagrania,
-kompiluje framework Kotlina (pierwszy raz kilka minut), generuje `Matura.xcodeproj`
-i otwiera go w Xcode. Potem:
+Skrypt sprawdza Xcode, instaluje `openjdk@17`, `xcodegen` i `ffmpeg`, konwertuje nagrania,
+kompiluje framework Kotlina, generuje `Matura.xcodeproj` i otwiera go w Xcode. Potem:
 
 1. Target **Matura** → *Signing & Capabilities* → *Team* (albo `DEVELOPMENT_TEAM`
    w `iosApp/Configuration/Config.xcconfig`).
 2. Symulator albo podłączony iPhone → **Run** (⌘R).
-3. Na iPhonie przy buildzie deweloperskim: *Ustawienia → Ogólne → VPN i urządzenia →
-   zaufaj deweloperowi*.
 
 Projekt Xcode **nie jest w repozytorium** — źródłem prawdy jest `iosApp/project.yml`.
-Po jego zmianie: `cd iosApp && xcodegen generate`. Każdy build w Xcode sam woła
-`./gradlew :app:embedAndSignAppleFrameworkForXcode` i `tools/ios-audio.sh --jesli-mozna`.
+Po jego zmianie: `cd iosApp && xcodegen generate`.
 
 ## Sprawdzanie bez Maca
 
 ```bash
-./gradlew :app:compileKotlinIosArm64 :app:compileKotlinIosSimulatorArm64
+./gradlew :app:compileKotlinIosArm64 :app:compileKotlinIosSimulatorArm64 :app:compileKotlinIosX64
 ```
 
-Działa na Linuksie i Windows dzięki `kotlin.native.enableKlibsCrossCompilation=true`
-(`gradle.properties`). Łapie błędy typów i brakujące `actual`, ale **nie** błędy
-linkowania ani działania — te widać dopiero na macOS (`linkDebugFrameworkIosSimulatorArm64`).
+Działa na Linuksie i Windows dzięki `kotlin.native.enableKlibsCrossCompilation=true`.
 
 ## Wydanie w App Store
 
-1. **Identyfikator** `com.matura.app` trzeba zarejestrować w Apple Developer
-   (*Certificates, Identifiers & Profiles*) i założyć aplikację w App Store Connect.
+1. **Identyfikator** `com.matura.app` zarejestrować w Apple Developer i App Store Connect.
 2. **Wersja** — `MARKETING_VERSION` i `CURRENT_PROJECT_VERSION` w `iosApp/project.yml`
    trzymamy równo z `versionName` / `versionCode` z `app/build.gradle.kts`
-   (dziś 0.9.18 / 35). Przy każdym wydaniu zmienić **oba** pliki.
+   (**0.9.19 / 36**). Przy każdym wydaniu zmienić **oba** pliki.
 3. Xcode → *Any iOS Device* → **Product → Archive** → *Distribute App* → TestFlight.
-4. **Prywatność w App Store Connect**: aplikacja nie zbiera danych i nie śledzi
-   (`PrivacyInfo.xcprivacy`). Rozpoznawanie mowy bez pakietu językowego idzie przez
-   usługę Apple — mówią o tym teksty zgód w `Info.plist`
-   (`NSMicrophoneUsageDescription`, `NSSpeechRecognitionUsageDescription`).
-5. `ITSAppUsesNonExemptEncryption = false` jest już w `Info.plist`, więc TestFlight nie
-   pyta o szyfrowanie przy każdej wersji.
+4. **Prywatność**: `PrivacyInfo.xcprivacy` deklaruje brak śledzenia i zbierania danych
+   (`NSPrivacyAccessedAPICategoryFileTimestamp` — `C617.1`), a `Info.plist` zawiera polskie
+   i spójne z polityką opisy `NSMicrophoneUsageDescription` i `NSSpeechRecognitionUsageDescription`
+   oraz `ITSAppUsesNonExemptEncryption = false`.
 
 ### Kontrola przed pierwszym TestFlightem
 
-Na prawdziwym iPhonie (symulator nie ma mikrofonu z rozpoznawaniem na urządzeniu):
+Na prawdziwym iPhonie:
 
-- [ ] start aplikacji, menu, ekran DZISIAJ, wszystkie cztery tryby — po jednej rundzie;
-- [ ] grafiki pikselowe ostre (bez rozmycia) i font bitmapowy z polskimi znakami;
-- [ ] wymowa: słowo z pakietu (nagranie AAC) i słowo z własnego zestawu (synteza);
-- [ ] tryb głosowy: obie zgody, odmowa → komunikat i przejście do Ustawień, nasłuch PL i EN;
-- [ ] zapis: zagraj, zamknij aplikację z przełącznika, uruchom — postęp jest;
-- [ ] notch / Dynamic Island / pasek domowy i klawiatura systemowa nie zasłaniają treści;
-- [ ] iPad w poziomie: układ dwukolumnowy.
+- [ ] start aplikacji, menu, ekran DZISIEJSZE 5 MINUT (oba kroki do `RUNDA UKOŃCZONA`), 4 tryby gry i `PodsumowanieRundy` z przyciskiem `POPRAW`;
+- [ ] grafiki pikselowe ostre (`FilterQuality.None`) i font bitmapowy z polskimi znakami;
+- [ ] wymowa: słowo z pakietu (nagranie AAC) i słowo z własnego zestawu (`AVSpeechSynthesizer`);
+- [ ] tryb głosowy: obie zgody, odmowa → przejście do Ustawień, nasłuch PL i EN (także ze słuchawkami Bluetooth oraz bez internetu);
+- [ ] wyjście przyciskiem **Wróć** z planszy CLASSIC i wszystkich pozostałych trybów;
+- [ ] zapis: zagraj, zamknij aplikację, uruchom ponownie — postęp i sesja zostają;
+- [ ] notch / Dynamic Island / pasek domowy i klawiatura systemowa nie zasłaniają treści (brak podwójnego podnoszenia widoku);
+- [ ] iPhone i iPad w poziomie: układ dwukolumnowy na planszy i na ekranach końca gry.
 
 ## Kontrola wydania Androida
 
-Od 0.9.19 wydanie Androida idzie **przez R8** (`isMinifyEnabled = true`) — paczka spadła
-z ~17,7 MB do ~9,1 MB. R8 usuwa kod sięgany przez refleksję, a tego nie widać przy budowaniu
-ani w testach jednostkowych (te działają na kodzie przed R8). Dlatego przed wysłaniem do Play:
+Od 0.9.19 wydanie Androida przechodzi przez **R8 + shrinkResources**:
 
 ```bash
-./gradlew :app:testDebugUnitTest :app:testReleaseUnitTest :app:bundleRelease
+./gradlew :app:lintDebug :app:testDebugUnitTest :app:testReleaseUnitTest :app:bundleRelease
 ```
 
-i na telefonie z **paczką wydania** (nie debug):
+Przed wysłaniem do Google Play sprawdź na telefonie paczkę **release**:
 
-- [ ] rundy wszystkich czterech trybów, KONIEC GRY z listą DO POWTÓRKI;
-- [ ] zapis i odczyt po ponownym uruchomieniu (kotlinx.serialization — reguły w `proguard-rules.pro`);
-- [ ] edytor zestawów: nowy zestaw, edycja, usunięcie;
-- [ ] wymowa (nagranie i TextToSpeech) oraz tryb głosowy;
-- [ ] wariant `-Pvosk=true`, jeśli wychodzi: start nasłuchu offline (JNA — reguły `-keep`).
-
-Ślady stosu z Play Console są czytelne dzięki `mapping.txt`, który trafia do paczki `.aab`.
+- [ ] rundy wszystkich czterech trybów oraz `PodsumowanieRundy` i krótka poprawka (`POPRAW`);
+- [ ] zapis i odczyt po ponownym uruchomieniu (`kotlinx.serialization` + `ZapisException`);
+- [ ] edytor zestawów: nowy zestaw, edycja, zamiana stron, usunięcie;
+- [ ] wymowa (nagranie `.ogg` i `TextToSpeech`) oraz tryb głosowy;
+- [ ] wariant `-Pvosk=true` (jeśli publikowany): przejęcie nasłuchu przez `GlosZapasowy` / `VoskVoiceInput`.

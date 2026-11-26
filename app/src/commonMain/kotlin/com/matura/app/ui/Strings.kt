@@ -3,14 +3,16 @@ package com.matura.app.ui
 import com.matura.app.platform.BuildInfo as BuildConfig
 import com.matura.app.learn.FormyLiczby
 import com.matura.app.learn.Podsumowanie
+import com.matura.app.learn.TekstyDzialu
+import com.matura.app.learn.TekstyRundy
 import com.matura.app.model.UiLanguage
 
 /**
  * Tiny two-language string table. OPTIONS offers "change language" in the design
  * document, and the app itself is bilingual PL/EN.
  */
-class Str(private val lang: UiLanguage) {
-    private fun pick(pl: String, en: String) = if (lang == UiLanguage.PL) pl else en
+class Str(val lang: UiLanguage) {
+    private fun <T> pick(pl: T, en: T): T = if (lang == UiLanguage.PL) pl else en
 
     /**
      * Haslo pod logo na ekranie startowym.
@@ -169,8 +171,8 @@ class Str(private val lang: UiLanguage) {
     )
     /** Telefon zglasza sie jako maloplamieciowy — model 100 MB by go przewrocil. */
     val voskLowMemory get() = pick(
-        "Za mało pamięci na głos offline — wpisz odpowiedź",
-        "Not enough memory for offline voice — type your answer",
+        "Mało pamięci na głos offline — wpisz słowo",
+        "Low memory for offline voice — type instead",
     )
     /**
      * Przelacznik prywatnosci mikrofonu (Android 12+). To JEDYNY komunikat, ktory nazywa
@@ -477,6 +479,78 @@ class Str(private val lang: UiLanguage) {
         )
     val topSet get() = pick("Najpopularniejszy zestaw", "Most played set")
     val bestRuns get() = pick("Najlepsze gry", "Best games")
+    val roundComplete get() = pick("RUNDA UKOŃCZONA", "ROUND COMPLETE")
+
+    // ---- Etykiety dostepnosci edytora zestawow (TalkBack / VoiceOver) -------
+    fun rowTermLabel(nr: Int): String = pick("Hasło w wierszu $nr", "Term in row $nr")
+    fun rowDefinitionLabel(nr: Int): String = pick("Tłumaczenie w wierszu $nr", "Definition in row $nr")
+    fun deleteRowLabel(nr: Int): String = pick("Usuń wiersz $nr", "Delete row $nr")
+    val termLanguageLabel get() = pick("Język haseł", "Term language")
+    val definitionLanguageLabel get() = pick("Język tłumaczeń", "Definition language")
+
+    val iosDiagnosticsUnavailable
+        get() = pick(
+            "Diagnostyka silników mikrofonu dotyczy wyłącznie wersji na Androida. " +
+                "Na iOS rozpoznawaniem mowy zarządza system (Ustawienia → Prywatność i ochrona → Rozpoznawanie mowy).",
+            "Microphone engine diagnostics apply to Android only. " +
+                "On iOS speech recognition is managed by the system (Settings → Privacy & Security → Speech Recognition).",
+        )
+
+    // ---- Podsumowanie nauki po rundzie (Podsumowanie.kt / PodsumowanieRundy.kt) ----
+    val roundSummaryHeader get() = pick("NAUKA", "STUDY")
+    val roundNoAttempts get() = pick(
+        "Ta runda nie sprawdziła żadnego słowa",
+        "No words were checked in this round",
+    )
+    val roundPractised get() = pick("Przećwiczone: %s", "Practised: %s")
+    val roundToRepeat get() = pick("Do ponowienia: %s", "To revisit: %s")
+    val roundNoMistakes get() = pick(
+        "Bez błędów — nic do ponowienia",
+        "No slips — nothing to revisit",
+    )
+    val roundNewlyLearned get() = pick("Nowe słowa: %s", "New words: %s")
+    val roundTomorrow get() = pick("Jutro wróć do %s", "Come back tomorrow for %s")
+    val roundInDays get() = pick("Za %1\$s wróć do %2\$s", "In %1\$s come back for %2\$s")
+    val roundNoReviews get() = pick(
+        "Nic nie czeka na powtórkę",
+        "No reviews scheduled yet",
+    )
+    val roundScheduledTotal get() = pick(
+        "Zaplanowanych powtórek: %s",
+        "Scheduled reviews in total: %s",
+    )
+    val roundRetryHeader get() = pick("KRÓTKA POPRAWKA", "QUICK RETRY")
+    val roundRetryStart get() = pick("POPRAW", "RETRY")
+    val roundRetrySkip get() = pick("POMIŃ", "SKIP")
+
+    val sectionProgressHeader get() = pick("POSTĘP DZIAŁU", "SET PROGRESS")
+    val sectionNew get() = pick("Nowe", "New")
+    val sectionLearning get() = pick("W nauce", "Learning")
+    val sectionDue get() = pick("Do powtórki", "Due now")
+    val sectionMastered get() = pick("Utrwalone", "Retained")
+
+    fun tekstyRundy(): TekstyRundy = TekstyRundy(
+        brakProb = roundNoAttempts,
+        przecwiczone = roundPractised,
+        doPonowienia = roundToRepeat,
+        bezBledow = roundNoMistakes,
+        nowoPoznane = roundNewlyLearned,
+        jutro = roundTomorrow,
+        zaDni = roundInDays,
+        brakPowtorek = roundNoReviews,
+        zaplanowaneRazem = roundScheduledTotal,
+        slowa = pick(FormyLiczby("słowo", "słowa", "słów"), FormyLiczby("word", "words", "words")),
+        powtorki = pick(FormyLiczby("powtórki", "powtórek", "powtórek"), FormyLiczby("review", "reviews", "reviews")),
+        dni = pick(FormyLiczby("dzień", "dni", "dni"), FormyLiczby("day", "days", "days")),
+    )
+
+    fun tekstyDzialu(): TekstyDzialu = TekstyDzialu(
+        naglowek = sectionProgressHeader,
+        nowe = sectionNew,
+        wNauce = sectionLearning,
+        doPowtorki = sectionDue,
+        utrwalone = sectionMastered,
+    )
 }
 
 
@@ -568,12 +642,12 @@ Tryb głosowy jest opcjonalny — możesz grać, wpisując odpowiedzi z klawiatu
 """.trimIndent().trimEnd()
 
 private val POLITYKA_PL_OGON = """
-• Wypowiedź zamienia na tekst usługa rozpoznawania mowy zainstalowana w Twoim telefonie (najczęściej Google, u niektórych producentów własna). Aplikacja dostaje sam tekst.
-• To ta usługa, a nie my, decyduje, GDZIE rozpozna Twoją wypowiedź: na urządzeniu albo w swojej usłudze sieciowej. W tym drugim przypadku wypowiedź trafia do dostawcy (najczęściej Google) i podlega JEGO polityce prywatności. Nie obiecujemy więc, że dźwięk nie opuści telefonu — nie mamy nad tym kontroli.
-• O rozpoznanie bez internetu prosimy tylko wtedy, gdy telefon potwierdzi pobrany model danego języka, a zapytać o to da się dopiero na Androidzie 13 i nowszym. Na starszych wersjach systemu takiej prośby nie wysyłamy w ogóle.
+• Wypowiedź zamienia na tekst usługa rozpoznawania mowy zainstalowana w Twoim telefonie (na Androidzie najczęściej Google lub producenta, na iOS usługa Apple). Aplikacja dostaje sam tekst.
+• To ta usługa, a nie my, decyduje, GDZIE rozpozna Twoją wypowiedź: na urządzeniu albo w swojej usłudze sieciowej. W tym drugim przypadku wypowiedź trafia do dostawcy (najczęściej Google lub Apple) i podlega JEGO polityce prywatności. Nie obiecujemy więc, że dźwięk nie opuści telefonu — nie mamy nad tym kontroli.
+• O rozpoznanie bez internetu prosimy tylko wtedy, gdy telefon potwierdzi pobrany model danego języka, a na Androidzie zapytać o to da się dopiero na Androidzie 13 i nowszym (na iOS decyduje dostępność pakietu dyktowania offline). Na starszych wersjach systemu takiej prośby nie wysyłamy w ogóle.
 • Nawet wysłana prośba jest tylko prośbą: gdy silnik jej nie przyjmie albo zamilknie, ponawiamy rozpoznanie bez niej — i wtedy może ono pójść przez sieć.
 • To samo dotyczy systemowego okna dyktowania i mikrofonu na klawiaturze telefonu.
-• Zgodę na mikrofon cofniesz w Ustawieniach systemu → Aplikacje → MATURA → Uprawnienia.
+• Zgodę na mikrofon cofniesz w Ustawieniach systemu → Aplikacje → MATURA → Uprawnienia (na iOS: Ustawienia → Prywatność i ochrona).
 
 CZEGO NIE ZBIERAMY
 Adresu e-mail, lokalizacji, kontaktów, zdjęć, identyfikatorów reklamowych. Brak reklam, analityki i bibliotek śledzących. Nazwa gracza, którą wpisujesz, zostaje na telefonie — nigdzie jej nie wysyłamy i nie musi być Twoim prawdziwym imieniem.
@@ -606,12 +680,12 @@ Voice mode is optional — you can always type your answers. If you turn it on, 
 """.trimIndent().trimEnd()
 
 private val POLITYKA_EN_OGON = """
-• Your speech is turned into text by the speech recognition service installed on your phone (usually Google, sometimes the manufacturer's own). The app only receives the text.
-• That service, not us, decides WHERE your speech is recognised: on the device or in its own online service. In the latter case your speech goes to the provider (usually Google) under THEIR privacy policy. So we do not promise that the audio never leaves your phone — that is not ours to control.
-• We ask for recognition without the internet only when the phone confirms a downloaded model for that language, and that question can only be asked on Android 13 and newer. On older systems we never send the request at all.
+• Your speech is turned into text by the speech recognition service installed on your phone (on Android usually Google or the manufacturer's own, on iOS Apple's speech service). The app only receives the text.
+• That service, not us, decides WHERE your speech is recognised: on the device or in its own online service. In the latter case your speech goes to the provider (usually Google or Apple) under THEIR privacy policy. So we do not promise that the audio never leaves your phone — that is not ours to control.
+• We ask for recognition without the internet only when the phone confirms a downloaded model for that language, and on Android that question can only be asked on Android 13 and newer (on iOS it depends on an installed offline dictation pack). On older systems we never send the request at all.
 • Even when sent, the request is only a request: if the engine refuses it or goes silent, we retry recognition without it — and then it may go over the network.
 • The same applies to the system dictation dialog and to your keyboard's microphone key.
-• You can revoke the permission in System settings → Apps → MATURA → Permissions.
+• You can revoke the permission in System settings → Apps → MATURA → Permissions (on iOS: Settings → Privacy & Security).
 
 WHAT WE DO NOT COLLECT
 E-mail address, location, contacts, photos, advertising identifiers. No ads, no analytics, no tracking libraries. The player name you type stays on the phone — we never send it anywhere, and it does not have to be your real name.

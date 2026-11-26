@@ -11,35 +11,41 @@
          android.permission.RECORD_AUDIO permission') i Google Play ukrywa aplikacje przed
          urzadzeniami, ktore mikrofonu nie zglaszaja. Tryb glosowy jest w tej grze w pelni
          opcjonalny — odpowiedzi wpisuje sie z klawiatury — wiec filtr odbieral aplikacje
-         uczniom bez powodu. To ta sama klasa filtrowania, co abiFilters w app/build.gradle.kts. -->
+         uczniom bez powodu. -->
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
-    <!-- Bez tego Android 11+ nie pokazuje aplikacji zadnej uslugi rozpoznawania mowy. -->
+    <!-- Bez tych wpisow Android 11+ ukrywa przed aplikacja uslugi rozpoznawania i syntezy mowy. -->
     <queries>
         <intent>
             <action android:name="android.speech.RecognitionService" />
         </intent>
-        <!-- Okno systemowe rozpoznawania mowy to INNY intent niz usluga wiazana.
-             Bez tego wpisu Android 11+ nie znajdzie aplikacji, ktora je obsluguje,
-             i ostatni szczebel fallbacku bylby martwy. -->
         <intent>
             <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+        <!-- Wymowa slow spoza nagran (wlasne zestawy ucznia) idzie przez TextToSpeech. -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
     </queries>
 
     <application
         android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:enableOnBackInvokedCallback="true"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.Matura">
 
+        <!-- Bez sztywnego screenOrientation="portrait": Android 16 (SDK 36) ignoruje go na
+             duzych ekranach (tablety, rozlozone skladane, Chromebooki), a ekrany gry maja
+             uklad dwukolumnowy w poziomie. Pelna lista configChanges chroni trwajaca runde
+             i edytor zestawu przed odtworzeniem Activity przy obrocie i podziale ekranu. -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:screenOrientation="portrait"
-            android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|uiMode|density"
             android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.Matura">
             <intent-filter>

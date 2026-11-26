@@ -59,6 +59,20 @@ interface Glos {
     var tekstJezykAngielski: String
     var tekstBrakModeluOnDevice: String
 
+    // Opcjonalne komunikaty dla wariantu offline (-Pvosk=true); w silnikach systemowych nic nie robia.
+    var tekstPrzygotowanie: String
+        get() = ""
+        set(_) {}
+    var tekstBrakModelu: String
+        get() = ""
+        set(_) {}
+    var tekstMalaPamiec: String
+        get() = ""
+        set(_) {}
+    var tekstPrzelacznik: String
+        get() = ""
+        set(_) {}
+
     /** Drabinka silnikow wyczerpana — ekran przechodzi na okno systemowe albo klawiature. */
     var onExhausted: (() -> Unit)?
     /** Silnik zglosil brak zgody na mikrofon. */
@@ -74,6 +88,8 @@ interface Glos {
     )
     /** Zmiana jezyka w trakcie nasluchu bez kasowania sesji. false = za wczesnie, sprobuj pozniej. */
     fun przelaczJezyk(nowy: String): Boolean
+    /** Zaweza zamknieta gramatyke offline do slow obecnych na planszy; w silnikach swobodnych nic nie robi. */
+    fun ustawSlownik(slowa: List<String>) {}
     fun stop(powod: PowodStop = PowodStop.NIEZNANY)
     fun release()
 }
@@ -127,7 +143,7 @@ fun VoiceBar(
         androidx.compose.foundation.layout.Box(
             androidx.compose.ui.Modifier
                 .fillMaxWidth()
-                .height(44.dp)
+                .height(48.dp)
                 .background(shadow)
                 .padding(bottom = 4.dp)
                 .background(body)

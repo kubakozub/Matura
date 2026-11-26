@@ -1,30 +1,13 @@
-Informacje o wersji 0.8.0 — do wklejenia w Play Console
-(Testowanie -> Testy zamkniete -> Utworz nowa wersje -> Informacje o wersji)
+Informacje o wersji 0.9.19 — do wklejenia w Google Play Console (limit 500 znaków)
 
---------------------------------------------------------------------------
+=== pl-PL ===
+• Podsumowanie nauki po każdej rundzie: zobacz przećwiczone słowa, postęp działu i uruchom krótką poprawkę błędów jednym dotknięciem.
+• Ulepszona sesja „Dzisiejsze 5 minut” i ekran Trudnych słów z wymową nagrań i lektorem zapasowym.
+• Wygodny układ dwukolumnowy w poziomie na telefonach i tabletach.
+• Obsługa haseł z apostrofem i synonimów, płynniejsza animacja, mniejszy rozmiar aplikacji i pełna obsługa czytników ekranu.
 
-Hasla z lacznikiem mozna wreszcie wpisac. Klawiatura ma tylko litery A-Z,
-wiec "open-minded" bylo nie do napisania. Teraz zaliczaja sie obie postacie:
-"open minded" i "openminded". To samo dotyczy kazdego hasla z dwoch slow —
-"stan cywilny" mozna napisac jednym ciagiem.
-
-Po grze widzisz, co Ci ucieklo. Ekran KONIEC GRY pokazuje liste DO POWTORKI:
-kazde haslo, ktore doszlo do dzialka, razem z tlumaczeniem. Slowo przegrane
-dwa razy ma przy sobie licznik.
-
-Koniec z tym samym slowem w kolko. Losowanie zmienilo sie tak, ze zanim
-jakiekolwiek haslo wroci, musza pojawic sie wszystkie pozostale z zestawu.
-
---------------------------------------------------------------------------
-
-Prosba do testerow:
-
-1. Jesli klawiatura chowala Ci sie pod paskiem nawigacji i nie dalo sie
-   trafic w spacje — to bylo naprawione juz w 0.7.0. Sprawdz, prosze, czy
-   u Ciebie spacja jest widoczna. Jesli nadal jej nie ma, napisz koniecznie,
-   bo to znaczy, ze poprawka nie zadziala na Twoim telefonie.
-
-2. Zostawcie aplikacje na telefonie i odpalajcie ja czasem na kilka minut.
-   Google patrzy nie tylko na to, czy aplikacja stoi na telefonie, ale tez
-   czy ktos jej faktycznie uzywa. Licznik 14 dni liczy sie od momentu
-   dolaczenia do testu — ta aktualizacja go nie zeruje.
+=== en-US ===
+• Post-round study summary in every mode: see practised words, topic progress, and launch a quick retry for missed words in one tap.
+• Improved “Today's 5 minutes” daily session and Hard Words review with bundled audio and TTS fallback.
+• Clean two-column landscape layout on phones, foldables, and tablets.
+• Apostrophe & synonym matching fixes, smoother frame pacing, smaller download size, and full screen-reader accessibility.

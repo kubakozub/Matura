@@ -15,24 +15,152 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.matura.app.data.BuiltInSets
+import com.matura.app.learn.Attempt
 import com.matura.app.learn.KategoriaDzialu
 import com.matura.app.learn.Podsumowanie
 import com.matura.app.learn.PostepDzialu
+import com.matura.app.learn.Srs
 import com.matura.app.learn.TekstyDzialu
 import com.matura.app.learn.TekstyRundy
 import com.matura.app.learn.WynikRundy
+import com.matura.app.model.Direction
+import com.matura.app.model.Entry
+import com.matura.app.model.Options
+import com.matura.app.model.WordProgress
+import com.matura.app.model.WordSet
 
-/** Kolor kategorii dzialu. Zielen jest tylko dla utrwalonych — nagroda ma byc jedna. */
-private fun kolorKategorii(kategoria: KategoriaDzialu): Color = when (kategoria) {
+/** Kolor segmentu paska proporcji. Zielen jest tylko dla utrwalonych — nagroda ma byc jedna. */
+private fun kolorSegmentu(kategoria: KategoriaDzialu): Color = when (kategoria) {
     KategoriaDzialu.NOWE -> Palette.Dim
     KategoriaDzialu.DO_POWTORKI -> Palette.Gold
     KategoriaDzialu.W_NAUCE -> Palette.Cyan
     KategoriaDzialu.UTRWALONE -> Palette.Accent
+}
+
+/** Kolor plakietki z tekstem — na tle Palette.Ink Palette.Muted trzyma kontrast WCAG AA (5,33:1). */
+private fun kolorPlakietki(kategoria: KategoriaDzialu): Color = when (kategoria) {
+    KategoriaDzialu.NOWE -> Palette.Muted
+    KategoriaDzialu.DO_POWTORKI -> Palette.Gold
+    KategoriaDzialu.W_NAUCE -> Palette.Cyan
+    KategoriaDzialu.UTRWALONE -> Palette.Accent
+}
+
+/**
+ * Ślad jednej rundy dla [PodsumowanieRundy], kluczowany licznikiem restartu ("JESZCZE RAZ").
+ *
+ * Liczy [po] lokalnie przez [Srs.applyTo] równolegle z przekazaniem próby do [onAttempt]:
+ *  - ekran nadal nie zna [com.matura.app.data.Repository] i działa w testach bez dysku,
+ *  - pierwsza klatka KONIEC GRY widzi gotowe [po] zanim LaunchedEffect zdąży zawołać onFinished,
+ *  - przy "JESZCZE RAZ" ([kluczRundy] rośnie) nowe [przed] bierze świeży stan po poprzedniej rundzie.
+ */
+class SladRundy internal constructor(
+    val przed: Map<String, WordProgress>,
+    poStart: Map<String, WordProgress>,
+    private val dzis: Int,
+    private val onAttempt: () -> ((Attempt) -> Unit),
+) {
+    var po by mutableStateOf(poStart)
+        private set
+    val proby = mutableStateListOf<Attempt>()
+    var poprawkaPominieta by mutableStateOf(false)
+
+    fun zanotuj(proba: Attempt) {
+        proby += proba
+        if (proba.entryId.isNotBlank() && proba.direction != Direction.RANDOM) {
+            po = Srs.applyTo(po, proba, dzis)
+        }
+        onAttempt()(proba)
+    }
+}
+
+@Composable
+fun rememberSladRundy(
+    kluczRundy: Any,
+    progress: Map<String, WordProgress>,
+    today: Int,
+    onAttempt: (Attempt) -> Unit,
+): SladRundy {
+    val aktualnyZapis by rememberUpdatedState(onAttempt)
+    var ostatniePo by remember { mutableStateOf(progress) }
+    val startRundy = if (progress !== ostatniePo && progress.size > ostatniePo.size) progress else ostatniePo
+    return remember(kluczRundy) {
+        SladRundy(
+            przed = startRundy,
+            poStart = startRundy,
+            dzis = today,
+            onAttempt = { aktualnyZapis },
+        )
+    }.also { ostatniePo = it.po }
+}
+
+/**
+ * Wspolne wyliczenie i wyswietlenie [PodsumowanieRundy] dla ekranu koncowego dowolnego z 4 trybow.
+ */
+@Composable
+fun BlokNaukiPoRundzie(
+    slad: SladRundy,
+    set: WordSet,
+    options: Options,
+    today: Int,
+    str: Str,
+    onPopraw: ((List<Entry>) -> Unit)? = null,
+    modifier: Modifier = Modifier,
+) {
+    val zakres = remember(set) { set.entries.map { it.id } }
+    val wynik = Podsumowanie.rundy(
+        proby = slad.proby,
+        przed = slad.przed,
+        po = slad.po,
+        zakres = zakres,
+        kierunek = options.direction,
+        dzis = today,
+    )
+    val postep = if (set.id == BuiltInSets.MIX_ID) {
+        null
+    } else {
+        Podsumowanie.dzialu(
+            progress = slad.po,
+            entryIds = zakres,
+            kierunek = options.direction,
+            dzis = today,
+        )
+    }
+    val wpisyPoprawki = if (slad.poprawkaPominieta || onPopraw == null || wynik.doPoprawki.isEmpty()) {
+        emptyList()
+    } else {
+        val mapa = remember(set) { set.entries.associateBy { it.id } }
+        wynik.doPoprawki.mapNotNull { mapa[it] }
+    }
+    val etykietyPoprawki = wpisyPoprawki.map { e ->
+        if (options.direction == Direction.DEF_TO_TERM) e.definition else e.term
+    }
+
+    PodsumowanieRundy(
+        wynik = wynik,
+        teksty = str.tekstyRundy(),
+        naglowek = str.roundSummaryHeader,
+        modifier = modifier,
+        postep = postep,
+        tekstyDzialu = str.tekstyDzialu(),
+        slowaDoPoprawki = etykietyPoprawki,
+        naglowekPoprawki = str.roundRetryHeader,
+        etykietaPoprawki = str.roundRetryStart,
+        etykietaPominiecia = str.roundRetrySkip,
+        onPopraw = if (wpisyPoprawki.isNotEmpty() && onPopraw != null) ({ onPopraw(wpisyPoprawki) }) else null,
+        onPomin = if (wpisyPoprawki.isNotEmpty() && onPopraw != null) ({ slad.poprawkaPominieta = true }) else null,
+    )
 }
 
 /**
@@ -42,20 +170,6 @@ private fun kolorKategorii(kategoria: KategoriaDzialu): Color = when (kategoria)
  * niczego nie zapisuje. Wolajacy podaje policzone liczby ([Podsumowanie.rundy],
  * [Podsumowanie.dzialu]) i gotowe teksty w swoim jezyku — dzieki temu ten sam blok wchodzi we
  * wszystkie cztery tryby, a kazdy z nich zachowuje swoj wlasny uklad punktow i przyciskow.
- *
- * Punkty gry i nauka sa tu rozdzielone celowo. Wynik nad tym blokiem mowi, jak poszla ROZGRYWKA
- * (liczy sie takze szybkosc i celnosc), a ten blok mowi, co zostalo z tego w pamieci. Zlanie
- * ich w jedna liczbe daloby wskaznik, ktory rosnie od grania, a nie od uczenia sie.
- *
- * @param naglowek krotki tytul bloku, czcionka pikselowa (np. "NAUKA").
- * @param postep rozklad dzialu; null chowa cala te czesc — tryb, ktory losuje slowa z wielu
- *   zestawow, nie ma jednego dzialu do pokazania i lepiej niech nie pokazuje zadnego.
- * @param slowaDoPoprawki gotowe do wyswietlenia slowa (np. sam termin), najwyzej kilka.
- * @param onPopraw start krotkiej poprawki. Bez niego blok poprawki sie nie pokaze.
- * @param onPomin rezygnacja z poprawki. WYMAGANY razem z [onPopraw]: propozycja poprawki, ktorej
- *   nie da sie odrzucic, zamienia sie w kare za bledy. Pominiecie NICZEGO nie zapisuje — nie
- *   powstaje zadna [com.matura.app.learn.Attempt], wiec ani wynik gry, ani pudelka slow nie
- *   ruszaja sie o milimetr.
  */
 @Composable
 fun PodsumowanieRundy(
@@ -82,9 +196,6 @@ fun PodsumowanieRundy(
         PixelText(naglowek, color = Palette.Accent, glyphHeight = 9.dp)
         Spacer(Modifier.height(9.dp))
 
-        // Zdania sklada czysta logika, wiec test sprawdza je bez uruchamiania Compose.
-        // Zwykla czcionka, nie pikselowa: to sa cale zdania po polsku, a 5x7 pikseli czyta
-        // sie dobrze w etykiecie i meczy w akapicie.
         Podsumowanie.linie(wynik, teksty).forEachIndexed { i, linia ->
             if (i > 0) Spacer(Modifier.height(5.dp))
             Text(linia, color = Palette.Bone, fontSize = 13.sp, lineHeight = 18.sp)
@@ -95,7 +206,12 @@ fun PodsumowanieRundy(
             PostepDzialuBlok(postep, tekstyDzialu)
         }
 
-        if (slowaDoPoprawki.isNotEmpty() && onPopraw != null && onPomin != null) {
+        if (slowaDoPoprawki.isNotEmpty() &&
+            onPopraw != null &&
+            onPomin != null &&
+            etykietaPoprawki.isNotBlank() &&
+            etykietaPominiecia.isNotBlank()
+        ) {
             Spacer(Modifier.height(13.dp))
             PoprawkaBlok(
                 slowa = slowaDoPoprawki,
@@ -109,13 +225,6 @@ fun PodsumowanieRundy(
     }
 }
 
-/**
- * Rozklad dzialu: pasek proporcji plus cztery plakietki z LICZBAMI SLOW.
- *
- * Pasek jest tylko ksztaltem tych samych czterech liczb — nie ma przy nim zadnego procentu ani
- * oceny. Procent na tym ekranie zaczalby zyc jak prognoza wyniku matury, a z pudelek Leitnera
- * takiej prognozy uczciwie wyprowadzic sie nie da.
- */
 @Composable
 private fun PostepDzialuBlok(postep: PostepDzialu, teksty: TekstyDzialu) {
     PixelText(teksty.naglowek, color = Palette.Muted, glyphHeight = 8.dp)
@@ -127,8 +236,6 @@ private fun PostepDzialuBlok(postep: PostepDzialu, teksty: TekstyDzialu) {
             .height(10.dp)
             .border(2.dp, Palette.Ink)
     ) {
-        // Segment o wadze zero jest w Compose bledem, wiec puste kategorie po prostu znikaja
-        // z paska — a ich liczba (zero) i tak stoi ponizej na plakietce.
         Segment(postep.nowe, KategoriaDzialu.NOWE)
         Segment(postep.doPowtorki, KategoriaDzialu.DO_POWTORKI)
         Segment(postep.wNauce, KategoriaDzialu.W_NAUCE)
@@ -137,15 +244,15 @@ private fun PostepDzialuBlok(postep: PostepDzialu, teksty: TekstyDzialu) {
 
     Spacer(Modifier.height(8.dp))
     Row(Modifier.fillMaxWidth()) {
-        Pill("${teksty.nowe} ${postep.nowe}", kolorKategorii(KategoriaDzialu.NOWE))
+        Pill("${teksty.nowe} ${postep.nowe}", kolorPlakietki(KategoriaDzialu.NOWE))
         Spacer(Modifier.width(8.dp))
-        Pill("${teksty.wNauce} ${postep.wNauce}", kolorKategorii(KategoriaDzialu.W_NAUCE))
+        Pill("${teksty.wNauce} ${postep.wNauce}", kolorPlakietki(KategoriaDzialu.W_NAUCE))
     }
     Spacer(Modifier.height(6.dp))
     Row(Modifier.fillMaxWidth()) {
-        Pill("${teksty.doPowtorki} ${postep.doPowtorki}", kolorKategorii(KategoriaDzialu.DO_POWTORKI))
+        Pill("${teksty.doPowtorki} ${postep.doPowtorki}", kolorPlakietki(KategoriaDzialu.DO_POWTORKI))
         Spacer(Modifier.width(8.dp))
-        Pill("${teksty.utrwalone} ${postep.utrwalone}", kolorKategorii(KategoriaDzialu.UTRWALONE))
+        Pill("${teksty.utrwalone} ${postep.utrwalone}", kolorPlakietki(KategoriaDzialu.UTRWALONE))
     }
 }
 
@@ -156,15 +263,11 @@ private fun RowScope.Segment(ile: Int, kategoria: KategoriaDzialu) {
             Modifier
                 .weight(ile.toFloat())
                 .fillMaxHeight()
-                .background(kolorKategorii(kategoria))
+                .background(kolorSegmentu(kategoria))
         )
     }
 }
 
-/**
- * Propozycja krotkiej poprawki. Dwa przyciski o rownej wadze — POMIN nie jest schowany pod
- * krzyzykiem, bo rezygnacja ma byc tak samo latwa jak zgoda.
- */
 @Composable
 private fun PoprawkaBlok(
     slowa: List<String>,

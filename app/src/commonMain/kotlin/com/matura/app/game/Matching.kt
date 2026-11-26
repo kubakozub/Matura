@@ -43,6 +43,9 @@ object Matching {
         return sb.toString().trim()
     }
 
+    private val GLOSY_W_NAWIASIE = Regex("\\([^)]*\\)")
+    private val APOSTROFY = Regex("['\u2019\u02BC`]")
+
     /**
      * Splits a definition cell into every answer that should be accepted.
      *
@@ -61,10 +64,16 @@ object Matching {
             if (n.isNotEmpty()) out.add(n)
         }
         add(definition)
+        add(APOSTROFY.replace(definition, ""))
         for (part in definition.split(',', ';', '/')) {
             add(part)
-            val withoutGloss = part.replace(Regex("\\([^)]*\\)"), " ")
+            add(APOSTROFY.replace(part, ""))
+            val withoutGloss = GLOSY_W_NAWIASIE.replace(part, " ")
             add(withoutGloss)
+            // Hasła wielowyrazowe z apostrofem ("can't stand", "dry cleaner's", "five o'clock"):
+            // normalize zamienia apostrof na spację ("can t stand"), a klawiatura gry nie ma "'",
+            // więc gracz wpisuje naturalnie "cant stand" / "dry cleaners".
+            add(APOSTROFY.replace(withoutGloss, ""))
         }
         // Hasła z łącznikiem i wielowyrazowe: "open-minded" zalicza się także jako
         // "open minded" i "openminded" — normalizacja zamienia łącznik na spację,

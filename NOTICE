@@ -43,17 +43,22 @@ here under the Apache License 2.0.
 LIBRARIES
 ================================================================================
 
-Apache License 2.0:
+Apache License 2.0 (and BSD 3-Clause for Skia inside Skiko on iOS):
 
-  Kotlin standard library and compiler plugins, 2.0.21
+  Kotlin Multiplatform standard library and compiler plugins, 2.1.0
+  JetBrains Compose Multiplatform, 1.7.3 (runtime, foundation, material3, ui,
+      and Skiko/Skia rendering backend on iOS)
+  org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3
+  org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0
+  org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose:2.8.4
       Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language
       contributors
-  org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3
-  Jetpack Compose (BOM 2024.10.01): ui, ui-graphics, foundation, material3
+
   androidx.core:core-ktx:1.13.1
   androidx.activity:activity-compose:1.9.3
   androidx.lifecycle:lifecycle-runtime-ktx:2.8.7
       Copyright The Android Open Source Project
+
   Android Gradle Plugin 8.7.3, Gradle 8.14.3
 
 Test-only dependencies, not shipped in the application:
@@ -61,16 +66,17 @@ Test-only dependencies, not shipped in the application:
   org.robolectric:robolectric:4.14.1                  MIT License
   junit:junit:4.13.2                                  Eclipse Public License 1.0
   androidx.test.ext:junit:1.2.1                       Apache License 2.0
-  androidx.compose.ui:ui-test-junit4,
-  androidx.compose.ui:ui-test-manifest                Apache License 2.0
+  androidx.compose.ui:ui-test-junit4:1.7.3,
+  androidx.compose.ui:ui-test-manifest:1.7.3          Apache License 2.0
 
 
 ================================================================================
-ARTWORK, BITMAP FONT AND VOCABULARY
+ARTWORK, BITMAP FONT, PRONUNCIATION AUDIO AND VOCABULARY
 ================================================================================
 
-The pixel-art sprites (app/src/main/res/drawable-nodpi, atlas and palette in
-docs/pack), the 8x8 bitmap font font_8x8, the vocabulary sets in
-app/src/main/java/com/matura/app/data/BuiltInSets.kt and the design document in
-docs/ are the author's own work. The palette, grid and naming rules are
-documented in docs/pack/README.md.
+The pixel-art sprites (app/src/androidMain/res/drawable-nodpi, atlas and palette
+in docs/pack), the 8x8 bitmap font font_8x8, the bundled pronunciation audio
+recordings (app/src/androidMain/assets/audio), the vocabulary sets in
+app/src/commonMain/kotlin/com/matura/app/data/BuiltInSets.kt and the design
+documentation in docs/ are the author's own work. The palette, grid and naming
+rules are documented in docs/pack/README.md.

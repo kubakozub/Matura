@@ -3,9 +3,8 @@
 <!--
   Manifest prywatnosci (wymagany przez App Store od 2024).
   Aplikacja NIE zbiera zadnych danych i nie sledzi uzytkownika — wszystko zostaje na telefonie.
-  Ponizej API "z wymaganym powodem", z ktorych korzysta runtime Kotlin/Native i Compose:
-  znaczniki czasu plikow (zapis postepu), czas od uruchomienia systemu (pomiar odstepow),
-  UserDefaults (ustawienia frameworkow).
+  Ponizej wylacznie API "z wymaganym powodem", z ktorych faktycznie korzysta aplikacja
+  i runtime Kotlin/Native (znaczniki czasu plikow przy zapisie postepu oraz czas od startu systemu).
 -->
 <plist version="1.0">
 <dict>
@@ -23,6 +22,7 @@
 			<key>NSPrivacyAccessedAPITypeReasons</key>
 			<array>
 				<string>C617.1</string>
+				<string>0A2A.1</string>
 			</array>
 		</dict>
 		<dict>
@@ -31,14 +31,6 @@
 			<key>NSPrivacyAccessedAPITypeReasons</key>
 			<array>
 				<string>35F9.1</string>
-			</array>
-		</dict>
-		<dict>
-			<key>NSPrivacyAccessedAPIType</key>
-			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
-			<key>NSPrivacyAccessedAPITypeReasons</key>
-			<array>
-				<string>CA92.1</string>
 			</array>
 		</dict>
 	</array>

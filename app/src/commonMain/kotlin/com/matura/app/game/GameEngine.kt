@@ -98,6 +98,7 @@ data class GameSnapshot(
     val multiplier: Int,
     val bestStreak: Int,
     val gameOver: Boolean,
+    val roundCleared: Boolean = false,
     val elapsed: Float,
     val flash: FlashKind?,
     /** Seconds left on the "new level" banner; zero when it should not be shown. */
@@ -164,6 +165,11 @@ data class GameConfig(
      * reszta nowych czeka na kolejna runde (i tak trafi do planu, tylko na jego koniec).
      */
     val newWordsPerRound: Int = 10,
+    /**
+     * Docelowa liczba pokonanych potworkow dla krokow nauki (Dzisiejsza sesja, krotka poprawka).
+     * Zero = klasyczna gra o rekord bez gornego limitu (az do utraty zyc).
+     */
+    val targetKills: Int = 0,
 )
 
 class GameEngine(
@@ -200,6 +206,7 @@ class GameEngine(
         const val LEVEL_BANNER_TIME = 1.6f
         /** Walk cycle: the pack asks for the base frame and `_f2` to alternate ~every 200 ms. */
         const val WALK_FRAME_TIME = 0.2f
+        const val MAX_TYPED = 120
 
         /**
          * Jak blisko hasla musi byc chybiona odpowiedz, zeby uznac ja za pomylke WLASNIE
@@ -243,8 +250,14 @@ class GameEngine(
         private set
     var gameOver: Boolean = false
         private set
+    var roundCleared: Boolean = false
+        private set
     var elapsed: Float = 0f
         private set
+
+    private var highlightsDirty = true
+    private var cachedHighlightedIds: Set<Long> = emptySet()
+    private var cachedHighlightedCrateIds: Set<Long> = emptySet()
 
     val level: Int get() = 1 + kills / KILLS_PER_LEVEL
 
@@ -287,12 +300,15 @@ class GameEngine(
                 else -> config.direction
             }
             val wprzod = kierunek == Direction.TERM_TO_DEF
+            val pytanie = (if (wprzod) e.term else e.definition).trim()
             out.add(
                 Playable(
                     entryId = e.id,
                     direction = kierunek,
-                    prompt = (if (wprzod) e.term else e.definition).trim(),
-                    answers = Matching.acceptedAnswers(if (wprzod) e.definition else e.term),
+                    prompt = pytanie,
+                    // answersForPrompt zbiera wszystkie poprawne warianty dla tego pytania
+                    // w calym zestawie ("reka" -> arm i hand, "tabletka" -> pill i tablet).
+                    answers = Matching.answersForPrompt(set.entries, pytanie, wprzod).toList(),
                 )
             )
         }
@@ -340,9 +356,13 @@ class GameEngine(
         // slowa o tej samej pilnosci wychodza za kazdym razem w innej kolejnosci, a kolejnosc
         // miedzy roznymi pilnosciami zostaje nienaruszona.
         for (c in playable.shuffled(random)) {
+            val maHistorie = c.entryId.isNotBlank() &&
+                config.progress.containsKey(Srs.key(c.entryId, c.direction))
             val p = progressOf(c)
             when {
-                p.box == Srs.NO_BOX -> nowe.add(c)
+                // Tak jak w Sesja.zaplanuj: slowo z pudelkiem 0, ale z wczesniejsza pomylka albo
+                // pomoca ma juz historie i jest ZALEGLA powtorka, a nie nowym slowem.
+                !maHistorie -> nowe.add(c)
                 Srs.isDue(p, config.today) -> zalegle.add(c)
                 else -> czekajace.add(c)
             }
@@ -415,6 +435,7 @@ class GameEngine(
         multiplier = multiplier,
         bestStreak = bestStreak,
         gameOver = gameOver,
+        roundCleared = roundCleared,
         elapsed = elapsed,
         flash = flash,
         levelUpBanner = levelUpTtl,
@@ -424,9 +445,10 @@ class GameEngine(
 
     fun type(ch: Char) {
         if (gameOver) return
-        if (typed.length >= 40) return
+        if (typed.length >= MAX_TYPED) return
         typed = typed.substring(0, cursor) + ch + typed.substring(cursor)
         cursor++
+        highlightsDirty = true
     }
 
     fun backspace() {
@@ -434,6 +456,7 @@ class GameEngine(
         if (cursor <= 0) return
         typed = typed.substring(0, cursor - 1) + typed.substring(cursor)
         cursor--
+        highlightsDirty = true
     }
 
     fun cursorLeft() {
@@ -445,25 +468,40 @@ class GameEngine(
     }
 
     fun clearTyped() {
+        if (typed.isNotEmpty()) highlightsDirty = true
         typed = ""
         cursor = 0
     }
 
     fun setTyped(value: String) {
         if (gameOver) return
-        typed = value.take(40)
+        val next = value.take(MAX_TYPED)
+        if (next != typed) highlightsDirty = true
+        typed = next
         cursor = typed.length
+    }
+
+    private fun ensureHighlights() {
+        if (!highlightsDirty) return
+        highlightsDirty = false
+        if (typed.isBlank()) {
+            cachedHighlightedIds = emptySet()
+            cachedHighlightedCrateIds = emptySet()
+            return
+        }
+        cachedHighlightedIds = monsters.filter { Matching.isPrefixOfAny(typed, it.answers) }.map { it.id }.toSet()
+        cachedHighlightedCrateIds = crates.filter { Matching.isPrefixOfAny(typed, it.answers) }.map { it.id }.toSet()
     }
 
     /** Monsters whose answer starts with what is currently typed — these get highlighted. */
     fun highlightedIds(): Set<Long> {
-        if (typed.isBlank()) return emptySet()
-        return monsters.filter { Matching.isPrefixOfAny(typed, it.answers) }.map { it.id }.toSet()
+        ensureHighlights()
+        return cachedHighlightedIds
     }
 
     fun highlightedCrateIds(): Set<Long> {
-        if (typed.isBlank()) return emptySet()
-        return crates.filter { Matching.isPrefixOfAny(typed, it.answers) }.map { it.id }.toSet()
+        ensureHighlights()
+        return cachedHighlightedCrateIds
     }
 
     /** Commit the typed text: fire at a matching monster, grab a crate, or break the streak. */
@@ -495,6 +533,7 @@ class GameEngine(
         val crate = crates.firstOrNull { Matching.isExactMatch(answer, it.answers) }
         if (crate != null) {
             crates.remove(crate)
+            highlightsDirty = true
             heavyAmmo += crate.amount
             setFlash(FlashKind.CRATE)
             // Skrzynia to takie samo pytanie jak potworek, tylko nagroda jest inna.
@@ -588,11 +627,12 @@ class GameEngine(
     }
 
     private fun moveProjectiles(dt: Float) {
-        val landed = mutableListOf<Projectile>()
+        if (projectiles.isEmpty()) return
+        var landed: MutableList<Projectile>? = null
         for (p in projectiles) {
             val target = monsters.firstOrNull { it.id == p.targetId }
             if (target == null) {
-                landed.add(p)  // target already gone; the shot fizzles out
+                (landed ?: mutableListOf<Projectile>().also { landed = it }).add(p)
                 continue
             }
             val dx = target.x - p.x
@@ -600,14 +640,14 @@ class GameEngine(
             val dist = hypot(dx, dy)
             val step = PROJECTILE_SPEED * dt
             if (dist <= step || dist < 1e-4f) {
-                landed.add(p)
+                (landed ?: mutableListOf<Projectile>().also { landed = it }).add(p)
                 resolveHit(p, target)
             } else {
                 p.x += dx / dist * step
                 p.y += dy / dist * step
             }
         }
-        projectiles.removeAll(landed)
+        landed?.let { projectiles.removeAll(it) }
     }
 
     private fun resolveHit(p: Projectile, target: Monster) {
@@ -623,43 +663,43 @@ class GameEngine(
             Corpse(nextId++, target.x, target.y, target.spawnLevel, target.variant, DEATH_FRAME_TIME)
         )
         monsters.remove(target)
+        highlightsDirty = true
         kills++
         streak++
         if (streak > bestStreak) bestStreak = streak
         score += (10 + 2 * level) * multiplier
         setFlash(FlashKind.HIT)
+        if (config.targetKills > 0 && kills >= config.targetKills) {
+            roundCleared = true
+            gameOver = true
+        }
     }
 
     private fun moveMonsters(dt: Float) {
-        val reached = mutableListOf<Monster>()
+        if (gameOver || monsters.isEmpty()) return
+        var reached: MutableList<Monster>? = null
         for (m in monsters) {
             if (m.hitFlash > 0f) m.hitFlash -= dt
             val dx = CANNON_X - m.x
             val dy = CANNON_Y - m.y
             val dist = hypot(dx, dy)
             if (dist <= CANNON_RADIUS) {
-                reached.add(m)
+                (reached ?: mutableListOf<Monster>().also { reached = it }).add(m)
                 continue
             }
             val step = m.speed * dt
             m.x += dx / dist * step
             m.y += dy / dist * step
         }
-        if (reached.isNotEmpty()) {
-            for (m in reached) {
-                // POTWOREK, KTORY DOSZEDL DO DZIALA, nie dowodzi, ze uczen nie zna hasla:
-                // mogl pisac inne slowo, moglo zabraknac sekundy, mogl walczyc z klawiatura.
-                // Zapisujemy POKAZANA - jedyny wynik rdzenia, ktory znaczy "tego dnia uczen
-                // potrzebowal przy tym slowie pomocy": nie liczy pomylki, nie cofa pudelka,
-                // nie przesuwa terminu, ale blokuje awans tego dnia, wiec slowo wraca do
-                // spokojnego sprawdzenia zamiast awansowac z rozpedu.
-                // Gdy pocisk juz leci (incoming > 0), uczen odpowiedzial i ma to zapisane
-                // jako POPRAWNA - druga notatka o tym samym slowie byla by falszem.
+        val dotarly = reached
+        if (!dotarly.isNullOrEmpty()) {
+            for (m in dotarly) {
                 if (m.incoming == 0) note(m.entryId, m.direction, Outcome.POKAZANA)
                 monsters.remove(m)
                 projectiles.removeAll { it.targetId == m.id }
             }
-            lives -= reached.size
+            highlightsDirty = true
+            lives -= dotarly.size
             streak = 0
             setFlash(FlashKind.LIFE_LOST)
             if (lives <= 0) {
@@ -670,8 +710,9 @@ class GameEngine(
     }
 
     private fun ageCrates(dt: Float) {
+        if (crates.isEmpty()) return
         for (c in crates) c.ttl -= dt
-        crates.removeAll { it.ttl <= 0f }
+        if (crates.removeAll { it.ttl <= 0f }) highlightsDirty = true
     }
 
     private fun spawnInterval(): Float =
@@ -722,6 +763,7 @@ class GameEngine(
                 direction = cel.direction,
             )
         )
+        highlightsDirty = true
     }
 
     private fun maybeSpawnCrate(dt: Float) {
@@ -746,6 +788,7 @@ class GameEngine(
                 direction = cel.direction,
             )
         )
+        highlightsDirty = true
     }
 
     private fun setFlash(kind: FlashKind) {
@@ -782,6 +825,7 @@ class GameEngine(
             direction = direction,
         )
         monsters.add(m)
+        highlightsDirty = true
         return m
     }
 
@@ -801,6 +845,7 @@ class GameEngine(
             direction = direction,
         )
         crates.add(c)
+        highlightsDirty = true
         return c
     }
 }

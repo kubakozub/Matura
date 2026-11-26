@@ -15,6 +15,7 @@ import com.matura.app.platform.logW
 import kotlinx.serialization.json.Json
 import kotlin.concurrent.Volatile
 import com.matura.app.platform.Synchronizowane
+import com.matura.app.platform.Zamek
 
 /**
  * Local persistence. Everything is one JSON document in the app's private files
@@ -69,9 +70,11 @@ class Repository(private val pliki: PlikiZapisu) {
     var lastSaveError: Throwable? = null
         private set
 
+    private val zamek = Zamek()
+
     @Synchronizowane
-    fun load(): SaveData {
-        cache?.let { return it }
+    fun load(): SaveData = zamek.podZamkiem {
+        cache?.let { return@podZamkiem it }
 
         val data = readBestAvailable()
 
@@ -81,7 +84,7 @@ class Repository(private val pliki: PlikiZapisu) {
 
         val migrated = migrate(withBuiltIns)
         cache = migrated
-        return migrated
+        migrated
     }
 
     /**
@@ -92,14 +95,14 @@ class Repository(private val pliki: PlikiZapisu) {
      * ktorego na dysku nie bylo, az do restartu aplikacji.
      */
     @Synchronizowane
-    fun save(data: SaveData): Boolean {
+    fun save(data: SaveData): Boolean = zamek.podZamkiem {
         val text = try {
             json.encodeToString(SaveData.serializer(), data)
         } catch (e: Exception) {
             fail("nie udalo sie zserializowac zapisu", e)
-            return false
+            return@podZamkiem false
         }
-        return try {
+        try {
             writeAtomically(text)
             cache = data
             lastSaveError = null
@@ -159,7 +162,7 @@ class Repository(private val pliki: PlikiZapisu) {
         attempt: Attempt,
         nowMs: Long,
         sladWSesji: ((com.matura.app.learn.StanSesji) -> com.matura.app.learn.StanSesji)? = null,
-    ): Boolean {
+    ): Boolean = zamek.podZamkiem {
         val przed = load()
         val po = Srs.applyTo(przed.progress, attempt, Srs.dayOf(nowMs))
         val sesjaPrzed = przed.sesja
@@ -168,8 +171,8 @@ class Repository(private val pliki: PlikiZapisu) {
         // StanSesji porownujemy WARTOSCIA, bo Sesja oddaje kopie takze wtedy, gdy nic sie nie
         // zmienilo (data class copy zawsze tworzy nowy obiekt) - tozsamosc dawalaby tu zapis
         // po kazdej odpowiedzi.
-        if (bezZmianyPozaKsiegowa(przed.progress, po, attempt) && sesjaPo == sesjaPrzed) return true
-        return save(przed.copy(progress = po, sesja = sesjaPo))
+        if (bezZmianyPozaKsiegowa(przed.progress, po, attempt) && sesjaPo == sesjaPrzed) return@podZamkiem true
+        save(przed.copy(progress = po, sesja = sesjaPo))
     }
 
     /**

@@ -26,10 +26,15 @@ expect object BuildInfo {
 
 /**
  * Synchronizacja metod Repository. Na Androidzie to dokladnie @kotlin.jvm.Synchronized (zapis
- * bywa wolany z watku UI i z korutyn). Na iOS adnotacja nie ma odpowiednika i nic nie robi —
- * tam caly dostep do repozytorium idzie z watku glownego Compose.
+ * bywa wolany z watku UI i z korutyn). Na iOS wspiera ja [Zamek] oparty na NSRecursiveLock,
+ * zeby rownolegly zapis z korutyny w tle i odczyt z watku UI byly bezpieczne na obu platformach.
  */
 @OptIn(ExperimentalMultiplatform::class)
 @OptionalExpectation
 @Target(AnnotationTarget.FUNCTION, AnnotationTarget.PROPERTY_GETTER, AnnotationTarget.PROPERTY_SETTER)
 expect annotation class Synchronizowane()
+
+/** Reentrantny zamek wspolny dla JVM i Kotlin/Native (iOS). */
+expect class Zamek() {
+    fun <T> podZamkiem(blok: () -> T): T
+}

@@ -13,11 +13,13 @@
 # Rozpoznawanie offline (TYLKO build z -Pvosk=true): Vosk wola JNA, a JNA siega do klas
 # i pol przez refleksje z kodu natywnego. W zwyklym wydaniu tych klas nie ma i reguly nic nie robia.
 -keep class com.sun.jna.** { *; }
--keepclassmembers class * extends com.sun.jna.** { public *; }
+-keep class * extends com.sun.jna.** { *; }
+-keep class * implements com.sun.jna.** { *; }
 -keep class org.vosk.** { *; }
 -dontwarn java.awt.**
--dontwarn com.sun.jna.**
+-dontwarn java.beans.**
 
-# Czytelne slady stosu z raportow Play Console (mapping.txt trafia do paczki .aab).
+# Czytelne komunikaty wyjatkow zapisu i slady stosu z raportow Play Console (mapping.txt w .aab).
+-keepnames class com.matura.app.data.ZapisException
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile

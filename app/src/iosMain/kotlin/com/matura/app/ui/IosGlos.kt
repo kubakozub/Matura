@@ -18,19 +18,23 @@ import platform.Speech.SFSpeechRecognitionTask
 import platform.Speech.SFSpeechRecognizer
 import platform.Speech.SFTranscription
 import platform.UIKit.UIDevice
+import platform.darwin.DISPATCH_TIME_NOW
+import platform.darwin.NSEC_PER_MSEC
+import platform.darwin.dispatch_after
+import platform.darwin.dispatch_get_main_queue
+import platform.darwin.dispatch_time
 
 /**
  * Tryb glosowy na iOS: SFSpeechRecognizer + AVAudioEngine.
  *
- * Duzo prostszy niz [VoiceInput] na Androidzie, bo iOS ma JEDEN silnik i nie ma kaprysow
- * uslug rozpoznawania roznych producentow — cala drabinka silnikow, wiazanie uslug i okno
- * systemowe nie maja tu odpowiednika. Zostaje to, czego wymaga ekran gry:
- *
  *  - ciagly nasluch: po wyniku koncowym (albo limicie ~1 min na zadanie, ktory narzuca Apple)
- *    od razu rusza nowe zadanie; kazde ma wlasny numer [wypowiedz], wiec wynik czesciowy
- *    i koncowy tej samej wypowiedzi zaliczaja slowo najwyzej raz;
- *  - rozpoznawanie na urzadzeniu, gdy iOS ma model jezyka (bez sieci), inaczej przez serwery Apple;
- *  - podpowiedzi slow z planszy (contextualStrings) — odpowiednik EXTRA_BIASING_STRINGS;
+ *    po krotkim odstepie rusza nowe zadanie; kazde ma wlasny numer [wypowiedz], wiec wynik
+ *    czesciowy i koncowy tej samej wypowiedzi zaliczaja slowo najwyzej raz;
+ *  - rozpoznawanie na urzadzeniu, gdy iOS ma pobrany model jezyka, a gdy model offline nie jest
+ *    pobrany (np. brak pakietu dyktowania EN na polskim iPhonie) — automatyczne zejscie na siec;
+ *  - walidacja formatu wejscia przed `installTapOnBus`: w Kotlin/Native wyjatek Objective-C
+ *    (`NSException` przy 0 Hz w symulatorze bez mikrofonu albo przy zmianie trasy Bluetooth)
+ *    konczylby proces poza blokiem `try/catch`;
  *  - seria bledow pod rzad = drabinka wyczerpana -> [onExhausted] (ekran przechodzi na klawiature).
  */
 @OptIn(ExperimentalForeignApi::class)
@@ -43,7 +47,7 @@ class IosGlos : Glos {
     override var status by mutableStateOf("")
         private set
     override val oknoDostepne: Boolean = false
-    override val maSilnik: Boolean get() = !wyczerpany && mode != VoiceMode.UNAVAILABLE
+    override val maSilnik: Boolean get() = !wyczerpany && rozpoznawacz(jezyk) != null
     override val stan: VoiceStan
         get() = when {
             wyczerpany -> VoiceStan.BLAD
@@ -72,8 +76,10 @@ class IosGlos : Glos {
     override var onExhausted: (() -> Unit)? = null
     override var onBrakZgody: (() -> Unit)? = null
 
-    private val silnikAudio by lazy { AVAudioEngine() }
+    private var silnikAudio: AVAudioEngine? = null
     private val rozpoznawacze = HashMap<String, SFSpeechRecognizer?>()
+    /** Jezyki, dla ktorych `requiresOnDeviceRecognition = true` odrzucilo zadanie (brak pobranego pakietu). */
+    private val bezPakietuOffline = HashSet<String>()
     private var zadanie: SFSpeechRecognitionTask? = null
     private var prosba: SFSpeechAudioBufferRecognitionRequest? = null
     private var tapZalozony = false
@@ -104,9 +110,13 @@ class IosGlos : Glos {
 
     override fun refresh() {
         val r = rozpoznawacz(jezyk)
+        if (wyczerpany && (r?.available == true || currentTimeMillis() - ostatniStart > 3_000L)) {
+            wyczerpany = false
+            bledyPodRzad = 0
+        }
         mode = when {
             r == null || !r.available -> VoiceMode.UNAVAILABLE
-            r.supportsOnDeviceRecognition -> VoiceMode.ON_DEVICE
+            r.supportsOnDeviceRecognition && jezyk !in bezPakietuOffline -> VoiceMode.ON_DEVICE
             else -> VoiceMode.ONLINE
         }
     }
@@ -134,6 +144,7 @@ class IosGlos : Glos {
         if (!chceSluchac) return
         if (!zgodaNaGlos()) {
             zapisz("brak zgody")
+            zatrzymajZadanie(zostawSilnik = false)
             status = tekstBrakZgody.wstaw("iOS")
             chceSluchac = false
             listening = false
@@ -151,23 +162,57 @@ class IosGlos : Glos {
         }
         uruchamianie = true
         try {
-            SesjaAudio.przygotuj()
+            if (!SesjaAudio.przygotuj(nagrywanie = true)) {
+                uruchamianie = false
+                porazka(tekstCiszy, "AVAudioSession nieaktywna")
+                return
+            }
+
             val req = SFSpeechAudioBufferRecognitionRequest()
             req.shouldReportPartialResults = true
             req.contextualStrings = podpowiedzi.take(100)
-            if (r.supportsOnDeviceRecognition) req.requiresOnDeviceRecognition = true
-            mode = if (r.supportsOnDeviceRecognition) VoiceMode.ON_DEVICE else VoiceMode.ONLINE
+            val probujOffline = r.supportsOnDeviceRecognition && jezyk !in bezPakietuOffline
+            req.requiresOnDeviceRecognition = probujOffline
+            mode = if (probujOffline) VoiceMode.ON_DEVICE else VoiceMode.ONLINE
 
-            val wejscie = silnikAudio.inputNode
-            if (tapZalozony) { wejscie.removeTapOnBus(0u); tapZalozony = false }
+            val istniejacy = silnikAudio ?: AVAudioEngine().also { silnikAudio = it }
+            val wejscieWstepne = istniejacy.inputNode
+            if (tapZalozony) {
+                runCatching { wejscieWstepne.removeTapOnBus(0u) }
+                tapZalozony = false
+            }
+            val hwFormat = wejscieWstepne.inputFormatForBus(0u)
+            val outFormat = wejscieWstepne.outputFormatForBus(0u)
+            if (hwFormat.sampleRate <= 0.0 || hwFormat.channelCount == 0u ||
+                outFormat.sampleRate <= 0.0 || outFormat.channelCount == 0u
+            ) {
+                uruchamianie = false
+                porazka(tekstCiszy, "brak wejscia audio (${hwFormat.sampleRate} Hz)")
+                return
+            }
+            // Po zmianie trasy audio (np. podlaczenie sluchawek Bluetooth) stary graf ma inne
+            // probkowanie niz sprzet — swiezy AVAudioEngine zapobiega NSException w installTapOnBus.
+            val silnik = if (hwFormat.sampleRate != outFormat.sampleRate) {
+                if (istniejacy.running) istniejacy.stop()
+                istniejacy.reset()
+                AVAudioEngine().also { silnikAudio = it }
+            } else {
+                istniejacy
+            }
+            val wejscie = silnik.inputNode
             val format = wejscie.outputFormatForBus(0u)
+            if (format.sampleRate <= 0.0 || format.channelCount == 0u) {
+                uruchamianie = false
+                porazka(tekstCiszy, "format wejscia niepoprawny po resecie")
+                return
+            }
             wejscie.installTapOnBus(0u, bufferSize = 1024u, format = format) { bufor, _ ->
                 if (bufor != null) req.appendAudioPCMBuffer(bufor)
             }
             tapZalozony = true
-            if (!silnikAudio.running) {
-                silnikAudio.prepare()
-                if (!silnikAudio.startAndReturnError(null)) {
+            if (!silnik.running) {
+                silnik.prepare()
+                if (!silnik.startAndReturnError(null)) {
                     uruchamianie = false
                     porazka(tekstCiszy, "AVAudioEngine nie wystartowal")
                     return
@@ -193,6 +238,7 @@ class IosGlos : Glos {
     private fun obsluz(numer: Int, wynik: SFSpeechRecognitionResult?, blad: NSError?) {
         // Spoznione wyniki zadania, ktore juz zastapilismy albo zatrzymalismy.
         if (numer != wypowiedz || !chceSluchac) return
+        var wznowiono = false
         if (wynik != null) {
             bledyPodRzad = 0
             val alternatywy = buildList {
@@ -201,13 +247,23 @@ class IosGlos : Glos {
             }.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
             val koncowy = wynik.final
             if (alternatywy.isNotEmpty()) naWynik?.invoke(alternatywy, koncowy)
-            if (koncowy) wznow("koniec wypowiedzi #$numer")
-            return
+            if (koncowy) {
+                wznowiono = true
+                wznow("koniec wypowiedzi #$numer", opoznienieMs = 80L)
+            }
         }
-        if (blad != null) {
-            // 1110 = nie wykryto mowy (cisza) — normalny koniec zadania, nie awaria.
-            val cisza = blad.code == 1110L
+        if (!wznowiono && blad != null) {
+            // 301 = jawne anulowanie zadania (cancel).
+            if (blad.code == 301L) return
+            // 1110 = nie wykryto mowy (cisza) — normalny koniec tylko gdy zadanie trwalo >= 1 s.
+            val cisza = blad.code == 1110L && currentTimeMillis() - ostatniStart >= 1_000L
             zapisz("blad ${blad.domain}/${blad.code} ${blad.localizedDescription}")
+            if (mode == VoiceMode.ON_DEVICE && !cisza) {
+                bezPakietuOffline.add(jezyk)
+                status = tekstBrakModeluOnDevice.wstaw(jezykDlaUcznia(jezyk))
+                wznow("fallback online $jezyk", opoznienieMs = 150L)
+                return
+            }
             if (!cisza) bledyPodRzad++
             if (bledyPodRzad >= MAKS_BLEDOW) {
                 wyczerpany = true
@@ -217,16 +273,24 @@ class IosGlos : Glos {
                 status = tekstSilnikMilczy.wstaw(blad.domain ?: "?", blad.code.toString())
                 onExhausted?.invoke()
             } else {
-                wznow("po bledzie ${blad.code}")
+                wznow("po bledzie ${blad.code}", opoznienieMs = if (cisza) 80L else 300L)
             }
         }
     }
 
     /** Nowe zadanie rozpoznawania w tej samej sesji (Apple konczy kazde po wyniku albo ~1 min). */
-    private fun wznow(powod: String) {
+    private fun wznow(powod: String, opoznienieMs: Long = 0L) {
         zapisz("wznowienie: $powod")
         zatrzymajZadanie(zostawSilnik = true)
-        uruchom()
+        if (opoznienieMs <= 0L) {
+            uruchom()
+        } else {
+            val oczekiwana = wypowiedz
+            val kiedy = dispatch_time(DISPATCH_TIME_NOW, opoznienieMs * NSEC_PER_MSEC.toLong())
+            dispatch_after(kiedy, dispatch_get_main_queue()) {
+                if (chceSluchac && wypowiedz == oczekiwana) uruchom()
+            }
+        }
     }
 
     private fun porazka(komunikat: String, doDziennika: String) {
@@ -240,15 +304,20 @@ class IosGlos : Glos {
     }
 
     private fun zatrzymajZadanie(zostawSilnik: Boolean = false) {
+        wypowiedz += 1
+        if (!zostawSilnik) {
+            val s = silnikAudio
+            if (s != null) {
+                if (tapZalozony) runCatching { s.inputNode.removeTapOnBus(0u) }
+                tapZalozony = false
+                runCatching { if (s.running) s.stop() }
+            }
+            silnikAudio = null
+        }
         runCatching { prosba?.endAudio() }
         runCatching { zadanie?.cancel() }
         prosba = null
         zadanie = null
-        if (!zostawSilnik) {
-            if (tapZalozony) runCatching { silnikAudio.inputNode.removeTapOnBus(0u) }
-            tapZalozony = false
-            runCatching { if (silnikAudio.running) silnikAudio.stop() }
-        }
     }
 
     override fun przelaczJezyk(nowy: String): Boolean {
@@ -256,7 +325,7 @@ class IosGlos : Glos {
         // Ten sam odstep co na Androidzie: seria przestawien w trybie losowym nie ma szarpac silnikiem.
         if (chceSluchac && currentTimeMillis() - ostatniStart < ODSTEP_JEZYKA_MS) return false
         jezyk = nowy
-        if (chceSluchac) wznow("jezyk -> $nowy")
+        if (chceSluchac) wznow("jezyk -> $nowy", opoznienieMs = 80L)
         return true
     }
 

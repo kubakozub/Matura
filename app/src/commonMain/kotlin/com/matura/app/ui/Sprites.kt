@@ -4,14 +4,21 @@ import androidx.compose.foundation.Image
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Canvas
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import com.matura.app.game.GameEngine
 import com.matura.app.model.Texture
 import kotlin.math.roundToInt
@@ -34,12 +41,10 @@ class Sprites(
     val muzzleFlash: ImageBitmap,
     val bulletBasic: ImageBitmap,
     val bulletMid: ImageBitmap,
-    val bulletHeavy: ImageBitmap,
     val crateAmmo: ImageBitmap,
     val armorPlate: ImageBitmap,
     val armorPlateLarge: ImageBitmap,
     val hitFlash: ImageBitmap,
-    val explosion: ImageBitmap,
     val bannerLevelUp: ImageBitmap,
     val heart: ImageBitmap,
     val heartEmpty: ImageBitmap,
@@ -66,11 +71,6 @@ class Sprites(
         else -> null
     }
 
-    /**
-     * The pack describes the colour variants as difficulty tiers, so the body is chosen
-     * purely by the level a monster spawned at. Armour is never baked into the body —
-     * it is the separate `armor_plate` overlay, which the pack calls "pancerz (nakładka)".
-     */
     fun art(level: Int, variant: Int): MonsterArt {
         val tier = when {
             level <= 2 -> 0
@@ -95,7 +95,6 @@ class Sprites(
         if (art(level, variant) === monsters[7]) armorPlateLarge else armorPlate
 }
 
-/** Local helper is not an option here: `imageResource` is composable, so it needs its own function. */
 @Composable
 private fun monsterArt(idle: Obraz, walk: Obraz, death: Obraz) = MonsterArt(
     obraz(idle),
@@ -110,12 +109,10 @@ fun rememberSprites(): Sprites {
     val muzzleFlash = obraz(Px.muzzle_flash)
     val bulletBasic = obraz(Px.bullet_basic)
     val bulletMid = obraz(Px.bullet_mid)
-    val bulletHeavy = obraz(Px.bullet_heavy)
     val crateAmmo = obraz(Px.crate_ammo)
     val armorPlate = obraz(Px.armor_plate)
     val armorPlateLarge = obraz(Px.armor_plate_large)
     val hitFlash = obraz(Px.hit_flash)
-    val explosion = obraz(Px.explosion)
     val banner = obraz(Px.banner_levelup)
     val heart = obraz(Px.heart)
     val heartEmpty = obraz(Px.heart_empty)
@@ -155,8 +152,8 @@ fun rememberSprites(): Sprites {
     return remember(turretBase) {
         Sprites(
             turretBase, turretBarrel, muzzleFlash,
-            bulletBasic, bulletMid, bulletHeavy,
-            crateAmmo, armorPlate, armorPlateLarge, hitFlash, explosion, banner,
+            bulletBasic, bulletMid,
+            crateAmmo, armorPlate, armorPlateLarge, hitFlash, banner,
             heart, heartEmpty, coin, iconTarget,
             badgeX2, badgeX3, badgeX5,
             grass, night, sand, monsters,
@@ -167,12 +164,68 @@ fun rememberSprites(): Sprites {
 // ---- draw helpers ----------------------------------------------------------
 
 /**
+ * Pamiec kafelkowanego tla planszy: renderuje ~120 kafelkow RAZ przy zmianie rozmiaru okna
+ * albo motywu i w kolejnych klatkach rysuje jedna bitmape zamiast 120 wywolan `drawImage`.
+ */
+class TiledBackgroundCache {
+    private var width = 0
+    private var height = 0
+    private var step = 0
+    private var texture: Texture? = null
+    private var bitmap: ImageBitmap? = null
+    private val drawScope = CanvasDrawScope()
+
+    fun draw(
+        target: DrawScope,
+        texture: Texture,
+        fieldColor: Color,
+        tiles: List<ImageBitmap>,
+        approxSize: Float,
+    ) {
+        val w = target.size.width.toInt()
+        val h = target.size.height.toInt()
+        if (w <= 0 || h <= 0) return
+        val tileStep = approxSize.roundToInt().coerceAtLeast(8)
+        var bmp = bitmap
+        if (bmp == null || width != w || height != h || step != tileStep || this.texture != texture) {
+            bmp = runCatching {
+                ImageBitmap(w, h).also { fresh ->
+                    drawScope.draw(
+                        density = Density(target.density, target.fontScale),
+                        layoutDirection = LayoutDirection.Ltr,
+                        canvas = Canvas(fresh),
+                        size = Size(w.toFloat(), h.toFloat()),
+                    ) {
+                        drawRect(color = fieldColor)
+                        drawTiledBackground(tiles, approxSize)
+                    }
+                }
+            }.getOrNull()
+            width = w
+            height = h
+            step = tileStep
+            this.texture = texture
+            bitmap = bmp
+        }
+        if (bmp != null) {
+            target.drawImage(
+                image = bmp,
+                srcOffset = IntOffset.Zero,
+                srcSize = IntSize(w, h),
+                dstOffset = IntOffset.Zero,
+                dstSize = IntSize(w, h),
+                filterQuality = FilterQuality.None,
+            )
+        } else {
+            target.drawRect(color = fieldColor)
+            target.drawTiledBackground(tiles, approxSize)
+        }
+    }
+}
+
+/**
  * Fills the whole draw area with repeating tiles, mixing the variants the pack ships so
  * the ground does not read as one stamp repeated.
- *
- * Tile size and offsets are integers and the step equals the drawn size exactly —
- * rounding each tile independently leaves one-pixel gaps that show up as a grid of
- * dark seams across the field.
  */
 fun DrawScope.drawTiledBackground(tiles: List<ImageBitmap>, approxSize: Float) {
     if (tiles.isEmpty()) return
@@ -243,7 +296,7 @@ fun DrawScope.drawSpriteRotatedFromPivot(
     val scale = height / sprite.height
     val w = (sprite.width * scale).roundToInt().coerceAtLeast(1)
     val h = height.roundToInt().coerceAtLeast(1)
-    rotate(degrees = angleDeg, pivot = androidx.compose.ui.geometry.Offset(pivotX, pivotY)) {
+    rotate(degrees = angleDeg, pivot = Offset(pivotX, pivotY)) {
         drawImage(
             image = sprite,
             srcOffset = IntOffset.Zero,

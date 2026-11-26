@@ -35,6 +35,9 @@ import kotlin.math.roundToInt
  */
 class PixelFont(private val sheet: ImageBitmap) {
 
+    /** Pamiec filtrow barwiacych — unika ~40 alokacji ColorFilter na klatke animacji planszy. */
+    private val tints = HashMap<Color, ColorFilter>(16)
+
     companion object {
         const val CELL = 16
         const val OFFSET_X = 5
@@ -108,7 +111,7 @@ class PixelFont(private val sheet: ImageBitmap) {
     ) {
         val cell = (CELL * scale).roundToInt()
         val step = advance(mono) * scale
-        val tint = ColorFilter.tint(color, BlendMode.SrcIn)
+        val tint = tints.getOrPut(color) { ColorFilter.tint(color, BlendMode.SrcIn) }
         var penX = x - OFFSET_X * scale
         val top = (y - OFFSET_Y * scale).roundToInt()
         for (ch in text) {

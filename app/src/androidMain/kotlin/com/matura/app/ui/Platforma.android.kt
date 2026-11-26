@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.provider.Settings
 import android.speech.RecognizerIntent
@@ -16,14 +17,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.imageResource
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import java.util.concurrent.ConcurrentHashMap
 
 /*
- * Androidowe strony granicy z ui/Platforma.kt. Tresc kazdej funkcji to kod, ktory do 0.9.18
- * siedzial bezposrednio w PlayScreen / Screens / Sprites — przeniesiony bez zmian zachowania.
+ * Androidowe strony granicy z ui/Platforma.kt.
  */
 
 @Composable
@@ -31,8 +32,23 @@ actual fun BackHandler(enabled: Boolean, onBack: () -> Unit) {
     androidx.activity.compose.BackHandler(enabled = enabled, onBack = onBack)
 }
 
+/**
+ * Pamiec zdekodowanych grafik pikselowych (wszystkie pochodza z `res/drawable-nodpi` i nie
+ * zaleza od motywu ani gestosci). Eliminuje ~54 wywolania JNI `Resources.getValue` na klatke
+ * przy rekompozycji ekranu gry (~70 kB alokacji na klatke).
+ */
+private val obrazyAndroid = ConcurrentHashMap<Int, ImageBitmap>(192)
+
 @Composable
-actual fun obraz(o: Obraz): ImageBitmap = ImageBitmap.imageResource(androidDrawable(o.nazwa))
+actual fun obraz(o: Obraz): ImageBitmap {
+    val id = androidDrawable(o.nazwa)
+    obrazyAndroid[id]?.let { return it }
+    val appRes = LocalContext.current.applicationContext.resources
+    return obrazyAndroid.getOrPut(id) {
+        val opts = BitmapFactory.Options().apply { inScaled = false }
+        BitmapFactory.decodeResource(appRes, id, opts)?.asImageBitmap() ?: ImageBitmap(1, 1)
+    }
+}
 
 @Composable
 actual fun rememberUprawnieniaMikrofonu(): UprawnieniaMikrofonu {
@@ -73,19 +89,23 @@ actual fun rememberOknoMowy(onWynik: (slowa: List<String>?, kod: String) -> Unit
     ) { wynik ->
         val slowa = if (wynik.resultCode == Activity.RESULT_OK)
             wynik.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS) else null
-        // "(0)" = okno zamkniete bez danych, "(0/0)" = okno zwrocilo pusta liste.
-        val kod = "(" + wynik.resultCode + (if (wynik.data == null) ")" else "/0)")
+        // "(0)" = okno zamkniete bez danych, "(-1/0)" = okno zwrocilo pusta liste, "(-1/N)" = N hipotez.
+        val kod = "(" + wynik.resultCode + (if (wynik.data == null) ")" else "/${slowa?.size ?: 0})")
         onWynik(slowa?.toList(), kod)
     }
+    // Jawny obiekt zamiast konwersji SAM z lambdy: lint (RememberReturnType) bral ostatnie
+    // wyrazenie lambdy — launcher.launch(), czyli Unit — za wynik remember.
     return remember(launcher) {
-        OknoMowy { jezyk, podpowiedz ->
-            val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE, jezyk)
-                putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 6)
-                putExtra(RecognizerIntent.EXTRA_PROMPT, podpowiedz)
+        object : OknoMowy {
+            override fun otworz(jezyk: String, podpowiedz: String) {
+                val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE, jezyk)
+                    putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 6)
+                    putExtra(RecognizerIntent.EXTRA_PROMPT, podpowiedz)
+                }
+                launcher.launch(i)
             }
-            launcher.launch(i)
         }
     }
 }
@@ -98,29 +118,19 @@ actual fun EkranTestuMikrofonu(str: Str, onBack: () -> Unit) = RawMicTestScreen(
 
 @Composable
 actual fun rememberOtworzAdres(): (String) -> Unit {
-    val context = LocalContext.current
-    val ctx by rememberUpdatedState(context)
+    val kontekst by rememberUpdatedState(LocalContext.current)
     return remember {
         { adres ->
-            // Przegladarke otwiera system, wiec brak uprawnienia INTERNET nie przeszkadza.
             runCatching {
-                ctx.startActivity(
-                    Intent(Intent.ACTION_VIEW, Uri.parse(adres)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                )
+                val i = Intent(Intent.ACTION_VIEW, Uri.parse(adres)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                kontekst.startActivity(i)
             }
         }
     }
 }
 
-/**
- * Activity spod LocalContext. Compose potrafi owinac je w ContextWrapper, wiec schodzimy
- * po lancuchu baseContext; null, gdy kontekst nie nalezy do zadnego Activity (podglad, test).
- */
-internal fun Context.znajdzActivity(): Activity? {
-    var c: Context? = this
-    while (c is ContextWrapper) {
-        if (c is Activity) return c
-        c = c.baseContext
-    }
-    return null
+private tailrec fun Context.znajdzActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.znajdzActivity()
+    else -> null
 }

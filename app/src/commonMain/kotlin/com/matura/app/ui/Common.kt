@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -53,11 +54,13 @@ fun ScreenScaffold(
             if (onBack != null) {
                 Row(
                     Modifier
+                        .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                         .background(Palette.Surface)
                         .border(2.dp, Palette.SurfaceHigh)
                         .clickable { onBack() }
                         .padding(horizontal = 10.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
                 ) {
                     PixelImage(pixel(Px.icon_back), Modifier.size(14.dp))
                     Spacer(Modifier.width(7.dp))
@@ -128,6 +131,7 @@ fun PrimaryButton(label: String, modifier: Modifier = Modifier, enabled: Boolean
         modifier
             .background(Palette.AccentDim)
             .padding(bottom = 4.dp)
+            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
             .background(if (enabled) Palette.Accent else Palette.Dim)
             .border(3.dp, Palette.Ink)
             .then(if (enabled) Modifier.clickable { onClick() } else Modifier)
@@ -142,6 +146,7 @@ fun PrimaryButton(label: String, modifier: Modifier = Modifier, enabled: Boolean
 fun GhostButton(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Box(
         modifier
+            .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
             .background(Palette.Surface)
             .border(3.dp, Palette.SurfaceHigh)
             .clickable { onClick() }

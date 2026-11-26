@@ -15,3 +15,7 @@ actual object BuildInfo {
 }
 
 actual typealias Synchronizowane = kotlin.jvm.Synchronized
+
+actual class Zamek {
+    actual fun <T> podZamkiem(blok: () -> T): T = synchronized(this, blok)
+}

@@ -795,6 +795,7 @@ class RawMicProbe(private val context: Context) {
      * Stan operacji RECORD_AUDIO w AppOps — patrz [przelacznikPrywatnosci]. Od API 29;
      * nizej ta droga nie istnieje i raport ma to powiedziec wprost, a nie milczec.
      */
+    @Suppress("DEPRECATION")
     private fun appOpsNagrywanie(): String {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return "nie dotyczy (API < 29)"
         return try {

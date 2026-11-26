@@ -2,6 +2,7 @@ package com.matura.app.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.painter.Painter
@@ -32,7 +33,7 @@ expect fun obraz(o: Obraz): ImageBitmap
 @Composable
 fun obrazPainter(o: Obraz): Painter {
     val img = obraz(o)
-    return remember(img) { BitmapPainter(img) }
+    return remember(img) { BitmapPainter(img, filterQuality = FilterQuality.None) }
 }
 
 /** Krotkie dzwieki gry (trafienie, pudlo, klawisz). */

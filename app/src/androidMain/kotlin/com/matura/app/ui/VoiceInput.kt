@@ -1967,8 +1967,3 @@ fun rememberVoiceInput(context: Context): VoiceInput {
     DisposableEffect(voice) { onDispose { voice.release() } }
     return voice
 }
-
-
-/** Android: [VoiceInput] z kontekstu biezacej kompozycji. */
-@Composable
-actual fun rememberGlos(): Glos = rememberVoiceInput(LocalContext.current)
