@@ -54,16 +54,24 @@ Po dodaniu albo usunięciu grafiki: `python3 tools/gen-obrazy.py` (generuje `Px.
 | Test mowy / mikrofonu (debug) | pełna matryca diagnostyczna | dwujęzyczna informacja o zarządzaniu mową przez iOS |
 | Katalog danych | `Context.filesDir` | `Library/Application Support/Matura` |
 
-## Pierwsze uruchomienie (Mac)
+## Pierwsze uruchomienie — jedna komenda (MacBook lub Google Cloud VM)
 
-Wymagania: macOS, Xcode 15 lub nowszy, Homebrew. Resztę doinstaluje skrypt:
+Na świeżym **MacBooku** albo świeżej maszynie **Google Cloud / Linux (Debian/Ubuntu)** wystarczy wkleić jedną linię:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/kubakozub/Matura/kmp-ios/tools/bootstrap.sh | bash
+```
+
+- **Na MacBooku**: klonuje gałąź `kmp-ios`, instaluje przez Homebrew `openjdk@17`, `xcodegen` i `ffmpeg`, konwertuje nagrania wymowy, buduje `MaturaKit`, generuje `Matura.xcodeproj` i otwiera go w Xcode.
+- **Na Google Cloud VM / Linuksie**: doinstalowuje `git`, `JDK 17` oraz Android SDK (`android-36`), klonuje `kmp-ios`, buduje `app-debug.apk` + `app-release-unsigned.apk` i sprawdza kompilację `iosArm64` (a jeśli podpięty jest telefon przez `adb`, od razu instaluje aplikację).
+
+Jeśli repozytorium jest już sklonowane lokalnie na Macu:
 
 ```bash
 cd iosApp && ./setup.sh
 ```
 
-Skrypt sprawdza Xcode, instaluje `openjdk@17`, `xcodegen` i `ffmpeg`, konwertuje nagrania,
-kompiluje framework Kotlina, generuje `Matura.xcodeproj` i otwiera go w Xcode. Potem:
+Potem w Xcode:
 
 1. Target **Matura** → *Signing & Capabilities* → *Team* (albo `DEVELOPMENT_TEAM`
    w `iosApp/Configuration/Config.xcconfig`).
@@ -71,6 +79,28 @@ kompiluje framework Kotlina, generuje `Matura.xcodeproj` i otwiera go w Xcode. P
 
 Projekt Xcode **nie jest w repozytorium** — źródłem prawdy jest `iosApp/project.yml`.
 Po jego zmianie: `cd iosApp && xcodegen generate`.
+
+## Wdrożenie do App Store z chmury (Google Cloud / Linux — bez MacBooka)
+
+Google Cloud nie oferuje maszyn z macOS, ale publiczne repozytorium na GitHubie ma darmowy dostęp do maszyn Apple Silicon z Xcode (`macos-latest`). Workflow `.github/workflows/ios-appstore.yml` buduje, podpisuje i wysyła `.ipa` prosto do **TestFlight / App Store Connect** bez użycia fizycznego Maca:
+
+1. Na maszynie Google Cloud / Linux wygeneruj żądanie certyfikatu (`dist.csr`):
+   ```bash
+   ./tools/ios-cert-linux.sh csr
+   ```
+2. W przeglądarce:
+   - na `developer.apple.com → Certificates → + → Apple Distribution` wgraj `dist.csr` i pobierz `distribution.cer`,
+   - na `appstoreconnect.apple.com → Users and Access → Integrations → App Store Connect API` utwórz klucz (`App Manager` / `Admin`) i pobierz `AuthKey_XXXX.p8`,
+   - zarejestruj Bundle ID `com.matura.app` i utwórz aplikację w App Store Connect.
+3. Spakuj certyfikat i zapisz 6 sekretów w repozytorium GitHub (`APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_BASE64`, `DIST_CERT_P12_BASE64`, `DIST_CERT_PASSWORD`):
+   ```bash
+   ./tools/ios-cert-linux.sh pack ~/distribution.cer ~/AuthKey_XXXX.p8
+   ```
+4. Uruchom chmurową budowę i wysyłkę do TestFlight jednym kliknięciem w zakładce **Actions → iOS — budowa i TestFlight → Run workflow** albo z terminala:
+   ```bash
+   gh workflow run ios-appstore.yml --ref kmp-ios
+   ```
+   Po ok. 10–15 minutach gotowa kompilacja pojawia się w **App Store Connect → TestFlight**, skąd instalujesz ją na iPhonie przez aplikację TestFlight albo kierujesz do recenzji App Store.
 
 ## Sprawdzanie bez Maca
 
