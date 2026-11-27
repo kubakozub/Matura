@@ -29,11 +29,23 @@ if ! command -v brew >/dev/null 2>&1; then
     exit 1
 fi
 
-say "JDK 17 (Gradle buduje framework Kotlina)"
-if ! /usr/libexec/java_home -v 17 >/dev/null 2>&1; then
-    brew install --cask temurin@17
+say "JDK 17+ (Gradle buduje framework Kotlina)"
+znajdz_jave() {
+    if /usr/libexec/java_home -v 17+ >/dev/null 2>&1; then
+        /usr/libexec/java_home -v 17+
+    elif [ -d "/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home" ]; then
+        echo "/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home"
+    elif [ -d "/usr/local/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home" ]; then
+        echo "/usr/local/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home"
+    fi
+}
+JH="$(znajdz_jave)"
+if [ -z "$JH" ]; then
+    brew install openjdk@17
+    JH="$(znajdz_jave)"
 fi
-export JAVA_HOME="$(/usr/libexec/java_home -v 17)"
+export JAVA_HOME="$JH"
+export PATH="$JAVA_HOME/bin:$PATH"
 echo "JAVA_HOME=$JAVA_HOME"
 
 say "XcodeGen i ffmpeg"
