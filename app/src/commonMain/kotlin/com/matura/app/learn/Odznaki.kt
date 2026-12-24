@@ -106,10 +106,10 @@ enum class RodzinaOdznak(val grupa: GrupaOdznak, val licznik: (Liczniki) -> Int)
 private const val SLOWA_PL = "Słowa ze słownika gry zaliczone choć raz: z pamięci albo w trybach wyboru."
 private const val SLOWA_EN = "Dictionary words passed at least once: from memory or in a choice mode."
 private const val UTRWALONE_PL =
-    "Słowa ze słownika gry wpisane albo powiedziane z pamięci w trzech różnych terminach. " +
-        "Liczy się każde, które choć raz doszło do utrwalenia."
+    "Słowa ze słownika gry, które po pierwszym zaliczeniu wróciły dwa razy i zostały przypomniane " +
+        "z pamięci. Liczy się każde, które choć raz doszło do utrwalenia."
 private const val UTRWALONE_EN =
-    "Dictionary words typed or spoken from memory on three separate scheduled days. " +
+    "Dictionary words that came back twice after the first pass and were recalled from memory. " +
         "Every word that got there at least once counts."
 private const val POWTORKI_PL = "Powtórki zaliczone z pamięci wtedy, gdy słowo wróciło."
 private const val POWTORKI_EN = "Reviews passed from memory when the word came back."
@@ -382,8 +382,9 @@ object Odznaki {
                 val oryginal = wzor[w.id] ?: continue
                 // Najpierw tanie porownanie wprost: po kazdym zaliczeniu to ponad dwa tysiace hasel.
                 if (oryginal == w.term + "\u001F" + w.definition) continue
-                val (haslo, sens) = oryginal.split("\u001F")
-                if (EntryId.contentKey(haslo, sens) != EntryId.contentKey(w.term, w.definition)) out += w.id
+                // Dawne brzmienie slowa daje ten sam identyfikator (aliasy), wiec wlasny zestaw
+                // sprzed korekty slownika nie wylacza swoich slow z odznak.
+                if (EntryId.builtIn(w.term, w.definition) != w.id) out += w.id
             }
         }
         return out

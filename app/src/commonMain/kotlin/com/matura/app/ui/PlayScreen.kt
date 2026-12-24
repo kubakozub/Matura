@@ -180,6 +180,8 @@ fun PlayScreen(
     onOptionsChange: (Options) -> Unit = {},
     progress: Map<String, WordProgress> = emptyMap(),
     today: Int = Srs.dayOf(currentTimeMillis()),
+    /** JESZCZE RAZ, tuz przed nowa runda: App ustala wtedy jej dzien ([today]) na nowo. */
+    onJeszczeRaz: () -> Unit = {},
     /**
      * RUNDA SPOKOJNA (GameConfig.calm): potworek przy dziale nie zabiera zycia i nie konczy
      * rundy. Ekran nie rysuje wtedy serc i nie robi z przepuszczonego slowa straty (bez
@@ -344,6 +346,9 @@ fun PlayScreen(
     LaunchedEffect(gameOverState) {
         if (gameOverState && !reported) {
             reported = true
+            // Klatka, ktora konczy gre, przerywa petle zegara, zanim ta zdazy oddac zdarzenia
+            // nauki. Bez tego slowo, ktore zabralo ostatnie zycie, nie trafialo do harmonogramu.
+            for (p in engine.takeLearningEvents()) zapiszProbe(p)
             val finalSnap = endSnap ?: engine.snapshot().also { endSnap = it }
             if (finalSnap.completed) onCompleted()
             onFinished(
@@ -443,6 +448,9 @@ fun PlayScreen(
 
     fun onHeard(alternatives: List<String>, isFinal: Boolean, wypowiedz: Int) {
         if (paused) return
+        // Wypowiedz, ktora juz zaliczyla slowo, nie ma nic do dodania. Jej wynik koncowy przychodzi,
+        // gdy potworka nie ma juz na planszy, i zamienial zielony znaczek na "uslyszalem, ale nie to".
+        if (!zaliczycWypowiedz("", lastSpoken, wypowiedz, lastSpokenWypowiedz)) return
         val live = engine.snapshot()
         if (live.gameOver) return
         val board = live.monsters.map { VoiceMatch.Target(it.id, it.answers) } +
@@ -459,13 +467,13 @@ fun PlayScreen(
             if (isFinal) voiceMsg = t("\u201E", "\u201C", lang) + alternatives.first().trim() + "\u201D"
             return
         }
-        if (!zaliczycWypowiedz(answer, lastSpoken, wypowiedz, lastSpokenWypowiedz)) return
         lastSpoken = answer
         lastSpokenWypowiedz = wypowiedz
         engine.setTyped(answer)
         syncInput()
         submit()
         voiceMsg = "\u2713 " + answer
+        voice.zaliczono(answer, board.firstOrNull { it.id == decyzja.targetId }?.answers.orEmpty())
     }
 
     fun startVoice() {
@@ -473,7 +481,11 @@ fun PlayScreen(
         jezykNasluchuPolski = answeringPolish()
         voice.start(
             language = if (jezykNasluchuPolski) "pl-PL" else "en-US",
-            biasing = rawBoardWords.ifEmpty { biasingWords() },
+            // Silnik systemowy dostaje podpowiedzi RAZ, na caly nasluch, wiec potrzebuje calego
+            // zestawu, a nie tylko slow, ktore staly na planszy w chwili dotkniecia mikrofonu.
+            // Slowa z planszy ida pierwsze, bo silniki ucinaja dluga liste od konca. Gramatyke
+            // offline zaweza do planszy ustawSlownik nizej.
+            biasing = (rawBoardWords + biasingWords()).distinct(),
             kierunek = options.direction.name,
             onHeard = { alternatywy, koncowy -> onHeard(alternatywy, koncowy, voice.wypowiedz) },
         )
@@ -693,7 +705,7 @@ fun PlayScreen(
             options = options,
             today = today,
             onPopraw = onPopraw,
-            onAgain = { restarts++ },
+            onAgain = { onJeszczeRaz(); restarts++ },
             onMenu = onExit,
             onContinue = onContinue,
             continueLabel = continueLabel,
@@ -1315,13 +1327,17 @@ private fun DrawScope.drawCentredLabel(
     outline: Color? = Palette.Ink,
     clampToCanvas: Boolean = false,
 ): Rect {
-    val width = font.widthPx(text, scale)
+    // A question wider than the board ("kolega ze szkoły, koleżanka ze szkoły") used to lose both
+    // ends. It is drawn smaller instead, in whole steps, like the revealed answer.
+    var s = scale
+    if (clampToCanvas) while (s > 1f && font.widthPx(text, s) > size.width) s -= 1f
+    val width = font.widthPx(text, s)
     var x = cx - width / 2f
-    if (clampToCanvas) x = clampToCanvas(x, width, 2f * scale)
-    val top = bottomY - PixelFont.GLYPH_H * scale
-    drawPixelText(font = font, text = text, x = x, y = top, scale = scale, color = color, outline = outline)
+    if (clampToCanvas) x = clampToCanvas(x, width, 2f * s)
+    val top = bottomY - PixelFont.GLYPH_H * s
+    drawPixelText(font = font, text = text, x = x, y = top, scale = s, color = color, outline = outline)
     // Accents and ogonki reach 3 font pixels above and below the glyph.
-    return Rect(x, top - 3f * scale, x + width, bottomY + 3f * scale)
+    return Rect(x, top - 3f * s, x + width, bottomY + 3f * s)
 }
 
 private fun DrawScope.drawTurret(

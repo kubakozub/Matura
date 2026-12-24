@@ -16,6 +16,7 @@ import com.matura.app.model.Dorobek
 import com.matura.app.model.Options
 import com.matura.app.model.SaveData
 import com.matura.app.model.ScoreRecord
+import com.matura.app.learn.Odznaki
 import com.matura.app.model.TaskKind
 import com.matura.app.model.UiLanguage
 import com.matura.app.model.WordProgress
@@ -43,6 +44,21 @@ class PodpisyTest {
         assertTrue(zdanie, zdanie.startsWith("Na dziś: 3 powtórki i "))
         assertTrue(zdanie, zdanie.contains("${plan.nowe.size} "))
         assertTrue(zdanie, zdanie.endsWith(" min"))
+    }
+
+    @Test
+    fun `podpis ruszonej trasy mowi o tym, co zostalo, a nie o calym dniu`() {
+        val plan = Sesja.zaplanuj(postep(3, dzien), ids, kierunek, dzien)
+        val calosc = Podpisy.sesji(plan, saNieznane = true, naJutro = 0, lang = pl)
+        val poKroku = Podpisy.sesji(plan, saNieznane = true, naJutro = 0, lang = pl, krok = 1)
+        assertTrue(poKroku, poKroku.startsWith("Trasa zaczęta, zostało ok. "))
+        fun minuty(z: String) = z.removeSuffix(" min").takeLastWhile { it.isDigit() }.toInt()
+        assertTrue("$calosc / $poKroku", minuty(poKroku) < minuty(calosc))
+        assertEquals(
+            // Dochodzi sie tu takze samym DALEJ, wiec zdanie nie moze twierdzic, ze slowa sa zrobione.
+            "Zostało samo podsumowanie trasy.",
+            Podpisy.sesji(plan, saNieznane = true, naJutro = 0, lang = pl, krok = plan.kroki.lastIndex),
+        )
     }
 
     @Test
@@ -108,6 +124,28 @@ class PodpisyTest {
     }
 
     @Test
+    fun `slowo wpisane dobrze po pomylce czeka do jutra, a nie jest juz zaliczone`() {
+        val n = nagroda(Dorobek(), Dorobek())
+        val czeka = listOf("Słowa z pomyłką albo pokazaną odpowiedzią zaliczysz najwcześniej jutro.")
+        assertEquals(czeka, Podpisy.wyjasnienia(n, listOf(proba(Outcome.BLEDNA), proba(Outcome.POPRAWNA)), pl))
+
+        // Pomylka z POPRZEDNIEJ rundy tego dnia: w tej rundzie sa same poprawne odpowiedzi.
+        val zPomoca = mapOf(Srs.key(ids[0], kierunek) to WordProgress(mistakes = 1, assistedDay = dzien))
+        assertEquals(czeka, Podpisy.wyjasnienia(n, listOf(proba(Outcome.POPRAWNA)), pl, zPomoca, dzien))
+        val wczoraj = mapOf(Srs.key(ids[0], kierunek) to WordProgress(box = 1, mistakes = 1, assistedDay = dzien - 1))
+        assertFalse(Podpisy.wyjasnienia(n, listOf(proba(Outcome.POPRAWNA)), pl, wczoraj, dzien) == czeka)
+    }
+
+    @Test
+    fun `tryb wyboru nie obiecuje punktow na jutro`() {
+        val w = Podpisy.wyjasnienia(
+            nagroda(Dorobek(), Dorobek()), listOf(proba(Outcome.POPRAWNA, TaskKind.ROZPOZNANIE)), pl,
+        ).single()
+        assertTrue(w, w.contains("Gdy przyjdzie termin"))
+        assertFalse(w, w.contains("jutro"))
+    }
+
+    @Test
     fun `wyjasnien nigdy nie ma wiecej niz trzy`() {
         val d = Dorobek(dzien = dzien, noweDzis = 40, wlasneDzis = 10, rozpoznaneDzis = 5)
         val n = nagroda(d, d).copy(
@@ -148,6 +186,7 @@ class PodpisyTest {
         assertEquals("Seria dni: 5.", Podpisy.seria(teraz, pl))
         assertEquals("Pierwszy dzień zaliczony.", Podpisy.seria(teraz.copy(pierwszyDzien = true), pl))
         assertEquals("Dzień wolny wykorzystany. Seria trwa: 5.", Podpisy.seria(teraz.copy(wolneUzyte = 1), pl))
+        assertEquals("Dwa dni wolne wykorzystane. Seria trwa: 5.", Podpisy.seria(teraz.copy(wolneUzyte = 2), pl))
         assertEquals("Nowa seria, dzień 1. Dni nauki razem: 9.", Podpisy.seria(teraz.copy(nowaSeria = true), pl))
     }
 
@@ -159,6 +198,15 @@ class PodpisyTest {
         assertNull(stanMenu(nowy, dzien, dzien).xpNaStart)
         val dawny = nowy.copy(progress = postep(3, dzien), dorobek = Dorobek(xp = 30))
         assertEquals(30, stanMenu(dawny, dzien, dzien).xpNaStart)
+        // Dawny uczen bez punktow, ale z odznaka z zalozenia ksiegi, tez ma zobaczyc te karte.
+        val zOdznaka = nowy.copy(dorobek = Dorobek(odznaki = mapOf("DNI_1" to Odznaki.DZIEN_SPRZED_KSIEGI)))
+        assertEquals(0, stanMenu(zOdznaka, dzien, dzien).xpNaStart)
+        // Nowy uczen, ktory zagral runde bez jednej zaliczonej odpowiedzi, dawnym nie jest.
+        val bezZaliczen = nowy.copy(
+            profile = nowy.profile.copy(gamesPlayed = 1),
+            progress = mapOf(Srs.key(ids[0], kierunek) to WordProgress(assistedDay = dzien)),
+        )
+        assertNull("nowy uczen dostal karte o nauce z poprzedniej wersji", stanMenu(bezZaliczen, dzien, dzien).xpNaStart)
         val poRundzie = dawny.copy(dorobek = Dorobek(xp = 40, dzien = dzien, xpDzis = 10))
         assertNull(stanMenu(poRundzie, dzien, dzien).xpNaStart)
     }

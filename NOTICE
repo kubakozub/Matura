@@ -80,3 +80,11 @@ recordings (app/src/androidMain/assets/audio), the vocabulary sets in
 app/src/commonMain/kotlin/com/matura/app/data/BuiltInSets.kt and the design
 documentation in docs/ are the author's own work. The palette, grid and naming
 rules are documented in docs/pack/README.md.
+
+Exception: three recordings added in version 0.10.0 were generated with the
+Microsoft text-to-speech voice en-GB-SoniaNeural and are not the author's own
+recordings:
+
+  2b8abaeac4715db3.ogg   assembly hall
+  3eff8c945498d463.ogg   driving licence
+  9db845af2ab248bf.ogg   dizziness

@@ -26,6 +26,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -211,6 +212,9 @@ fun MaturaApp(
         dzisiaj = Srs.dayOf(zegar)
         dzienKalendarza = dzienZKalendarza(zegar)
     }
+    // Menu mowi o dzisiejszym dniu (XP, cel, podpis sesji, dni do matury), a wchodzi sie na nie
+    // takze z trasy sesji, na ktorej dzien celowo stoi.
+    LaunchedEffect(screen) { if (screen == Screen.Menu) odswiezDzien() }
     val wlascicielCyklu = LocalLifecycleOwner.current
     DisposableEffect(wlascicielCyklu, zegar) {
         val obserwator = LifecycleEventObserver { _, zdarzenie ->
@@ -363,9 +367,14 @@ fun MaturaApp(
                     //
                     // Runda wraca TAM, SKAD RUSZYLA (patrz PowrotZRundy). Ta sama droga obsluguje
                     // systemowe "wstecz", wyjscie z ekranu wyniku i przycisk DALEJ.
+                    //
+                    // Dzien aplikacji stoi, dopoki uczen jest na trasie sesji: runda skonczona po
+                    // polnocy UTC wracalaby inaczej do kroku pierwszego nowego planu zamiast do
+                    // nastepnego kroku tego, ktory wlasnie robi.
+                    val zSesji = powrotZRundy is PowrotZRundy.DzisiejszaSesja
                     val exit: () -> Unit = {
                         refresh()
-                        odswiezDzien()
+                        if (!zSesji) odswiezDzien()
                         stack = when (powrotZRundy) {
                             PowrotZRundy.Menu -> listOf(Screen.Menu)
                             is PowrotZRundy.DzisiejszaSesja -> listOf(Screen.Menu, Screen.DzisiejszaSesja)
@@ -413,10 +422,13 @@ fun MaturaApp(
                             }
                         }
                     }
-                    // Dzien harmonogramu ustalamy RAZ, przy wejsciu do rundy. Gdyby liczyl sie na
+                    // Dzien harmonogramu ustalamy RAZ na runde, gdy rusza. Gdyby liczyl sie na
                     // biezaco, przekroczenie polnocy UTC w trakcie gry przestawiloby plan rundy.
                     // Osobny od dnia aplikacji: runda bierze dzien z chwili, w ktorej ruszyla.
-                    val dzienRundy = remember(nrRundy, s) { Srs.dayOf(zegar) }
+                    // JESZCZE RAZ to nowa runda: ekran wyniku potrafi doczekac rana, a wtedy slowa
+                    // z wczoraj sa juz do powtorki.
+                    var dzienRundy by remember(nrRundy, s) { mutableIntStateOf(Srs.dayOf(zegar)) }
+                    val jeszczeRaz: () -> Unit = { dzienRundy = Srs.dayOf(zegar) }
                     val finish: (ScoreRecord) -> Unit = { record ->
                         kolejkaZapisu.oproznijWszystko()
                         // Rundy spokojnej nie da sie przegrac, wiec jej wynik nie staje obok
@@ -430,8 +442,8 @@ fun MaturaApp(
                             potwierdzOdznaki = true,
                         )
                         refresh()
-                        odswiezDzien()
-                        slad.zamknij(data, wynik, !rundaSpokojna, dzisiaj)
+                        if (!zSesji) odswiezDzien()
+                        slad.zamknij(data, wynik, !rundaSpokojna, Srs.dayOf(zegar))
                     }
                     // UKONCZONA runda sesji sama przesuwa trase o krok: uczen wraca na ekran sesji
                     // i ma juz przed soba nastepny punkt, zamiast szukac przycisku DALEJ. Runda
@@ -459,12 +471,13 @@ fun MaturaApp(
                     // Krotka runda ze slow, ktore uciekly w tej rundzie. Wraca tam, skad przyszla runda
                     // glowna; plan = null, bo poprawka nie jest krokiem dziennej sesji.
                     val rozpocznijPoprawke: (List<Entry>) -> Unit = { wpisy ->
-                        val kierunek = kierunekRundy
-                            ?: data.options.direction.takeIf { it != Direction.RANDOM }
+                        // Ekran wyniku pokazuje przycisk wedlug tej samej reguly, wiec lista nie
+                        // bywa tu pusta (patrz BlokNaukiPoRundzie).
+                        val kierunek = kierunekPoprawki(opcjeRundy)
                         val doWpisania = doRundyPisanej(
                             wpisy.distinctBy { it.id.ifBlank { it.term + "|" + it.definition } },
-                            kierunek ?: Direction.TERM_TO_DEF,
-                            data.options.systemKeyboard,
+                            kierunek,
+                            opcjeRundy.systemKeyboard,
                         )
                         if (doWpisania.isNotEmpty()) {
                             mixSet = BuiltInSets.randomMix(1)
@@ -472,7 +485,7 @@ fun MaturaApp(
                             rodzajRundy(
                                 spokojna = true,
                                 skonczona = true,
-                                kierunek = kierunek ?: Direction.TERM_TO_DEF,
+                                kierunek = kierunek,
                                 powrot = powrotZRundy,
                                 plan = null,
                             )
@@ -511,6 +524,8 @@ fun MaturaApp(
                             NagrodaRundyBlok(
                                 n = w.nagroda,
                                 proby = w.proby,
+                                postep = w.postep,
+                                dzien = w.dzien,
                                 xpPrzed = w.xpPrzed,
                                 lang = data.options.uiLanguage,
                                 dzwiek = data.options.soundEnabled,
@@ -571,6 +586,7 @@ fun MaturaApp(
                             uwaga = if (bladZapisu) str.saveFailed else null,
                             onAttempt = zapiszProbe,
                             onPopraw = rozpocznijPoprawke,
+                            onJeszczeRaz = jeszczeRaz,
                             nagroda = nagroda,
                         )
                         GameMode.TRUE_FALSE -> TrueFalseScreen(
@@ -580,6 +596,7 @@ fun MaturaApp(
                             progress = data.progress,
                             today = dzienRundy,
                             onPopraw = rozpocznijPoprawke,
+                            onJeszczeRaz = jeszczeRaz,
                             nagroda = nagroda,
                             uwaga = if (bladZapisu) str.saveFailed else null,
                         )
@@ -590,6 +607,7 @@ fun MaturaApp(
                             progress = data.progress,
                             today = dzienRundy,
                             onPopraw = rozpocznijPoprawke,
+                            onJeszczeRaz = jeszczeRaz,
                             nagroda = nagroda,
                             uwaga = if (bladZapisu) str.saveFailed else null,
                         )
@@ -600,6 +618,7 @@ fun MaturaApp(
                             progress = data.progress,
                             today = dzienRundy,
                             onPopraw = rozpocznijPoprawke,
+                            onJeszczeRaz = jeszczeRaz,
                             nagroda = nagroda,
                             uwaga = if (bladZapisu) str.saveFailed else null,
                         )
@@ -627,6 +646,7 @@ fun MaturaApp(
                     wymowa = str.hardListen,
                     cwicz = str.hardPractice,
                     cwiczWszystkie = str.hardPracticeAll,
+                    nieDoWpisania = str.hardCannotType,
                     pustoBrakHistorii = str.hardEmptyNoHistory,
                     pustoNicTrudnego = str.hardEmptyNothingHard,
                 ),
@@ -638,6 +658,9 @@ fun MaturaApp(
                 // Lista otwiera sie w kierunku ucznia ("losowo" rozstrzyga ta sama regula, ktora
                 // ma lista), a po cwiczeniu w tym, w ktorym uczen ja zostawil.
                 kierunekPoczatkowy = kierunekTrudnych ?: Trudne.kierunekDoListy(data.options.direction),
+                daSieCwiczyc = { trudne ->
+                    doRundyPisanej(listOf(trudne.entry), trudne.kierunek, data.options.systemKeyboard).isNotEmpty()
+                },
                 onCwicz = { trudne ->
                     // Jedno slowo do poprawki gramy w malym towarzystwie. Samo wracaloby na
                     // plansze, gdy tylko zgasnie jego odpowiedz, i uczen wpisywalby je z pamieci
@@ -648,6 +671,7 @@ fun MaturaApp(
                     // trzymaloby w niej ucznia bez konca.
                     mixSet = BuiltInSets.randomMix().let { mix ->
                         mix.copy(
+                            title = str.hardWords,
                             entries = doRundyPisanej(
                                 (listOf(trudne.entry) + mix.entries).distinct(),
                                 trudne.kierunek,
@@ -673,6 +697,7 @@ fun MaturaApp(
                     // Cala lista jest w jednym kierunku, wiec wystarczy zapytac pierwsze slowo.
                     val kierunekListy = lista.firstOrNull()?.kierunek
                     mixSet = BuiltInSets.randomMix().copy(
+                        title = str.hardWords,
                         entries = doRundyPisanej(
                             lista.map { it.entry },
                             kierunekListy ?: Direction.TERM_TO_DEF,
@@ -725,7 +750,9 @@ fun MaturaApp(
                     jezyk = data.options.uiLanguage,
                     plan = plan,
                     stan = stanSesji,
-                    podsumowanie = Sesja.podsumuj(plan, stanSesji, data.progress, dzisiaj),
+                    // "Jutro" i "za N dni" licza sie od dnia, ktory naprawde trwa: dzien aplikacji
+                    // stoi na trasie w miejscu, a druga runda mogla juz pojsc po polnocy.
+                    podsumowanie = Sesja.podsumuj(plan, stanSesji, data.progress, Srs.dayOf(zegar)),
                     czasNaKoniec = Sesja.czasNaKoniec(stanSesji, plan, zegar),
                     wznowiona = wznowiona,
                     // Przerwanie ZAPISUJE stan: brief wymaga, zeby przerwa nie kasowala nauki.
@@ -752,7 +779,10 @@ fun MaturaApp(
                             // roznia, wiec o tym, co da sie wpisac, pytamy jeszcze raz, juz dla
                             // kierunku, w ktorym runda naprawde pojdzie.
                             val doWpisania = doRundyPisanej(wpisy, plan.kierunek, data.options.systemKeyboard)
-                            mixSet = BuiltInSets.randomMix().copy(entries = doWpisania.take(20))
+                            // Runda sesji bez nowych slow idzie do rankingu, wiec w WYNIKACH i przy
+                            // udostepnieniu ma sie nazywac jak sesja, a nie jak losowy miks.
+                            mixSet = BuiltInSets.randomMix()
+                                .copy(title = str.dailyMenu, entries = doWpisania.take(20))
                             // Runda sesji konczy sie sama po przerobieniu slow kroku, jest spokojna
                             // tam, gdzie plan tak mowi, i idzie w kierunku planu. Plan jedzie razem
                             // z nia: bez niego zapiszProbe nie wie, ktore slowo bylo powtorka,
@@ -934,6 +964,8 @@ private class SladNagrody(private var przed: SaveData) {
             xpPrzed = przed.dorobek.xp,
             rekord = rekord,
             oWynik = oWynik,
+            postep = po.progress,
+            dzien = dzien,
         )
         przed = po
         proby.clear()
@@ -947,6 +979,8 @@ private class WynikNagrody(
     val xpPrzed: Int,
     val rekord: ScoreRecord,
     val oWynik: Boolean,
+    val postep: Map<String, WordProgress>,
+    val dzien: Int,
 )
 
 /** Liczby na menu: karta gracza i dwa podpisy, liczone z tych samych regul, co ekrany za nimi. */
@@ -957,7 +991,11 @@ internal fun stanMenu(data: SaveData, dzisiaj: Int, dzienKalendarza: Int): StanM
         .map { it.id }.filter { it.isNotBlank() }
     val plan = Sesja.planNaDzis(data.sesja, data.progress, idki, kierunek, dzisiaj)
     val d = data.dorobek
-    val dawnyGracz = d.dzien == WordProgress.NO_DAY && (data.profile.gamesPlayed > 0 || data.progress.isNotEmpty())
+    // Karta "nowe w tej wersji" jest dla kogos, kto uczyl sie juz wczesniej. Przed pierwszym
+    // zaliczeniem punkty i odznaki moga pochodzic tylko z zalozenia ksiegi przy aktualizacji;
+    // liczba gier i sam postep rosna takze nowemu uczniowi, ktory jeszcze niczego nie zaliczyl.
+    val dawnyGracz = d.dzien == WordProgress.NO_DAY &&
+        (d.xp > 0 || d.odznaki.values.any { it == Odznaki.DZIEN_SPRZED_KSIEGI })
     return StanMenu(
         karta = Nagrody.stanKarty(d, data.options, dzisiaj, dzienKalendarza),
         podpisSesji = Podpisy.sesji(
@@ -965,6 +1003,7 @@ internal fun stanMenu(data: SaveData, dzisiaj: Int, dzienKalendarza: Int): StanM
             saNieznane = idki.any { Srs.key(it, kierunek) !in data.progress },
             naJutro = Podpisy.naJutro(data.progress, idki, kierunek, dzisiaj),
             lang = lang,
+            krok = data.sesja?.takeIf { !it.zakonczona && it.dzien == dzisiaj }?.krok ?: 0,
         ),
         podpisTrudnych = Podpisy.trudnych(
             Trudne.zbierz(data.sets, data.progress, Trudne.kierunekDoListy(data.options.direction), dzisiaj).size,

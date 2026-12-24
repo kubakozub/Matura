@@ -202,6 +202,10 @@ class Str(val lang: UiLanguage) {
     val hardListen get() = pick("Posłuchaj wymowy", "Listen to the pronunciation")
     val hardPractice get() = pick("ĆWICZ", "PRACTISE")
     val hardPracticeAll get() = pick("ĆWICZ WSZYSTKIE", "PRACTISE ALL")
+    val hardCannotType get() = pick(
+        "Tej odpowiedzi nie da się tu wpisać. Ćwicz to słowo w trybie PRAWDA / FAŁSZ albo WIELOKROTNY WYBÓR.",
+        "This answer cannot be typed here. Practise the word in TRUE / FALSE or MULTIPLE CHOICE.",
+    )
     val hardEmptyNoHistory get() = pick(
         "Nic tu jeszcze nie ma. Zagraj kilka rund — wrócą tutaj słowa, przy których się potkniesz.",
         "Nothing here yet. Play a few rounds — the words you stumble on will show up here.",
@@ -406,6 +410,14 @@ class Str(val lang: UiLanguage) {
             "Kilka tłumaczeń rozdziel przecinkiem: każde będzie zaliczone.",
             "Separate alternative translations with commas, each one is accepted."
         )
+    /** Same wiersze w rodzaju "€ = euro": zapisane nie pokazalyby sie w GRAJ (List.playable). */
+    val needWordRow
+        get() = pick(
+            "Przynajmniej jeden wiersz musi mieć słowo po obu stronach, nie sam znak. " +
+                "Bez niego zestawu nie będzie w GRAJ.",
+            "At least one row needs a word on both sides, not just a symbol. " +
+                "Without it the set will not appear under PLAY.",
+        )
     val needTwoEntries
         get() = pick(
             "Zestaw musi mieć przynajmniej jedno wypełnione hasło z tłumaczeniem.",
@@ -465,7 +477,7 @@ class Str(val lang: UiLanguage) {
     val backToEditing get() = pick("WRÓĆ DO EDYCJI", "KEEP EDITING")
 
     /**
-     * Wiersze z jedna strona. [numery] to numery z ekranu, rosnaco. Trzy i wiecej kolejnych
+     * Wiersze, ktorych zestaw nie przyjmie. [numery] to numery z ekranu, rosnaco. Trzy i wiecej kolejnych
      * skleja sie w zakres ("4-25"): przy zestawie wpisanym najpierw jedna kolumna komunikat
      * mialby inaczej dwadziescia liczb.
      */
@@ -473,13 +485,13 @@ class Str(val lang: UiLanguage) {
         val lista = listaNumerow(numery, pick("i", "and"))
         return if (numery.size == 1) {
             pick(
-                "Wiersz $lista ma wypełnioną tylko jedną stronę.",
-                "Row $lista has only one side filled in.",
+                "Wiersz $lista jest niepełny.",
+                "Row $lista is incomplete.",
             )
         } else {
             pick(
-                "Wiersze $lista mają wypełnioną tylko jedną stronę.",
-                "Rows $lista have only one side filled in.",
+                "Wiersze $lista są niepełne.",
+                "Rows $lista are incomplete.",
             )
         } + " " + pick(
             "Do zestawu trafiają tylko wiersze z hasłem i tłumaczeniem.",
@@ -510,6 +522,8 @@ class Str(val lang: UiLanguage) {
     )
     val missingTerm get() = pick("brakuje hasła", "term missing")
     val missingDefinition get() = pick("brakuje tłumaczenia", "translation missing")
+    /** Obie strony bez jednej litery i cyfry ("? = !"): gra nie ma czego porownac z odpowiedzia. */
+    val onlySymbols get() = pick("wpisz słowo, nie sam znak", "type a word, not just a symbol")
 
     /**
      * Zapis zestawu sie nie udal i edytor zostaje otwarty. Ogolny [saveFailed] mowi "ostatnia

@@ -88,6 +88,9 @@ import com.matura.app.learn.EntryId
 import com.matura.app.model.WordSet
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.runtime.mutableIntStateOf
+import com.matura.app.game.Matching
 
 // ---- shared input ----------------------------------------------------------
 
@@ -800,7 +803,16 @@ private data class WierszEdytora(
 )
 
 private val WierszEdytora.pusty get() = haslo.isBlank() && tlumaczenie.isBlank()
-private val WierszEdytora.pelny get() = haslo.isNotBlank() && tlumaczenie.isNotBlank()
+
+/** Czy strona ma co porownac z odpowiedzia: "€" i "?" po normalizacji sa puste. */
+private fun maSlowo(strona: String) = Matching.normalize(strona).isNotEmpty()
+
+/** Wiersz, ktory idzie do zestawu. "€ = euro" tez: w jedna strone gra umie o niego zapytac. */
+private val WierszEdytora.pelny
+    get() = haslo.isNotBlank() && tlumaczenie.isNotBlank() && (maSlowo(haslo) || maSlowo(tlumaczenie))
+
+/** Ta sama regula, po ktorej zestaw trafia do GRAJ (List.playable): wystarczy jeden taki wiersz. */
+private val WierszEdytora.zeSlowami get() = maSlowo(haslo) && maSlowo(tlumaczenie)
 
 /** Wszystko, co uczen wpisal w edytorze. Osobna klasa, zeby szkic dalo sie wczytac jednym ruchem. */
 private class StanEdytora(poczatek: SzkicZestawu) {
@@ -836,7 +848,7 @@ private class StanEdytora(poczatek: SzkicZestawu) {
 }
 
 /** Co stoi na gorze edytora zamiast okna dialogowego (aplikacja nie ma ani jednego). */
-private enum class KartaEdytora { BRAK, NIEZAPISANE, NIEPELNE, PUSTY, BLAD_ZAPISU }
+private enum class KartaEdytora { BRAK, NIEZAPISANE, NIEPELNE, PUSTY, BEZ_SLOW, BLAD_ZAPISU }
 
 /** Skasowany wiersz do cofniecia: jego numer z ekranu i wiersze sprzed skasowania. */
 private class Cofniecie(val numer: Int, val poprzednie: List<WierszEdytora>)
@@ -891,7 +903,7 @@ fun SetEditorScreen(
     val stan = remember { StanEdytora(otwarty) }
 
     var karta by remember { mutableStateOf(KartaEdytora.BRAK) }
-    // Klucze wierszy, ktore przy probie zapisu mialy tylko jedna strone. Same te wiersze sa
+    // Klucze wierszy, ktore przy probie zapisu nie byly pelne. Same te wiersze sa
     // czerwone: wiersz dopisywany pozniej jest w polowie pusty tylko dlatego, ze uczen go pisze.
     var oznaczone by remember { mutableStateOf(emptySet<Int>()) }
     var cofniecie by remember { mutableStateOf<Cofniecie?>(null) }
@@ -910,10 +922,16 @@ fun SetEditorScreen(
 
     val lista = rememberLazyListState()
     val zakres = rememberCoroutineScope()
-    LaunchedEffect(karta) {
+    // Numer proby zapisu, bo druga proba bez zmian stawia TE SAMA karte: bez niego lista zostawala
+    // na dole i ZAPISZ wygladal na martwy.
+    var probaZapisu by remember { mutableIntStateOf(0) }
+    LaunchedEffect(karta, probaZapisu) {
         // Karta stoi na gorze listy, a uczen bywa wtedy przy trzydziestym wierszu.
         if (karta != KartaEdytora.BRAK) lista.scrollToItem(0)
     }
+    // Zestaw jest juz na dysku, a szkic skasowany. Zapis szkicu, ktory czekal w tym czasie na swoja
+    // sekunde, nie moze go przywrocic.
+    var zapisany by remember { mutableStateOf(false) }
 
     if (szkice != null && oferowany == null) {
         // Szkic idzie na dysk chwile po ostatniej zmianie i tylko wtedy, gdy rozni sie od tego,
@@ -921,12 +939,19 @@ fun SetEditorScreen(
         // nastepne otwarcie proponowaloby przywrocenie czegos, co sam cofnal.
         LaunchedEffect(biezacy) {
             delay(SZKIC_PO_MS)
+            if (zapisany) return@LaunchedEffect
             if (zmieniony) szkice.zapisz(biezacy) else szkice.usun(idSzkicu)
         }
         // Zejscie w tlo zapisuje od razu: system moze ubic gre, zanim minie sekunda, a uczen
         // wychodzi z edytora najczesciej wlasnie po to, zeby sprawdzic slowo w slowniku.
         val wlasciciel = LocalLifecycleOwner.current
-        val naStop by rememberUpdatedState { if (zmieniony) szkice.zapisz(biezacy) }
+        val naStop by rememberUpdatedState {
+            when {
+                zapisany -> Unit
+                zmieniony -> szkice.zapisz(biezacy)
+                else -> szkice.usun(idSzkicu)
+            }
+        }
         DisposableEffect(wlasciciel) {
             val obserwator = LifecycleEventObserver { _, zdarzenie ->
                 if (zdarzenie == Lifecycle.Event.ON_STOP) naStop()
@@ -949,13 +974,18 @@ fun SetEditorScreen(
      * pyta, a uczen sam wybiera, czy go uzupelni, czy zapisze bez niego.
      */
     fun zapisz(bezNiepelnych: Boolean = false) {
+        // Drugie dotkniecie, ktore czekalo na koniec zapisu, zapisaloby drugi taki sam zestaw.
+        if (zapisany) return
         val pelne = stan.wiersze.filter { it.pelny }
+        probaZapisu++
         when {
             niepelneWiersze().isNotEmpty() && !bezNiepelnych -> {
                 oznaczone = niepelneWiersze().map { stan.wiersze[it].klucz }.toSet()
                 karta = KartaEdytora.NIEPELNE
             }
             pelne.isEmpty() -> karta = KartaEdytora.PUSTY
+            // Taki zestaw zapisywal sie, a w GRAJ go nie bylo i nic nie mowilo, dlaczego.
+            pelne.none { it.zeSlowami } -> karta = KartaEdytora.BEZ_SLOW
             else -> {
                 // Zestaw wlasny, ktory edytor poprawia; null przy nowym zestawie i przy kopii.
                 val poprawiany = existing?.takeUnless { kopia }
@@ -977,7 +1007,12 @@ fun SetEditorScreen(
                     createdAt = poprawiany?.createdAt ?: teraz,
                     timesPlayed = poprawiany?.timesPlayed ?: 0,
                 )
-                if (onSave(zestaw)) szkice?.usun(idSzkicu) else karta = KartaEdytora.BLAD_ZAPISU
+                if (onSave(zestaw)) {
+                    zapisany = true
+                    szkice?.usun(idSzkicu)
+                } else {
+                    karta = KartaEdytora.BLAD_ZAPISU
+                }
             }
         }
     }
@@ -986,7 +1021,13 @@ fun SetEditorScreen(
     // karcie wstecz ja zamyka, tak jak zamyka sie okno: wyjsc bez zapisu mozna tylko przyciskiem.
     fun wstecz() {
         when {
-            oferowany != null || stan.szkic(idSzkicu).tresc() == trescOtwarta -> onBack()
+            oferowany != null -> onBack()
+            stan.szkic(idSzkicu).tresc() == trescOtwarta -> {
+                // Uczen sam wrocil do stanu wyjsciowego: szkic sprzed cofniecia nie ma czekac
+                // na nastepne otwarcie, a wyjscie nie da mu sekundy na skasowanie sie.
+                szkice?.usun(idSzkicu)
+                onBack()
+            }
             karta == KartaEdytora.NIEZAPISANE -> karta = KartaEdytora.BRAK
             else -> karta = KartaEdytora.NIEZAPISANE
         }
@@ -1065,6 +1106,7 @@ fun SetEditorScreen(
                         }
                     }
                     karta == KartaEdytora.PUSTY -> KomunikatEdytora(str.needTwoEntries, Palette.Danger) {}
+                    karta == KartaEdytora.BEZ_SLOW -> KomunikatEdytora(str.needWordRow, Palette.Danger) {}
                     karta == KartaEdytora.BLAD_ZAPISU -> KomunikatEdytora(str.setNotSaved, Palette.Danger) {
                         PrimaryButton(str.save, Modifier.fillMaxWidth().testTag(TAG_EDYTOR_KARTA_ZAPISZ)) {
                             zapisz()
@@ -1273,8 +1315,14 @@ private fun WierszPol(
 ) {
     // Oznaczamy dopiero po probie zapisu: w trakcie pisania kazdy wiersz jest przez chwile
     // wypelniony w polowie i czerwona ramka przy kazdej literze tylko by przeszkadzala.
-    val brakHasla = oznacz && wiersz.haslo.isBlank() && wiersz.tlumaczenie.isNotBlank()
-    val brakTlumaczenia = oznacz && wiersz.tlumaczenie.isBlank() && wiersz.haslo.isNotBlank()
+    fun blad(strona: String, druga: String, brak: String): String? = when {
+        !oznacz || wiersz.pusty || wiersz.pelny -> null
+        strona.isBlank() -> brak
+        druga.isBlank() -> null
+        else -> str.onlySymbols
+    }
+    val bladHasla = blad(wiersz.haslo, wiersz.tlumaczenie, str.missingTerm)
+    val bladTlumaczenia = blad(wiersz.tlumaczenie, wiersz.haslo, str.missingDefinition)
     Column(
         Modifier
             .fillMaxWidth()
@@ -1289,13 +1337,13 @@ private fun WierszPol(
             )
             FieldInput(
                 wiersz.haslo, onHaslo, modifier = Modifier.weight(1f),
-                opis = str.termLabel(numer), blad = if (brakHasla) str.missingTerm else null,
+                opis = str.termLabel(numer), blad = bladHasla,
             )
             Spacer(Modifier.width(6.dp))
             FieldInput(
                 wiersz.tlumaczenie, onTlumaczenie, modifier = Modifier.weight(1f),
                 opis = str.definitionLabel(numer),
-                blad = if (brakTlumaczenia) str.missingDefinition else null,
+                blad = bladTlumaczenia,
             )
             Box(
                 Modifier
@@ -1307,11 +1355,11 @@ private fun WierszPol(
                 PixelImage(pixel(Px.cross), Modifier.size(15.dp))
             }
         }
-        if (brakHasla || brakTlumaczenia) {
+        (bladHasla ?: bladTlumaczenia)?.let { opisBledu ->
             // Napis obok czerwonej ramki: sam kolor nie mowi, czego brakuje, a czesc uczniow
             // czerwieni od szarosci nie odroznia.
             Text(
-                if (brakHasla) str.missingTerm else str.missingDefinition,
+                opisBledu,
                 color = Palette.Danger,
                 fontSize = 12.sp,
                 modifier = Modifier.padding(start = 20.dp, top = 2.dp),
@@ -1342,14 +1390,14 @@ fun OptionsScreen(
                     str.sound,
                     icon = if (options.soundEnabled) Px.icon_sound_on else Px.icon_sound_off,
                 ) {
-                    Toggle(options.soundEnabled) { onChange(options.copy(soundEnabled = it)) }
+                    Toggle(options.soundEnabled, str.sound) { onChange(options.copy(soundEnabled = it)) }
                 }
                 OptionRow(
                     str.systemKeyboard,
                     icon = Px.icon_settings,
                     subtitle = str.systemKeyboardHint,
                 ) {
-                    Toggle(options.systemKeyboard) { onChange(options.copy(systemKeyboard = it)) }
+                    Toggle(options.systemKeyboard, str.systemKeyboard) { onChange(options.copy(systemKeyboard = it)) }
                 }
                 OptionRow(str.lives, icon = Px.heart) {
                     Stepper(options.lives, 1, 9, str.lives, str.lang) { onChange(options.copy(lives = it)) }
@@ -1461,7 +1509,7 @@ internal fun OpcjeNauki(options: Options, lang: UiLanguage, dzienKalendarza: Int
         }
         InfoCard(g.celDniaOpis)
         OptionRow(g.odliczanie, icon = Px.icon_clock) {
-            Toggle(options.odliczanie) { onChange(options.copy(odliczanie = it)) }
+            Toggle(options.odliczanie, g.odliczanie) { onChange(options.copy(odliczanie = it)) }
         }
         if (options.odliczanie) {
             val data = Kalendarz.data(options.maturaDzien)
@@ -1526,17 +1574,22 @@ private fun OptionRow(
 private val MIN_CEL_DOTYKU = 48.dp
 
 @Composable
-private fun Toggle(on: Boolean, onChange: (Boolean) -> Unit) {
+private fun Toggle(on: Boolean, nazwa: String, onChange: (Boolean) -> Unit) {
     Box(
         Modifier
             .defaultMinSize(minWidth = MIN_CEL_DOTYKU, minHeight = MIN_CEL_DOTYKU)
             .background(if (on) Palette.Accent else Palette.Surface)
             .border(2.dp, Palette.Ink)
-            .clickable { onChange(!on) }
+            // Samo "ON" nie mowi czytnikowi ekranu, co jest wlaczone, a stan niesie rola przelacznika.
+            .toggleable(value = on, role = Role.Switch, onValueChange = onChange)
+            .semantics { contentDescription = nazwa }
             .padding(horizontal = 16.dp, vertical = 7.dp),
         contentAlignment = Alignment.Center,
     ) {
-        PixelText(if (on) "ON" else "OFF", color = if (on) Palette.Ink else Palette.Muted, outline = null, glyphHeight = 9.dp)
+        PixelText(
+            if (on) "ON" else "OFF",
+            color = if (on) Palette.Ink else Palette.Muted, outline = null, glyphHeight = 9.dp, opis = null,
+        )
     }
 }
 

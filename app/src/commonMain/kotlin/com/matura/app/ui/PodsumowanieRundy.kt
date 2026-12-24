@@ -153,6 +153,11 @@ fun BlokNaukiPoRundzie(
         if (kierunek == Direction.DEF_TO_TERM) "${e.definition} = ${e.term}" else "${e.term} = ${e.definition}"
     }
 
+    // Poprawka jest runda pisana. Gdy zadnego z tych slow nie da sie wpisac, zostaja same pary
+    // slow do powtorki: przycisk ruszalby runde, w ktorej nie ma czego zagrac.
+    val daSiePoprawic = onPopraw != null &&
+        doRundyPisanej(wpisyPoprawki, kierunekPoprawki(options), options.systemKeyboard).isNotEmpty()
+
     PodsumowanieRundy(
         wynik = wynik,
         teksty = str.tekstyRundy(),
@@ -162,10 +167,10 @@ fun BlokNaukiPoRundzie(
         tekstyDzialu = str.tekstyDzialu(),
         slowaDoPoprawki = etykietyPoprawki,
         pokazSlowa = zListaSlow,
-        naglowekPoprawki = str.roundRetryHeader,
+        naglowekPoprawki = if (daSiePoprawic) str.roundRetryHeader else str.toReview,
         etykietaPoprawki = str.roundRetryStart,
         etykietaPominiecia = str.roundRetrySkip,
-        onPopraw = if (wpisyPoprawki.isNotEmpty() && onPopraw != null) ({ onPopraw(wpisyPoprawki) }) else null,
+        onPopraw = if (daSiePoprawic) ({ onPopraw?.invoke(wpisyPoprawki) }) else null,
         onPomin = if (wpisyPoprawki.isNotEmpty() && onPopraw != null) ({ slad.poprawkaPominieta = true }) else null,
     )
 }
@@ -215,7 +220,7 @@ fun PodsumowanieRundy(
         }
 
         if (slowaDoPoprawki.isNotEmpty() &&
-            onPopraw != null &&
+            (onPopraw != null || pokazSlowa) &&
             onPomin != null &&
             etykietaPoprawki.isNotBlank() &&
             etykietaPominiecia.isNotBlank()
@@ -288,7 +293,7 @@ private fun PoprawkaBlok(
     naglowek: String,
     etykietaPoprawki: String,
     etykietaPominiecia: String,
-    onPopraw: () -> Unit,
+    onPopraw: (() -> Unit)?,
     onPomin: () -> Unit,
 ) {
     Column(
@@ -304,6 +309,7 @@ private fun PoprawkaBlok(
             if (i > 0) Spacer(Modifier.height(4.dp))
             Text(para, color = Palette.Bone, fontSize = 14.sp, lineHeight = 19.sp)
         }
+        if (onPopraw == null) return@Column
         Spacer(Modifier.height(11.dp))
         Row(
             Modifier.fillMaxWidth(),

@@ -8,6 +8,7 @@ import platform.Foundation.NSApplicationSupportDirectory
 import platform.Foundation.NSData
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSURL
+import platform.Foundation.NSURLIsExcludedFromBackupKey
 import platform.Foundation.NSUserDomainMask
 import platform.Foundation.dataWithContentsOfFile
 import platform.posix.EINTR
@@ -75,7 +76,9 @@ class PlikiIos(private val katalog: String) : PlikiZapisu {
 
 /**
  * Katalog danych aplikacji: Library/Application Support/Matura. Niewidoczny dla uzytkownika
- * w aplikacji Pliki, objety kopia iCloud/iTunes — odpowiednik Context.filesDir.
+ * w aplikacji Pliki — odpowiednik Context.filesDir. Wylaczony z kopii iCloud/iTunes, tak jak na
+ * Androidzie (allowBackup=false): polityka prywatnosci i zasady w grze obiecuja, ze nauka zostaje
+ * tylko na tym urzadzeniu.
  */
 @OptIn(ExperimentalForeignApi::class)
 fun katalogDanych(): String {
@@ -84,6 +87,7 @@ fun katalogDanych(): String {
         ?: error("brak katalogu Application Support")
     val katalog = "$baza/Matura"
     fm.createDirectoryAtPath(katalog, withIntermediateDirectories = true, attributes = null, error = null)
+    NSURL.fileURLWithPath(katalog).setResourceValue(true, forKey = NSURLIsExcludedFromBackupKey, error = null)
     return katalog
 }
 

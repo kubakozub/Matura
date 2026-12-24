@@ -596,12 +596,16 @@ class GameEngine(
      * Ostatni warunek pilnuje, zeby odpowiedz byla nauka, a nie sciaga. Fala wychodzi co 3,8 s,
      * a odpowiedz stoi 3 s ([REVEAL_TIME]), wiec slowo, ktore jako jedyne moglo wyjsc (koniec
      * kazdej rundy skonczonej, pierwsza sesja z piecioma slowami), wracalo na plansze pod
-     * wlasnym tlumaczeniem i uczen je po prostu przepisywal.
+     * wlasnym tlumaczeniem i uczen je po prostu przepisywal. To samo dotyczy blizniaka, czyli
+     * innego wiersza ze wspolnym znaczeniem ("ramie, reka" jako arm i "reka" jako hand): przyjmuje
+     * on obie odpowiedzi, wiec ta z planszy tez by mu pasowala. Blizniaka rozpoznaje ta sama
+     * regula, ktora daje mu te odpowiedzi ([Matching.samePrompt]).
      */
     private fun doWystawienia(cel: Playable, zajete: Set<String>): Boolean {
         if (cel.prompt in zajete) return false
         val klucz = klucz(cel)
-        return klucz != odkrywane && (!config.finite || klucz in pending)
+        if (klucz == odkrywane || (config.finite && klucz !in pending)) return false
+        return reveal?.let { Matching.samePrompt(it.prompt, cel.prompt) } != true
     }
 
     // ---- gra o rekord: worek -----------------------------------------------

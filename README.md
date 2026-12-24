@@ -48,7 +48,7 @@ Klawiatura gry ma litery `A–Z`, spację, backspace i strzałki kursora. Dopaso
 
 ## Czego nie ma i dlaczego
 
-- **Konta, logowanie, globalne rankingi** — wymagają serwera. Aplikacja działa bez kont i nie ma uprawnienia `INTERNET`; cały stan leży lokalnie w `matura.json` (z zapisem atomowym, `fsync`, kopią `.bak` i kwarantanną uszkodzonych plików).
+- **Konta, logowanie, globalne rankingi** — wymagają serwera. Aplikacja działa bez kont i nie ma uprawnienia `INTERNET`; cały stan leży lokalnie: postęp, zestawy i ustawienia w `matura.json` (z zapisem atomowym, `fsync`, kopią `.bak` i kwarantanną uszkodzonych plików), a niedokończone zestawy z edytora w `szkic-zestawu.json`.
 - **Automatyczne tłumaczenie w edytorze i import z Quizleta w aplikacji** — edytor zestawów działa w pełni lokalnie (import tekstowy dostępny jest w demie przeglądarkowym).
 
 ## Budowanie ze źródeł
@@ -121,4 +121,4 @@ tools/                       vosk-fetch.sh, vosk-slim.py, ios-audio.sh, gen-obra
 
 ## Licencja i noty
 
-Składniki stron trzecich — Kotlin Multiplatform, Compose Multiplatform, AndroidX, opcjonalne modele Vosk — są wymienione w [`NOTICE`](NOTICE) wraz z licencjami oraz opisem modyfikacji modeli wymaganych przez Apache License 2.0. Grafika pixel-art, font bitmapowy, nagrania wymowy i słownictwo są własną pracą autora ([`docs/pack/README.md`](docs/pack/README.md)).
+Składniki stron trzecich — Kotlin Multiplatform, Compose Multiplatform, AndroidX, opcjonalne modele Vosk — są wymienione w [`NOTICE`](NOTICE) wraz z licencjami oraz opisem modyfikacji modeli wymaganych przez Apache License 2.0. Grafika pixel-art, font bitmapowy, nagrania wymowy i słownictwo są własną pracą autora ([`docs/pack/README.md`](docs/pack/README.md)); wyjątkiem są trzy nagrania dodane w 0.10.0, wygenerowane głosem syntetycznym Microsoftu i wymienione w [`NOTICE`](NOTICE).

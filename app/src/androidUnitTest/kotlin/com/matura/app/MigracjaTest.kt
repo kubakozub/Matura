@@ -7,7 +7,9 @@ import com.matura.app.game.Matching
 import com.matura.app.learn.Attempt
 import com.matura.app.learn.EntryId
 import com.matura.app.learn.Nagrody
+import com.matura.app.learn.Odznaki
 import com.matura.app.learn.Outcome
+import com.matura.app.learn.Podpisy
 import com.matura.app.learn.Srs
 import com.matura.app.model.Achievement
 import com.matura.app.model.Direction
@@ -21,6 +23,7 @@ import com.matura.app.model.Texture
 import com.matura.app.model.UiLanguage
 import com.matura.app.model.WordProgress
 import com.matura.app.model.WordSet
+import com.matura.app.ui.stanMenu
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -777,12 +780,141 @@ class MigracjaTest {
         val po = repo.migrate(dane)
 
         val kopia = po.sets.single { !it.builtIn }
-        assertEquals(zmieniony.entries, kopia.entries)
+        assertEquals(zmieniony.entries.map { it.term }, kopia.entries.map { it.term })
+        assertEquals("wiersz ucznia zostaje co do litery", wpis, kopia.entries.last())
+        // Reszta to dalej slowa katalogu: jeden postep i dzisiejsze brzmienie.
+        val biezace = BuiltInSets.all().first { it.id == "v008" }.entries
+        assertTrue(kopia.entries.dropLast(1).all { it in biezace })
         assertEquals("Człowiek - Emocje i nastroje - moja wersja", kopia.title)
         assertNull("kopia ma stac wsrod wlasnych zestawow, nie w dziale", kopia.category)
         assertEquals(3, po.progress[Srs.key(wpis.id, Direction.TERM_TO_DEF)]?.box)
         assertEquals(BuiltInSets.all().first { it.id == "v008" }.entries, po.sets.first { it.id == "v008" }.entries)
         assertEquals("migracja musi byc powtarzalna", po, repo.migrate(dane))
+    }
+
+    @Test
+    fun `wiersz przepisany w edytorze pod identyfikatorem katalogu nie zabiera mu postepu`() {
+        // Edytor do 0.9.19 dopasowywal przepisany wiersz po jego numerze: nowa tresc zostawala
+        // przy identyfikatorze slowa, ktore stalo tu wczesniej.
+        val dawne = katalog0918()
+        val zrodlo = dawne.first { it.id == "v008" }
+        val stary = zrodlo.entries.first()
+        val zmieniony = zrodlo.copy(entries = listOf(Entry("fed up", "mieć dość", stary.id)) + zrodlo.entries.drop(1))
+        val postep = WordProgress(box = 3, dueDay = 19_900, mistakes = 1)
+        val dane = SaveData(
+            schemaVersion = 3,
+            sets = dawne.map { if (it.id == "v008") zmieniony else it },
+            progress = zrodlo.entries.associate { Srs.key(it.id, Direction.TERM_TO_DEF) to postep },
+        )
+        assertTrue(Repository(katalog.root).save(dane))
+        val repo = Repository(katalog.root)
+        val po = repo.load()
+
+        val kopia = po.sets.single { !it.builtIn }
+        val wKatalogu = po.sets.first { it.id == "v008" }
+        assertEquals("fed up", kopia.entries.first().term)
+        assertTrue("przepisany wiersz stoi pod slowem katalogu", wKatalogu.entries.none { it.id == kopia.entries.first().id })
+        assertEquals("slowa katalogu wypadly z odznak", emptySet<String>(), Odznaki.przerobione(po.sets, BuiltInSets.all()))
+        for (e in kopia.entries + wKatalogu.entries) {
+            assertEquals("nauka slowa ${e.term} zginela", 3, po.progress[Srs.key(e.id, Direction.TERM_TO_DEF)]?.box)
+        }
+        // Punkty na start licza sie raz: 60 za kazde slowo, bez kopii postepu przepisanego wiersza.
+        assertEquals(60 * zrodlo.entries.size, po.dorobek.xp)
+
+        // Zamiana stron w kopii przestawia postep TYLKO jej slow.
+        repo.upsertSet(
+            kopia.copy(
+                termLanguage = kopia.definitionLanguage, definitionLanguage = kopia.termLanguage,
+                entries = kopia.entries.map { it.copy(term = it.definition, definition = it.term) },
+            ),
+        )
+        val poZamianie = repo.load()
+        for (e in poZamianie.sets.first { it.id == kopia.id }.entries) {
+            assertEquals("postep nie poszedl za zamiana stron", 3, poZamianie.progress[Srs.key(e.id, Direction.DEF_TO_TERM)]?.box)
+        }
+        assertEquals(emptySet<String>(), Odznaki.przerobione(poZamianie.sets, BuiltInSets.all()))
+        for (e in wKatalogu.entries) {
+            assertEquals(
+                "zamiana stron w kopii zabrala postep slowu ${e.term} z katalogu", 3,
+                poZamianie.progress[Srs.key(e.id, Direction.TERM_TO_DEF)]?.box,
+            )
+        }
+    }
+
+    @Test
+    fun `moja wersja zestawu nie podwaja slow do nauki, a cwiczenie w niej sie liczy`() {
+        val dzis = 19_900
+        val dawne = katalog0918()
+        val dopisek = Entry("fed up", "mieć dość", EntryId.newUserId())
+        val zrodlo = dawne.first { it.id == "v008" }.let { it.copy(entries = it.entries + dopisek) }
+        val dane = SaveData(
+            schemaVersion = 3,
+            sets = dawne.map { if (it.id == "v008") zrodlo else it },
+            progress = zrodlo.entries.associate {
+                Srs.key(it.id, Direction.TERM_TO_DEF) to WordProgress(box = 1, dueDay = dzis, mistakes = 1)
+            },
+        )
+        assertTrue(Repository(katalog.root).save(dane))
+        val repo = Repository(katalog.root)
+        val po = repo.load()
+        fun zalegle(d: SaveData) = d.sets.flatMap { it.entries }.map { it.id }.distinct()
+            .filter { d.progress[Srs.key(it, Direction.TERM_TO_DEF)]?.dueDay == dzis }
+
+        val kopia = po.sets.single { !it.builtIn }
+        assertEquals(25, kopia.entries.size)
+        assertEquals("slowa z kopii wracaja na trase drugi raz", 25, zalegle(po).size)
+        assertTrue("slowo dopisane przez ucznia wypadlo z nauki", dopisek.id in zalegle(po))
+        assertEquals(Podpisy.trudnych(25, UiLanguage.PL), stanMenu(po, dzis, dzis).podpisTrudnych)
+
+        // Slowo zaliczone w "mojej wersji" jest zaliczone wszedzie.
+        repo.recordAttempt(
+            Attempt(kopia.entries.first().id, Direction.TERM_TO_DEF, TaskKind.PRZYPOMNIENIE, Outcome.POPRAWNA, "moja#1"),
+            dzis.toLong() * Srs.MS_PER_DAY,
+        )
+        assertEquals("cwiczenie w mojej wersji nie dochodzi do sesji dnia", 24, zalegle(repo.load()).size)
+    }
+
+    @Test
+    fun `slowo katalogu poprawione w mojej wersji odchodzi z kopia postepu, a katalog zostaje`() {
+        val dawne = katalog0918()
+        val zrodlo = dawne.first { it.id == "v008" }
+        val dane = SaveData(
+            schemaVersion = 3,
+            sets = dawne.map { if (it.id == "v008") zrodlo.copy(entries = zrodlo.entries.drop(1)) else it },
+            progress = zrodlo.entries.associate { Srs.key(it.id, Direction.TERM_TO_DEF) to WordProgress(box = 2, dueDay = 19_900) },
+        )
+        assertTrue(Repository(katalog.root).save(dane))
+        val repo = Repository(katalog.root)
+        val kopia = repo.load().sets.single { !it.builtIn }
+        val stary = kopia.entries.first()
+        repo.upsertSet(kopia.copy(entries = listOf(stary.copy(definition = "znudzony na amen")) + kopia.entries.drop(1)))
+
+        val po = repo.load()
+        val poprawiony = po.sets.single { !it.builtIn }.entries.first()
+        assertNotEquals("poprawiony wiersz dalej udaje slowo katalogu", stary.id, poprawiony.id)
+        assertEquals(2, po.progress[Srs.key(poprawiony.id, Direction.TERM_TO_DEF)]?.box)
+        assertEquals(2, po.progress[Srs.key(stary.id, Direction.TERM_TO_DEF)]?.box)
+        assertEquals("pozostale wiersze nie zmieniaja identyfikatora", kopia.entries.drop(1), po.sets.single { !it.builtIn }.entries.drop(1))
+        assertEquals(emptySet<String>(), Odznaki.przerobione(po.sets, BuiltInSets.all()))
+    }
+
+    @Test
+    fun `zestaw skrocony albo poszerzony o slowo z katalogu tez zostaje u ucznia`() {
+        val dawne = katalog0918()
+        val zrodlo = dawne.first { it.id == "v008" }
+        val obcy = dawne.first { it.id == "v045" }.entries.first()
+        val warianty = mapOf(
+            "skrocony" to zrodlo.copy(entries = zrodlo.entries.drop(3)),
+            "poszerzony" to zrodlo.copy(entries = zrodlo.entries + obcy),
+        )
+        for ((nazwa, wersja) in warianty) {
+            val po = Repository(katalog.root).migrate(
+                SaveData(schemaVersion = 3, sets = dawne.map { if (it.id == "v008") wersja else it }),
+            )
+            val kopia = po.sets.singleOrNull { !it.builtIn }
+            assertEquals("zestaw $nazwa przepadl", wersja.entries.map { it.term }, kopia?.entries?.map { it.term })
+            assertEquals(BuiltInSets.all().first { it.id == "v008" }.entries, po.sets.first { it.id == "v008" }.entries)
+        }
     }
 
     @Test
@@ -801,5 +933,26 @@ class MigracjaTest {
         )
         assertEquals("wersja ucznia zniknela", 1, po.sets.count { !it.builtIn })
         assertEquals(60, po.dorobek.xp)
+    }
+
+    @Test
+    fun `wiersz przepisany na inne slowo slownika nie daje punktow drugi raz`() {
+        // Edytor do 0.9.19 zostawial przepisanemu wierszowi identyfikator dawnego slowa.
+        val dawne = katalog0918()
+        val annoyed = dawne.first { it.id == "v008" }.entries.first()
+        val wise = dawne.first { it.id == "v000" }.entries.first { it.term == "wise" }
+        val sets = dawne.map { z ->
+            if (z.id != "v008") z else z.copy(entries = listOf(wise.copy(id = annoyed.id)) + z.entries.drop(1))
+        }
+        val po = Repository(katalog.root).migrate(
+            SaveData(
+                schemaVersion = 3, sets = sets,
+                progress = mapOf(Srs.key(annoyed.id, Direction.TERM_TO_DEF) to WordProgress(box = 3, dueDay = 19_900)),
+            ),
+        )
+        assertTrue("wiersz ucznia zniknal", po.sets.single { !it.builtIn }.entries.any { it.id == wise.id })
+        assertEquals(60, po.dorobek.xp)
+        assertEquals(3, po.progress[Srs.key(annoyed.id, Direction.TERM_TO_DEF)]?.box)
+        assertNull("slowo bez jednej odpowiedzi uchodzi za utrwalone", po.progress[Srs.key(wise.id, Direction.TERM_TO_DEF)])
     }
 }

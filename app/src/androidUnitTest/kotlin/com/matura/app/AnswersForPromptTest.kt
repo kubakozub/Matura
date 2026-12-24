@@ -183,6 +183,6 @@ class AnswersForPromptTest {
         }
         val lista = zyski.entries.joinToString("\n", prefix = "\n") { "${it.key}: ${it.value}" }
         assertEquals(lista, 0, zyski.getValue("hasło -> tłumaczenie").size)
-        assertEquals(lista, 37, zyski.getValue("tłumaczenie -> hasło").size)
+        assertEquals(lista, 38, zyski.getValue("tłumaczenie -> hasło").size)
     }
 }

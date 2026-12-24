@@ -7,6 +7,8 @@ import com.matura.app.game.VoiceMatch.Decision
 import com.matura.app.game.VoiceMatch.Reason
 import com.matura.app.game.VoiceMatch.Target
 import com.matura.app.model.WordSet
+import com.matura.app.ui.resztaZaliczonej
+import com.matura.app.ui.zDopowiedzeniem
 import com.matura.app.ui.zaliczycWypowiedz
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -757,5 +759,53 @@ class VoiceDecyzjaTest {
         println("losowe wypowiedzi: $cases, strzalow: $shots")
         assertTrue("zlamane wlasnosci: ${broken.take(20)}", broken.isEmpty())
         assertTrue("za malo strzalow, zeby test cos sprawdzal: $shots z $cases", shots > cases / 10)
+    }
+
+    private fun cele(vararg komorki: String) =
+        komorki.mapIndexed { i, k -> Target(i.toLong(), Matching.acceptedAnswers(k)) }
+
+    @Test
+    fun `poprawka powiedziana po blednym slowie trafia, choc silnik skleil oba`() {
+        val plansza = cele("dojrzały")
+        val zestaw = cele("dojrzały", "niedojrzały")
+        val sklejone = listOf("niedojrzały dojrzały")
+        assertFalse(
+            "test ma sens tylko, gdy sama sklejka nie trafia",
+            VoiceMatch.decide(sklejone, plansza, zestaw, polish = true, isFinal = true).accepted,
+        )
+        val z = zDopowiedzeniem(sklejone, listOf("niedojrzały"))
+        for (koncowy in listOf(false, true)) {
+            assertEquals("dojrzaly", VoiceMatch.decide(z, plansza, zestaw, polish = true, isFinal = koncowy).answer)
+        }
+    }
+
+    @Test
+    fun `zawahanie w srodku odpowiedzi z dwoch slow dalej zbiera ja w calosc`() {
+        val plansza = cele("godny zaufania", "zaufania")
+        val z = zDopowiedzeniem(listOf("godny zaufania"), listOf("godny"))
+        assertEquals("calosc ma isc pierwsza", "godny zaufania", z.first())
+        assertEquals("godny zaufania", VoiceMatch.decide(z, plansza, plansza, polish = true, isFinal = true).answer)
+        // Odrzucone wczesniej slowo nie zabiera poczatku odpowiedzi zlozonej.
+        val po = zDopowiedzeniem(listOf("dom godny zaufania"), listOf("dom", "dom godny"))
+        assertEquals("godny zaufania", VoiceMatch.decide(po, plansza, plansza, polish = true, isFinal = true).answer)
+    }
+
+    @Test
+    fun `dopowiedzenie liczy sie tylko od granicy slowa`() {
+        assertEquals(listOf("kolanowy"), zDopowiedzeniem(listOf("kolanowy"), listOf("kolano")))
+        assertEquals(listOf("kolano"), zDopowiedzeniem(listOf("kolano"), listOf("kolano")))
+        assertEquals(listOf("kolano"), zDopowiedzeniem(listOf("kolano"), emptyList()))
+    }
+
+    @Test
+    fun `koncowka zaliczonej odpowiedzi nie jest nowa odpowiedzia`() {
+        val pill = Matching.acceptedAnswers("pigułka, tabletka")
+        assertTrue(resztaZaliczonej("tabletka", "pigulka", pill))
+        assertFalse("dwa potworki moga miec to samo slowo", resztaZaliczonej("pigułka", "pigulka", pill))
+        assertFalse("nowe slowo po koncowce ma isc do gry", resztaZaliczonej("tabletka kolano", "pigulka", pill))
+        assertFalse(resztaZaliczonej("kolano", "pigulka", pill))
+        assertFalse(resztaZaliczonej("", "pigulka", pill))
+        val trzy = Matching.acceptedAnswers("raz, dwa, trzy")
+        assertTrue(resztaZaliczonej("dwa trzy", "raz", trzy))
     }
 }

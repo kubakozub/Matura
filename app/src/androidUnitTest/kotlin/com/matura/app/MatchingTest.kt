@@ -462,6 +462,6 @@ class MatchingBuiltInTest {
         val poHasle = pary { it.term }
         val poTlumaczeniu = pary { it.definition }
         assertEquals("pytanie haslem: $poHasle", 0, poHasle.size)
-        assertEquals("pytanie tlumaczeniem: $poTlumaczeniu", 21, poTlumaczeniu.size)
+        assertEquals("pytanie tlumaczeniem: $poTlumaczeniu", 22, poTlumaczeniu.size)
     }
 }

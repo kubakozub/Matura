@@ -41,9 +41,10 @@ class KlawiaturaRundyTest {
         assertTrue(daSieWpisac("praca domowa", klawiaturaTelefonu = false))
         assertTrue(daSieWpisac("praca domowa", klawiaturaTelefonu = true))
 
-        // Cyfry nie ma ani na klawiaturze gry, ani w tym, co przepuszcza pole klawiatury telefonu.
+        // Cyfry nie ma na klawiaturze gry. Klawiatura telefonu ja ma i pole ja przepuszcza.
         assertFalse(daSieWpisac("drukarka 3d", klawiaturaTelefonu = false))
-        assertFalse(daSieWpisac("drukarka 3d", klawiaturaTelefonu = true))
+        assertTrue(daSieWpisac("drukarka 3d", klawiaturaTelefonu = true))
+        assertFalse("znak spoza liter i cyfr gra wycina z obu stron", daSieWpisac("50%", klawiaturaTelefonu = true))
 
         // Litera spoza A-Z: tylko klawiatura telefonu.
         assertEquals("straße", Matching.normalize("Straße"))
@@ -65,17 +66,18 @@ class KlawiaturaRundyTest {
         val wpisy = listOf(druk, gaz, kolega, ulica)
 
         // Dopisek w nawiasie jest opcjonalny, wiec "dwutlenek wegla" wystarcza. "drukarka 3D"
-        // nie ma wariantu bez cyfry, a "Straße" potrzebuje klawiatury telefonu.
+        // nie ma wariantu bez cyfry, wiec tak jak "Straße" potrzebuje klawiatury telefonu.
         assertEquals(listOf(gaz, kolega), doRundyPisanej(wpisy, Direction.TERM_TO_DEF, klawiaturaTelefonu = false))
-        assertEquals(listOf(gaz, kolega, ulica), doRundyPisanej(wpisy, Direction.TERM_TO_DEF, klawiaturaTelefonu = true))
+        assertEquals(wpisy, doRundyPisanej(wpisy, Direction.TERM_TO_DEF, klawiaturaTelefonu = true))
 
-        // W druga strone odpowiedzia jest haslo: "CO2" i "3D printer" odpadaja.
+        // W druga strone odpowiedzia jest haslo: "CO2" i "3D printer" odpadaja z klawiatury gry.
         assertEquals(listOf(kolega, ulica), doRundyPisanej(wpisy, Direction.DEF_TO_TERM, klawiaturaTelefonu = false))
+        assertEquals(wpisy, doRundyPisanej(wpisy, Direction.DEF_TO_TERM, klawiaturaTelefonu = true))
 
         // Kierunek losowy rozstrzyga silnik, dla kazdego wiersza osobno: zostaje to, co da sie
         // wpisac w obie strony.
         assertEquals(listOf(kolega), doRundyPisanej(wpisy, Direction.RANDOM, klawiaturaTelefonu = false))
-        assertEquals(listOf(kolega, ulica), doRundyPisanej(wpisy, Direction.RANDOM, klawiaturaTelefonu = true))
+        assertEquals(wpisy, doRundyPisanej(wpisy, Direction.RANDOM, klawiaturaTelefonu = true))
     }
 
     /** Dluga komorka nie przeszkadza, dopoki ma krotki wariant; sama dluga odpowiedz tak. */

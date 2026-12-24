@@ -68,6 +68,8 @@ data class TrudneTeksty(
     val wymowa: String,
     val cwicz: String,
     val cwiczWszystkie: String,
+    /** Zamiast [cwicz] przy slowie, ktorego odpowiedzi nie przyjmie klawiatura ucznia. */
+    val nieDoWpisania: String,
     val pustoBrakHistorii: String,
     val pustoNicTrudnego: String,
 )
@@ -95,6 +97,8 @@ fun TrudneSlowaScreen(
     onCwicz: (TrudneSlowo) -> Unit,
     kierunekPoczatkowy: Direction = Direction.TERM_TO_DEF,
     onCwiczWszystkie: ((List<TrudneSlowo>) -> Unit)? = null,
+    /** Cwiczenie jest runda pisana: bez odpowiedzi do wpisania ruszalaby runda bez tego slowa. */
+    daSieCwiczyc: (TrudneSlowo) -> Boolean = { true },
 ) {
     var kierunek by remember(kierunekPoczatkowy) {
         mutableStateOf(Trudne.kierunekDoListy(kierunekPoczatkowy))
@@ -162,7 +166,7 @@ fun TrudneSlowaScreen(
                             color = Palette.Muted,
                             fontSize = 12.sp,
                         )
-                        if (cwiczWszystkie != null) {
+                        if (cwiczWszystkie != null && lista.any(daSieCwiczyc)) {
                             Spacer(Modifier.height(8.dp))
                             PrimaryButton(teksty.cwiczWszystkie, Modifier.fillMaxWidth()) {
                                 cwiczWszystkie(lista)
@@ -177,7 +181,7 @@ fun TrudneSlowaScreen(
                             slowo = slowo,
                             teksty = teksty,
                             onWymowa = { onWymowa(slowo.doWymowy) },
-                            onCwicz = { onCwicz(slowo) },
+                            onCwicz = if (daSieCwiczyc(slowo)) ({ onCwicz(slowo) }) else null,
                         )
                     }
                     item { Spacer(Modifier.height(24.dp)) }
@@ -192,7 +196,7 @@ private fun KartaTrudnegoSlowa(
     slowo: TrudneSlowo,
     teksty: TrudneTeksty,
     onWymowa: () -> Unit,
-    onCwicz: () -> Unit,
+    onCwicz: (() -> Unit)?,
 ) {
     Box(
         Modifier
@@ -255,7 +259,11 @@ private fun KartaTrudnegoSlowa(
             Text(zrodlo(slowo), color = Palette.Muted, fontSize = 11.sp)
 
             Spacer(Modifier.height(11.dp))
-            GhostButton(teksty.cwicz) { onCwicz() }
+            if (onCwicz != null) {
+                GhostButton(teksty.cwicz) { onCwicz() }
+            } else {
+                Text(teksty.nieDoWpisania, color = Palette.Muted, fontSize = 12.sp, lineHeight = 17.sp)
+            }
         }
     }
 }

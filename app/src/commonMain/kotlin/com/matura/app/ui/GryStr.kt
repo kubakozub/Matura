@@ -70,6 +70,8 @@ class GryStr(val lang: UiLanguage) {
         "30 XP is roughly three new words from memory or six on-time reviews. A new goal applies from the next " +
             "word you pass. A day already counted stays counted.",
     )
+    fun zasadyStan(rozwiniete: Boolean) =
+        if (rozwiniete) t("rozwinięte", "expanded") else t("zwinięte", "collapsed")
     val odliczanie get() = t("Odliczanie do matury", "Exam countdown")
     val dataMatury get() = t("Data matury", "Exam date")
     val dzien get() = t("Dzień", "Day")

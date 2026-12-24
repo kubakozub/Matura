@@ -449,7 +449,14 @@ class Repository(private val pliki: PlikiZapisu) {
 
         val wpisy = LinkedHashSet<String>()
         for (set in zeSzczytami.sets) {
-            for (e in set.entries) if (e.id.isNotBlank()) wpisy += e.id
+            // Wiersz "mojej wersji" z nadanym identyfikatorem ma stan SKOPIOWANY spod
+            // identyfikatora katalogu, a on jest na tej liscie sam. Oba dalyby punkty dwa razy.
+            val skopiowane = if (set.id.startsWith(PREFIKS_MOJEJ_WERSJI)) {
+                idWierszyMojejWersji(set.id, set.entries).toHashSet()
+            } else {
+                emptySet()
+            }
+            for (e in set.entries) if (e.id.isNotBlank() && e.id !in skopiowane) wpisy += e.id
         }
         var punkty = 0
         for (id in wpisy) {
@@ -474,32 +481,82 @@ class Repository(private val pliki: PlikiZapisu) {
      * Zestaw wbudowany, w ktorym uczen sam cos wpisal, zostaje jako jego WLASNY zestaw.
      *
      * Odswiezenie katalogu oddaje wierszom brzmienie z aplikacji, wiec bez tego kroku slowa
-     * dopisane albo zmienione w edytorze zniknelyby bez sladu. Wiersz uznajemy za wpisany przez
-     * ucznia, gdy jego tresci nie zna ani dzisiejszy katalog, ani tablica dawnych brzmien w
-     * EntryId (test sprawdza to na calym slowniku 0.9.18). Identyfikator takiego wiersza zostaje,
-     * bo na nim wisi postep. Wszystko jest wyliczalne z zapisu: krok biegnie od nowa przy kazdym
-     * starcie az do pierwszego udanego zapisu.
+     * dopisane, zmienione albo skasowane w edytorze wrocilyby po cichu do stanu z katalogu.
+     * Czy uczen zestaw ruszal, rozstrzyga [zmienionyPrzezUcznia]. Wszystko jest wyliczalne
+     * z zapisu: krok biegnie od nowa przy kazdym starcie az do pierwszego udanego zapisu.
+     *
+     * IDENTYFIKATORY. Wiersz, ktorego uczen nie ruszal, jest dalej slowem z katalogu: ma jego
+     * identyfikator, dzisiejsze brzmienie i JEDEN wspolny postep, wiec cwiczony w "mojej wersji"
+     * liczy sie w sesji dnia, a na trase nie wchodzi drugi raz. Wiersz przepisany na inne slowo
+     * dostaje wlasny identyfikator i KOPIE postepu: edytor do 0.9.19 zostawial mu identyfikator
+     * katalogu po numerze wiersza, a pod nim stoi juz inne slowo. Wiersz dopisany przez ucznia ma
+     * identyfikator tylko swoj i zostaje przy nim. Co dzieje sie z wierszem katalogu
+     * poprawionym w kopii pozniej, pilnuje [zZapisanymZestawem].
      */
     private fun zachowajPoprawkiUcznia(data: SaveData): SaveData {
-        val wKatalogu = SampleData.builtInSets().map { it.id }.toSet()
-        val kopie = data.sets.filter { set ->
-            set.builtIn && set.id in wKatalogu &&
-                set.entries.any { EntryId.builtIn(it.term, it.definition) !in idKatalogu }
-        }.map { set ->
+        val biezace = SampleData.builtInSets().associateBy { it.id }
+        val wpisyKatalogu = biezace.values.flatMap { it.entries }.associateBy { it.id }
+        val zmienione = data.sets.filter { set ->
+            set.builtIn && biezace[set.id]?.let { zmienionyPrzezUcznia(set, it) } == true
+        }
+        if (zmienione.isEmpty()) return data
+
+        val zajete = HashSet<String>()
+        val pochodzenie = LinkedHashMap<String, String>()
+        val kopie = zmienione.map { set ->
+            val idKopii = PREFIKS_MOJEJ_WERSJI + set.id
+            val nadane = idWierszyMojejWersji(idKopii, set.entries)
             set.copy(
-                id = "user-wersja-${set.id}",
+                id = idKopii,
                 // Bez kropki srodkowej: dzial zestawu wynika z tytulu, a to ma byc wlasny zestaw.
                 title = set.title.replace('·', '-') + " - moja wersja",
                 builtIn = false,
-                // Wiersz znany katalogowi dostaje jego dzisiejszy identyfikator. Z dawnym to samo
-                // slowo stoi pod dwoma kluczami i ksiega liczy jego punkty na start dwa razy.
-                entries = set.entries.map { e ->
-                    val dzisiejszy = EntryId.builtIn(e.term, e.definition)
-                    if (dzisiejszy in idKatalogu) e.copy(id = dzisiejszy) else e
-                },
+                entries = set.entries.mapIndexed { i, e ->
+                    val slownikowy = wpisyKatalogu[EntryId.builtIn(e.term, e.definition)]
+                    if (slownikowy != null) {
+                        slownikowy
+                    } else if (e.id.isNotBlank() && e.id !in idKatalogu && zajete.add(e.id)) {
+                        e
+                    } else {
+                        if (e.id.isNotBlank()) pochodzenie[nadane[i]] = e.id
+                        e.copy(id = nadane[i])
+                    }
+                    // Dwa dawne wiersze bywaja dzis jednym slowem ("wedding": slub i wesele).
+                }.distinctBy { it.id },
             )
         }
-        return if (kopie.isEmpty()) data else data.copy(sets = data.sets + kopie)
+        return data.copy(
+            sets = data.sets + kopie,
+            progress = zeSkopiowanymPostepem(data.progress, pochodzenie),
+        )
+    }
+
+    /**
+     * Czy zestaw z katalogu wyglada inaczej, niz zostawil go slownik 0.9.18 i 0.9.19 (oba maja
+     * te same wpisy, a schemat 3 nie istnial wczesniej).
+     *
+     * Trzy slady reki ucznia: wiersz o tresci nieznanej katalogowi i tablicy dawnych brzmien
+     * w EntryId, wiersz z innego zestawu oraz brak wiersza. To, co miedzy tamtym slownikiem
+     * a dzisiejszym zmienil sam katalog ([ZMIANY_SKLADU]), sladem ucznia nie jest. Test
+     * sprawdza na calym slowniku 0.9.18, ze zestaw nietkniety kopii nie dostaje.
+     */
+    private fun zmienionyPrzezUcznia(zapisany: WordSet, biezacy: WordSet): Boolean {
+        val dawne = zapisany.entries.map { EntryId.builtIn(it.term, it.definition) }.toSet()
+        if (dawne.any { it !in idKatalogu }) return true
+        val dzisiejsze = biezacy.entries.map { it.id }.toSet()
+        val roznica = (dawne - dzisiejsze) + (dzisiejsze - dawne)
+        return (roznica - ZMIANY_SKLADU[zapisany.id].orEmpty()).isNotEmpty()
+    }
+
+    /** Identyfikatory, ktore wiersze dostaja w kopii "moja wersja". Liczone z tresci, nie losowane. */
+    private fun idWierszyMojejWersji(idKopii: String, wpisy: List<Entry>): List<String> {
+        val powtorzenia = HashMap<String, Int>()
+        return wpisy.map { e ->
+            val klucz = EntryId.contentKey(e.term, e.definition)
+            val nr = powtorzenia[klucz] ?: 0
+            powtorzenia[klucz] = nr + 1
+            EntryId.userIdFor(idKopii, e.term, e.definition, nr)
+        }
     }
 
     /**
@@ -544,7 +601,10 @@ class Repository(private val pliki: PlikiZapisu) {
                 // jesli lezy pod innym identyfikatorem, postep trzeba przeprowadzic razem z nim.
                 val nalezyDo = poTresci[EntryId.contentKey(e.term, e.definition)]
                     ?: EntryId.builtIn(e.term, e.definition)
-                if (nalezyDo != e.id && nalezyDo in idKatalogu) {
+                // Wiersz pod identyfikatorem INNEGO dzisiejszego slowa to slowo przepisane przez
+                // ucznia na inne haslo slownika. Stan zostaje przy tamtym slowie: skopiowany
+                // dalby punkty na start dwa razy i "utrwalone" slowo, ktorego nikt nie cwiczyl.
+                if (nalezyDo != e.id && nalezyDo in idKatalogu && e.id !in idKatalogu) {
                     przeprowadzki.getOrPut(e.id) { nalezyDo }
                 }
             }
@@ -821,8 +881,20 @@ class Repository(private val pliki: PlikiZapisu) {
     private fun zZapisanymZestawem(d: SaveData, set: WordSet): SaveData {
         val idx = d.sets.indexOfFirst { it.id == set.id }
         val poprzednie = if (idx >= 0) d.sets[idx].entries else emptyList()
+        // Zestaw ucznia moze trzymac slowa z identyfikatorem katalogu ([zachowajPoprawkiUcznia]).
+        // Slowo przepisane albo odwrocone w edytorze przestaje byc tym z katalogu: dostaje wlasny
+        // identyfikator i kopie postepu, a slowo katalogu zachowuje swoj nietkniety.
+        val odczepione = LinkedHashMap<String, String>()
         val zTozsamoscia = set.copy(
-            entries = EntryId.reconcile(poprzednie, set.entries, builtInSet = set.builtIn),
+            entries = EntryId.reconcile(poprzednie, set.entries, builtInSet = set.builtIn).map { e ->
+                if (set.builtIn || e.id !in idKatalogu || EntryId.builtIn(e.term, e.definition) == e.id) {
+                    e
+                } else {
+                    val nowy = EntryId.newUserId()
+                    odczepione[nowy] = e.id
+                    e.copy(id = nowy)
+                }
+            },
         )
         val sets = if (idx >= 0) {
             d.sets.toMutableList().also { it[idx] = zTozsamoscia }
@@ -835,7 +907,12 @@ class Repository(private val pliki: PlikiZapisu) {
         val progress = if (set.builtIn) {
             d.progress
         } else {
-            postepPoZamianieKolumn(d.progress, poprzednie, zTozsamoscia.entries)
+            val noweId = odczepione.entries.associate { (nowy, katalogowy) -> katalogowy to nowy }
+            postepPoZamianieKolumn(
+                zeSkopiowanymPostepem(d.progress, odczepione),
+                poprzednie.map { w -> noweId[w.id]?.let { w.copy(id = it) } ?: w },
+                zTozsamoscia.entries,
+            )
         }
         return d.copy(sets = sets, progress = progress)
     }
@@ -885,6 +962,20 @@ class Repository(private val pliki: PlikiZapisu) {
 
     companion object {
         private const val TAG = "MaturaRepo"
+
+        /** Poczatek identyfikatora zestawu, ktory migracja zostawila uczniowi z jego poprawkami. */
+        private const val PREFIKS_MOJEJ_WERSJI = "user-wersja-"
+
+        /**
+         * Wpisy, ktore 0.10.0 samo dolozylo do zestawu albo z niego wyjelo (id zestawu -> wpisy).
+         * W v036 "assembly hall" stanelo w miejscu drugiego "staffroom".
+         */
+        private val ZMIANY_SKLADU: Map<String, Set<String>> = mapOf(
+            "v036" to setOf(
+                EntryId.builtIn("staffroom", "pokój nauczycielski"),
+                EntryId.builtIn("assembly hall", "aula"),
+            ),
+        )
 
         // Nazwy sa czescia kontraktu: opieraja sie na nich testy i instrukcja recznego
         // odzyskiwania danych z katalogu prywatnego aplikacji.

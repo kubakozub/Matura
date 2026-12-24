@@ -29,7 +29,9 @@ import platform.darwin.dispatch_time
  *
  *  - ciagly nasluch: po wyniku koncowym (albo limicie ~1 min na zadanie, ktory narzuca Apple)
  *    po krotkim odstepie rusza nowe zadanie; kazde ma wlasny numer [wypowiedz], wiec wynik
- *    czesciowy i koncowy tej samej wypowiedzi zaliczaja slowo najwyzej raz;
+ *    czesciowy i koncowy tej samej wypowiedzi zaliczaja slowo najwyzej raz. Zadanie nie konczy
+ *    sie samo po slowie, wiec po zaliczonej odpowiedzi zamyka je ekran ([zaliczono]): inaczej
+ *    kazde nastepne slowo mialoby numer juz zaliczonej wypowiedzi i przepadalo;
  *  - rozpoznawanie na urzadzeniu, gdy iOS ma pobrany model jezyka, a gdy model offline nie jest
  *    pobrany (np. brak pakietu dyktowania EN na polskim iPhonie) — automatyczne zejscie na siec;
  *  - walidacja formatu wejscia przed `installTapOnBus`: w Kotlin/Native wyjatek Objective-C
@@ -94,6 +96,17 @@ class IosGlos : Glos {
     private var wyczerpany = false
     private var bledyPodRzad = 0
     private var ostatniStart = 0L
+    /** Poczatek nasluchu w biezacym jezyku; osobno od [ostatniStart], ktory rusza sie z kazdym slowem. */
+    private var ostatniJezyk = 0L
+    /** Numer wyniku czesciowego: mowi, czy od danej chwili uczen cos jeszcze dopowiedzial. */
+    private var nrCzesciowego = 0
+    /** Zapisy biezacej wypowiedzi, ktore gra juz ocenila (patrz [zDopowiedzeniem]). */
+    private var ocenione: List<String> = emptyList()
+    /** Zapis biezacej wypowiedzi, ktory jest tylko koncowka odpowiedzi zaliczonej przed chwila. */
+    private var reszta: String? = null
+    private var zaliczona = ""
+    private var odpowiedziZaliczonej: List<String> = emptyList()
+    private var zaliczonoO = 0L
     private val dziennik = ArrayDeque<String>()
 
     private fun zapisz(co: String) {
@@ -136,6 +149,7 @@ class IosGlos : Glos {
         wyczerpany = false
         bledyPodRzad = 0
         status = ""
+        ostatniJezyk = currentTimeMillis()
         zapisz("start $language kierunek=$kierunek")
         uruchom()
     }
@@ -246,10 +260,15 @@ class IosGlos : Glos {
                 for (t in wynik.transcriptions) (t as? SFTranscription)?.formattedString?.let(::add)
             }.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
             val koncowy = wynik.final
-            if (alternatywy.isNotEmpty()) naWynik?.invoke(alternatywy, koncowy)
+            val nowe = alternatywy.isNotEmpty() && !toReszta(alternatywy.first())
+            if (nowe) naWynik?.invoke(zDopowiedzeniem(alternatywy, ocenione), koncowy)
+            // Ekran zaliczyl odpowiedz i nastepne zadanie jest juz zamowione (patrz [zaliczono]).
+            if (numer != wypowiedz) return
             if (koncowy) {
                 wznowiono = true
                 wznow("koniec wypowiedzi #$numer", opoznienieMs = 80L)
+            } else if (alternatywy.isNotEmpty()) {
+                czekajNaCisze(numer, alternatywy, ocenic = nowe)
             }
         }
         if (!wznowiono && blad != null) {
@@ -278,6 +297,46 @@ class IosGlos : Glos {
         }
     }
 
+    /**
+     * Cisza po slowie robi za wynik koncowy, tak jak na Androidzie. Zadanie Apple samo konczy sie
+     * dopiero po okolo minucie, a slowo, od ktorego zaczyna sie dluzsza odpowiedz ("bluza" i
+     * "bluza sportowa"), gra zalicza tylko z wyniku koncowego.
+     *
+     * Mikrofon slucha przy tym dalej, wiec "godny... zaufania" z zawahaniem w srodku zbiera sie
+     * w jedna wypowiedz. Dopiero dluzsza cisza zaczyna nowe zadanie: bez tego kazda nastepna
+     * proba doklejalaby sie do poprzedniej, nietrafionej.
+     */
+    private fun czekajNaCisze(numer: Int, alternatywy: List<String>, ocenic: Boolean) {
+        nrCzesciowego += 1
+        val nr = nrCzesciowego
+        fun cisza() = chceSluchac && numer == wypowiedz && nr == nrCzesciowego
+        if (ocenic) poMs(CISZA_PO_SLOWIE_MS) {
+            if (cisza()) {
+                zapisz("cisza po slowie #$numer")
+                val doOceny = zDopowiedzeniem(alternatywy, ocenione)
+                ocenione = ocenione + alternatywy
+                naWynik?.invoke(doOceny, true)
+            }
+        }
+        poMs(CISZA_PO_WYPOWIEDZI_MS) {
+            if (cisza()) wznow("cisza po wypowiedzi #$numer", opoznienieMs = 80L)
+        }
+    }
+
+    /** Koncowka zaliczonej odpowiedzi nie idzie do gry; to, co uczen powie po niej, juz tak. */
+    private fun toReszta(uslyszane: String): Boolean {
+        if (uslyszane == reszta) return true
+        val swiezo = currentTimeMillis() - zaliczonoO < RESZTA_PO_ZALICZENIU_MS
+        if (!swiezo || !resztaZaliczonej(uslyszane, zaliczona, odpowiedziZaliczonej)) return false
+        reszta = uslyszane
+        ocenione = ocenione + uslyszane
+        return true
+    }
+
+    private fun poMs(ms: Long, co: () -> Unit) {
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, ms * NSEC_PER_MSEC.toLong()), dispatch_get_main_queue()) { co() }
+    }
+
     /** Nowe zadanie rozpoznawania w tej samej sesji (Apple konczy kazde po wyniku albo ~1 min). */
     private fun wznow(powod: String, opoznienieMs: Long = 0L) {
         zapisz("wznowienie: $powod")
@@ -286,10 +345,7 @@ class IosGlos : Glos {
             uruchom()
         } else {
             val oczekiwana = wypowiedz
-            val kiedy = dispatch_time(DISPATCH_TIME_NOW, opoznienieMs * NSEC_PER_MSEC.toLong())
-            dispatch_after(kiedy, dispatch_get_main_queue()) {
-                if (chceSluchac && wypowiedz == oczekiwana) uruchom()
-            }
+            poMs(opoznienieMs) { if (chceSluchac && wypowiedz == oczekiwana) uruchom() }
         }
     }
 
@@ -305,6 +361,8 @@ class IosGlos : Glos {
 
     private fun zatrzymajZadanie(zostawSilnik: Boolean = false) {
         wypowiedz += 1
+        ocenione = emptyList()
+        reszta = null
         if (!zostawSilnik) {
             val s = silnikAudio
             if (s != null) {
@@ -323,10 +381,19 @@ class IosGlos : Glos {
     override fun przelaczJezyk(nowy: String): Boolean {
         if (nowy == jezyk) return true
         // Ten sam odstep co na Androidzie: seria przestawien w trybie losowym nie ma szarpac silnikiem.
-        if (chceSluchac && currentTimeMillis() - ostatniStart < ODSTEP_JEZYKA_MS) return false
+        val teraz = currentTimeMillis()
+        if (chceSluchac && teraz - ostatniJezyk < ODSTEP_JEZYKA_MS) return false
+        ostatniJezyk = teraz
         jezyk = nowy
         if (chceSluchac) wznow("jezyk -> $nowy", opoznienieMs = 80L)
         return true
+    }
+
+    override fun zaliczono(odpowiedz: String, odpowiedzi: List<String>) {
+        zaliczona = odpowiedz
+        odpowiedziZaliczonej = odpowiedzi
+        zaliczonoO = currentTimeMillis()
+        if (chceSluchac) wznow("zaliczona wypowiedz #$wypowiedz", opoznienieMs = 80L)
     }
 
     override fun stop(powod: PowodStop) {
@@ -352,6 +419,12 @@ class IosGlos : Glos {
     private companion object {
         /** Tyle bledow (innych niz cisza) pod rzad i przechodzimy na klawiature. */
         const val MAKS_BLEDOW = 4
+        /** Po takiej ciszy gra ocenia to, co uslyszala do tej pory. */
+        const val CISZA_PO_SLOWIE_MS = 1_000L
+        /** Po takiej ciszy nastepne slowa sa juz nowa wypowiedzia. */
+        const val CISZA_PO_WYPOWIEDZI_MS = 2_500L
+        /** Tak dlugo po zaliczeniu moze jeszcze dojsc koncowka tej samej odpowiedzi. */
+        const val RESZTA_PO_ZALICZENIU_MS = 2_000L
     }
 }
 

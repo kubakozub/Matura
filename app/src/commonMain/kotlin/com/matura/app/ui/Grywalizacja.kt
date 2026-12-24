@@ -55,6 +55,8 @@ import com.matura.app.learn.StanKarty
 import com.matura.app.model.Dorobek
 import com.matura.app.model.SaveData
 import com.matura.app.model.UiLanguage
+import androidx.compose.ui.semantics.stateDescription
+import com.matura.app.model.WordProgress
 
 // Punkty nauki maja ZAWSZE kolor Cyan i wlasna strzalke, punkty gry ZAWSZE zloto i monete: to dwie rozne
 // liczby i uczen ma je odroznic bez czytania podpisu.
@@ -202,6 +204,9 @@ fun NagrodaRundyBlok(
     dzwiek: Boolean,
     onNoweSlowa: (() -> Unit)? = null,
     onUdostepnij: (() -> Unit)? = null,
+    /** Postep po rundzie i jej dzien: z nich wynika, czemu slowo nie dalo punktow. */
+    postep: Map<String, WordProgress> = emptyMap(),
+    dzien: Int = WordProgress.NO_DAY,
 ) {
     val str = remember(lang) { GryStr(lang) }
     // Jeden krotki sygnal, tylko gdy jest co swietowac.
@@ -253,7 +258,7 @@ fun NagrodaRundyBlok(
                     color = Palette.Muted, glyphHeight = 8.dp, maxWidthDp = szer,
                 )
             }
-            for (wiersz in Podpisy.rozpisanie(n, lang) + Podpisy.wyjasnienia(n, proby, lang)) {
+            for (wiersz in Podpisy.rozpisanie(n, lang) + Podpisy.wyjasnienia(n, proby, lang, postep, dzien)) {
                 Spacer(Modifier.height(6.dp))
                 Zdanie(wiersz)
             }
@@ -407,6 +412,7 @@ fun AchievementsScreen(
                         .background(Palette.Surface)
                         .border(3.dp, Palette.SurfaceHigh)
                         .clickable(role = Role.Button) { zasady = !zasady }
+                        .semantics { stateDescription = g.zasadyStan(zasady) }
                         .padding(horizontal = 14.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -451,7 +457,9 @@ private fun WierszOdznaki(
     val cel = nastepna ?: stopnie.last()
     val ile = if (nastepna == null) cel.cel else Odznaki.postep(cel, l)
     val opis = (nastepna ?: pokazana).opis(lang)
-    val zdanie = pokazana.tytul(lang) + ", " + g.stopien(zdobyte.size, stopnie.size).lowercase() +
+    val jestNowa = zdobyte.any { it.name in nowe }
+    val zdanie = (if (jestNowa) g.nowa.lowercase().replaceFirstChar { it.uppercase() } + ": " else "") +
+        pokazana.tytul(lang) + ", " + g.stopien(zdobyte.size, stopnie.size).lowercase() +
         ": $ile / ${cel.cel}. " + opis
     BoxWithConstraints(
         Modifier
@@ -483,7 +491,7 @@ private fun WierszOdznaki(
                     Spacer(Modifier.width(12.dp))
                     PixelText(g.stopien(zdobyte.size, stopnie.size), color = Palette.Muted, glyphHeight = 8.dp)
                 }
-                if (zdobyte.any { it.name in nowe }) {
+                if (jestNowa) {
                     Spacer(Modifier.height(7.dp))
                     Pill(g.nowa, Palette.Gold)
                 }

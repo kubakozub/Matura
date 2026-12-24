@@ -133,6 +133,8 @@ Na prawdziwym iPhonie:
 - [ ] wyjście przyciskiem **Wróć** z planszy CLASSIC i wszystkich pozostałych trybów;
 - [ ] zapis: zagraj, zamknij aplikację, uruchom ponownie — postęp i sesja zostają;
 - [ ] notch / Dynamic Island / pasek domowy i klawiatura systemowa nie zasłaniają treści (brak podwójnego podnoszenia widoku);
+- [ ] tryb głosowy: kilka odpowiedzi jedna po drugiej bez wyłączania mikrofonu, każda zalicza swoje słowo; także „bluza” w zestawie z ubraniami (od tego słowa zaczyna się dłuższa odpowiedź „bluza sportowa”);
+- [ ] UDOSTĘPNIJ po rundzie, także na iPadzie (tam okno systemowe jest dymkiem);
 - [ ] iPhone i iPad w poziomie: układ dwukolumnowy na planszy i na ekranach końca gry.
 
 ## Kontrola wydania Androida

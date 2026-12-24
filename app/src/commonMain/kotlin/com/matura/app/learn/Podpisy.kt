@@ -28,14 +28,28 @@ object Podpisy {
     private fun nowe(n: Int, lang: UiLanguage) =
         Podsumowanie.liczba(n, if (lang == UiLanguage.PL) NOWE_PL else NOWE_EN)
 
-    /** Podpis przycisku dziennej sesji: co naprawde czeka dzis i ile to mniej wiecej potrwa. */
-    fun sesji(plan: PlanSesji, saNieznane: Boolean, naJutro: Int, lang: UiLanguage): String {
+    /**
+     * Podpis przycisku dziennej sesji: co naprawde czeka dzis i ile to mniej wiecej potrwa.
+     *
+     * @param krok miejsce ucznia na dzisiejszej trasie; zero, gdy jeszcze jej nie ruszyl
+     */
+    fun sesji(plan: PlanSesji, saNieznane: Boolean, naJutro: Int, lang: UiLanguage, krok: Int = 0): String {
         if (plan.pusty) {
             val dzis = t(lang, "Na dziś nic nie czeka.", "Nothing is due today.")
             if (naJutro <= 0) return dzis
             return dzis + " " + t(lang, "Na jutro: ", "For tomorrow: ") + powtorki(naJutro, lang) + "."
         }
-        val minuty = ((plan.orientacyjneSekundy + 59) / 60).coerceAtLeast(1)
+        val zostalo = plan.kroki.drop(krok).sumOf { it.orientacyjneSekundy }
+        val minuty = ((zostalo + 59) / 60).coerceAtLeast(1)
+        if (krok > 0) {
+            // Samo podsumowanie nie ma odpowiedzi, wiec i czasu. Nie "trasa zrobiona": do tego
+            // miejsca dochodzi sie takze samym DALEJ, bez jednej odpowiedzi.
+            return if (zostalo <= 0) {
+                t(lang, "Zostało samo podsumowanie trasy.", "Only the route summary is left.")
+            } else {
+                t(lang, "Trasa zaczęta, zostało ok. $minuty min", "Route started, about $minuty min left")
+            }
+        }
         val co = listOfNotNull(
             plan.powtorki.size.takeIf { it > 0 }?.let { powtorki(it, lang) },
             plan.nowe.size.takeIf { it > 0 }?.let { nowe(it, lang) },
@@ -113,11 +127,27 @@ object Podpisy {
         if (p.xp > 0) "$nazwa: ${p.ile} (+${p.xp} XP)" else "$nazwa: ${p.ile}"
     }
 
-    /** Zdania wyjasniajace, najwyzej trzy: czemu nie ma punktow, co z pomylkami, ktory limit. */
-    fun wyjasnienia(n: NagrodaRundy, proby: List<Attempt>, lang: UiLanguage): List<String> {
+    /**
+     * Zdania wyjasniajace, najwyzej trzy: czemu nie ma punktow, co z pomylkami, ktory limit.
+     *
+     * @param postep postep PO rundzie. Mowi, przy ktorych slowach uczen potrzebowal dzis pomocy,
+     *   takze w poprzedniej rundzie: takie slowo wpisane potem dobrze nie jest "zaliczone dzis"
+     *   ani "przed terminem", tylko czeka do jutra.
+     */
+    fun wyjasnienia(
+        n: NagrodaRundy,
+        proby: List<Attempt>,
+        lang: UiLanguage,
+        postep: Map<String, WordProgress> = emptyMap(),
+        dzien: Int = WordProgress.NO_DAY,
+    ): List<String> {
         val out = ArrayList<String>()
         val sprawdzone = proby.any { it.outcome != Outcome.PRZERWANA }
-        val dobre = proby.filter { it.outcome == Outcome.POPRAWNA }
+        val pomylone = proby.filter { it.outcome in Podsumowanie.POMOC }.map { it.entryId to it.direction }.toSet()
+        fun zPomocaDzis(p: Attempt): Boolean = (p.entryId to p.direction) in pomylone ||
+            (dzien != WordProgress.NO_DAY && p.entryId.isNotBlank() && p.direction != Direction.RANDOM &&
+                postep[Srs.key(p.entryId, p.direction)]?.assistedDay == dzien)
+        val (poPomocy, dobre) = proby.filter { it.outcome == Outcome.POPRAWNA }.partition(::zPomocaDzis)
         if (n.rozpisanie.isEmpty() && n.xp == 0) {
             if (!sprawdzone) {
                 out += t(
@@ -128,10 +158,10 @@ object Podpisy {
             } else if (dobre.isNotEmpty() && dobre.all { it.task == com.matura.app.model.TaskKind.ROZPOZNANIE }) {
                 out += t(
                     lang,
-                    "W trybach wyboru XP daje tylko pierwsze rozpoznanie nowego słowa. Wpisz te słowa jutro " +
-                        "w KLASYCZNYM albo NA CZAS: wtedy dają więcej XP.",
-                    "In choice modes only the first recognition of a new word gives XP. Type these words tomorrow " +
-                        "in CLASSIC or TIME ATTACK: there they give more XP.",
+                    "W trybach wyboru XP daje tylko pierwsze rozpoznanie nowego słowa. Gdy przyjdzie termin " +
+                        "tych słów, wpisz je w KLASYCZNYM albo NA CZAS: tam dają więcej XP.",
+                    "In choice modes only the first recognition of a new word gives XP. When these words are due, " +
+                        "type them in CLASSIC or TIME ATTACK: there they give more XP.",
                 )
             } else if (dobre.isNotEmpty()) {
                 out += t(
@@ -141,7 +171,7 @@ object Podpisy {
                 )
             }
         }
-        if (proby.any { it.outcome in Podsumowanie.POMOC }) {
+        if (pomylone.isNotEmpty() || poPomocy.isNotEmpty()) {
             out += t(
                 lang,
                 "Słowa z pomyłką albo pokazaną odpowiedzią zaliczysz najwcześniej jutro.",
@@ -196,6 +226,11 @@ object Podpisy {
             lang,
             "Nowa seria, dzień 1. Dni nauki razem: ${n.dniNauki}.",
             "New streak, day 1. Study days in total: ${n.dniNauki}.",
+        )
+        n.wolneUzyte > 1 -> t(
+            lang,
+            "Dwa dni wolne wykorzystane. Seria trwa: ${n.seriaPo}.",
+            "Two days off were used. The streak goes on: ${n.seriaPo}.",
         )
         n.wolneUzyte > 0 -> t(
             lang,

@@ -26,11 +26,14 @@ import platform.Foundation.NSURL
 import platform.Foundation.dataWithContentsOfFile
 import platform.Speech.SFSpeechRecognizer
 import platform.Speech.SFSpeechRecognizerAuthorizationStatus
+import platform.CoreGraphics.CGRectMake
 import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIApplication
 import platform.UIKit.UIApplicationOpenSettingsURLString
 import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
+import kotlinx.cinterop.useContents
+import platform.UIKit.popoverPresentationController
 
 /* iOS-owe strony granicy z ui/Platforma.kt. */
 
@@ -139,12 +142,24 @@ private fun EkranNiedostepny(tytul: String, str: Str, onBack: () -> Unit) {
     }
 }
 
+@OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
 @Composable
 actual fun rememberUdostepnij(): (String) -> Unit = remember {
     { tekst ->
-        val okno = UIActivityViewController(activityItems = listOf(tekst), applicationActivities = null)
-        UIApplication.sharedApplication.keyWindow?.rootViewController
-            ?.presentViewController(okno, animated = true, completion = null)
+        val ekran = UIApplication.sharedApplication.keyWindow?.rootViewController
+        if (ekran != null) {
+            val okno = UIActivityViewController(activityItems = listOf(tekst), applicationActivities = null)
+            // Na iPadzie to okno jest dymkiem i bez punktu zaczepienia UIKit konczy aplikacje
+            // wyjatkiem. Na iPhonie popoverPresentationController jest nullem.
+            okno.popoverPresentationController?.let { dymek ->
+                dymek.sourceView = ekran.view
+                dymek.sourceRect = ekran.view.bounds.useContents {
+                    CGRectMake(origin.x + size.width / 2, origin.y + size.height / 2, 1.0, 1.0)
+                }
+                dymek.permittedArrowDirections = 0u
+            }
+            ekran.presentViewController(okno, animated = true, completion = null)
+        }
     }
 }
 

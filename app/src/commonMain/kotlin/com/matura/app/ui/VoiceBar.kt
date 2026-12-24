@@ -90,6 +90,13 @@ interface Glos {
     fun przelaczJezyk(nowy: String): Boolean
     /** Zaweza zamknieta gramatyke offline do slow obecnych na planszy; w silnikach swobodnych nic nie robi. */
     fun ustawSlownik(slowa: List<String>) {}
+    /**
+     * Ekran zaliczyl odpowiedz z biezacej wypowiedzi. Silnik, w ktorym jedna wypowiedz trwa przez
+     * wiele slow (iOS), zaczyna wtedy nastepna; na Androidzie granice stawia cisza po slowie.
+     *
+     * @param odpowiedzi wszystkie odpowiedzi zaliczonego celu, patrz [resztaZaliczonej]
+     */
+    fun zaliczono(odpowiedz: String, odpowiedzi: List<String>) {}
     fun stop(powod: PowodStop = PowodStop.NIEZNANY)
     fun release()
 }

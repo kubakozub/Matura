@@ -101,6 +101,27 @@ class PodsumowanieRundyUiTest {
         assertEquals(0, rule.onAllNodes(hasText("table", substring = true)).fetchSemanticsNodes().size)
     }
 
+    /** Poprawka jest runda pisana: dla samych slow nie do wpisania jej przycisk nic nie robil. */
+    @Test
+    fun `slowo nie do wpisania zostaje na liscie, ale bez przycisku POPRAW`() {
+        val str = Str(UiLanguage.PL)
+        val druk = WordSet(id = "moj", title = "Moj", entries = listOf(Entry("3D printer", "drukarka 3D", "u1")))
+        rule.setContent {
+            val slad = rememberSladRundy(kluczRundy = 0, progress = emptyMap(), today = 100, onAttempt = {})
+            if (slad.proby.isEmpty()) {
+                slad.zanotuj(Attempt("u1", Direction.TERM_TO_DEF, TaskKind.ROZPOZNANIE, Outcome.BLEDNA, "u1#1"))
+            }
+            BlokNaukiPoRundzie(slad, druk, Options(), today = 100, str = str, onPopraw = {})
+        }
+        fun ile(opis: String) = rule.onAllNodes(
+            SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf(opis)),
+        ).fetchSemanticsNodes().size
+
+        assertEquals(1, rule.onAllNodes(hasText("3D printer = drukarka 3D")).fetchSemanticsNodes().size)
+        assertEquals("POPRAW ruszy runde bez ani jednego slowa", 0, ile(str.roundRetryStart))
+        assertEquals(1, ile(str.toReview))
+    }
+
     @Test
     fun `koniec rundy w pionie miesci przyciski w widoku i trzyma 48dp`() {
         sprawdzGameOverWOkienku()

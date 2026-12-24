@@ -1,5 +1,6 @@
 package com.matura.app.ui
 
+import com.matura.app.game.Matching
 import com.matura.app.learn.Trudne
 
 /**
@@ -567,6 +568,46 @@ fun zaliczycWypowiedz(
     wypowiedz: Int,
     ostatniaWypowiedz: Int,
 ): Boolean = ostatniaOdpowiedz.isEmpty() || wypowiedz != ostatniaWypowiedz
+
+/**
+ * Transkrypcja wypowiedzi, ktorej poczatek gra juz ocenila i odrzucila, z dopisanym tym, co uczen
+ * powiedzial POZNIEJ. Silnik iOS dokleja kolejne slowa do jednego zapisu, wiec poprawka
+ * "niedojrzaly... dojrzaly" przychodzi jako calosc, a w niej wygrywa slowo dluzsze, czyli to bledne.
+ *
+ * Calosc zostaje pierwsza: "godny... zaufania" z zawahaniem w srodku to dalej jedna odpowiedz.
+ *
+ * @param ocenione wczesniejsze zapisy tej samej wypowiedzi, od najstarszego
+ */
+fun zDopowiedzeniem(alternatywy: List<String>, ocenione: List<String>): List<String> {
+    if (ocenione.isEmpty()) return alternatywy
+    val poczatki = ocenione.map { Matching.normalize(it) + " " }.filter { it.isNotBlank() }
+    val ogony = poczatki.flatMap { p ->
+        alternatywy.map { Matching.normalize(it) }.filter { it.startsWith(p) }.map { it.removePrefix(p) }
+    }
+    return (alternatywy + ogony).distinct()
+}
+
+/**
+ * Czy [uslyszane] to tylko dalszy ciag odpowiedzi, ktora wlasnie zaliczono: "tabletka" po
+ * zaliczonej "pigulce", gdy uczen czyta cala komorke "pigulka, tabletka". Bez tego koncowka
+ * trafiala w innego potworka albo zamieniala zielony znaczek na "uslyszalem, ale nie to".
+ * Sama [zaliczona] odpowiedz sie nie liczy: dwa potworki moga miec to samo slowo.
+ *
+ * @param odpowiedzi wszystkie odpowiedzi, ktore przyjmowal zaliczony cel
+ */
+fun resztaZaliczonej(uslyszane: String, zaliczona: String, odpowiedzi: List<String>): Boolean {
+    val trafiona = Matching.normalize(zaliczona)
+    val inne = odpowiedzi.map { Matching.normalize(it) }
+        .filter { it.isNotEmpty() && it != trafiona }
+        .sortedByDescending { it.length }
+    var zostalo = Matching.normalize(uslyszane)
+    if (zostalo.isEmpty()) return false
+    while (zostalo.isNotEmpty()) {
+        val wariant = inne.firstOrNull { zostalo == it || zostalo.startsWith("$it ") } ?: return false
+        zostalo = zostalo.removePrefix(wariant).trim()
+    }
+    return true
+}
 
 /**
  * Czy po powrocie z systemowego okna zgody wolno wlaczyc nasluch.

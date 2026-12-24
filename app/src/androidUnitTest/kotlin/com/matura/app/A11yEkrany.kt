@@ -83,6 +83,7 @@ internal object A11yEkrany {
         wymowa = str.hardListen,
         cwicz = str.hardPractice,
         cwiczWszystkie = str.hardPracticeAll,
+        nieDoWpisania = str.hardCannotType,
         pustoBrakHistorii = str.hardEmptyNoHistory,
         pustoNicTrudnego = str.hardEmptyNothingHard,
     )

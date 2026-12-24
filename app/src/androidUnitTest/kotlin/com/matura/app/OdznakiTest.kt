@@ -880,8 +880,10 @@ class OdznakiTest {
         val opisy = RodzinaOdznak.entries.associate { r -> r.name to Odznaki.stopnie(r).first().opisPl }
         assertEquals("Słowa ze słownika gry zaliczone choć raz: z pamięci albo w trybach wyboru.", opisy["SLOWA"])
         assertEquals(
-            "Słowa ze słownika gry wpisane albo powiedziane z pamięci w trzech różnych terminach. " +
-                "Liczy się każde, które choć raz doszło do utrwalenia.",
+            // Pierwsze zaliczenie moze byc rozpoznaniem w trybie wyboru, wiec zdanie nie moze
+            // obiecywac trzech odpowiedzi z pamieci.
+            "Słowa ze słownika gry, które po pierwszym zaliczeniu wróciły dwa razy i zostały przypomniane " +
+                "z pamięci. Liczy się każde, które choć raz doszło do utrwalenia.",
             opisy["UTRWALONE"],
         )
         assertEquals("Powtórki zaliczone z pamięci wtedy, gdy słowo wróciło.", opisy["POWTORKI"])

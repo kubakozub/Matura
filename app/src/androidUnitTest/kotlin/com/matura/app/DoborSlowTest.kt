@@ -689,6 +689,36 @@ class DoborSlowTest {
         assertEquals("oba wiersze byly na planszy", setOf("w1", "w2"), zapisane.toSet())
     }
 
+    /**
+     * Blizniak hasla przyjmuje takze odpowiedz, ktora wlasnie stoi na planszy. Wystawiony obok
+     * niej bylby zaliczany z przepisywania, a harmonogram uznalby to za przypomnienie.
+     */
+    @Test
+    fun blizniakNieStajeObokPokazanejOdpowiedzi() {
+        val e = GameEngine(
+            set = WordSet(
+                id = "t",
+                title = "test",
+                // Tak stoja w katalogu (v005): komorki sa rozne, wspolne jest jedno znaczenie.
+                entries = listOf(Entry("arm", "ramię, ręka", "w1"), Entry("hand", "ręka", "w2")),
+            ),
+            config = GameConfig(direction = Direction.DEF_TO_TERM, autoSpawn = false),
+            random = Random(2),
+        )
+        e.spawnMonster()
+        val pierwszy = e.snapshot().monsters.single()
+        assertTrue("wiersze maja byc blizniakami", "hand" in pierwszy.answers && "arm" in pierwszy.answers)
+        var kroki = 0
+        while (e.snapshot().monsters.isNotEmpty() && kroki++ < 200) e.tick(0.5f)
+        assertEquals("odpowiedz ma stac na planszy", pierwszy.prompt, e.snapshot().reveal?.prompt)
+        e.spawnMonster()
+        assertEquals("blizniak wszedl pod pokazana odpowiedz", 0, e.snapshot().monsters.size)
+
+        poczekajNaZgaszenie(e)
+        e.spawnMonster()
+        assertEquals("po zejsciu odpowiedzi haslo wraca do gry", 1, e.snapshot().monsters.size)
+    }
+
     /** Wpis bez identyfikatora (sprzed wersjonowania) nie ma gdzie trzymac postepu. */
     @Test
     fun wpisBezIdentyfikatora_nieTrafiaDoHarmonogramu() {

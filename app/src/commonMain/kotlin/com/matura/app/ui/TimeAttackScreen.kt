@@ -91,6 +91,8 @@ fun TimeAttackScreen(
     onAttempt: (Attempt) -> Unit,
     progress: Map<String, WordProgress> = emptyMap(),
     today: Int = Srs.dayOf(currentTimeMillis()),
+    /** Patrz PlayScreen. */
+    onJeszczeRaz: () -> Unit = {},
     onPopraw: ((List<Entry>) -> Unit)? = null,
     /** Blok nagrod za runde; sklada go App. Patrz PlayScreen. */
     nagroda: (@Composable () -> Unit)? = null,
@@ -277,7 +279,7 @@ fun TimeAttackScreen(
             options = options,
             today = today,
             onPopraw = onPopraw,
-            onAgain = { round += 1 },
+            onAgain = { onJeszczeRaz(); round += 1 },
             onMenu = onExit,
             nagroda = nagroda.takeIf { reported },
                 uwaga = uwaga,

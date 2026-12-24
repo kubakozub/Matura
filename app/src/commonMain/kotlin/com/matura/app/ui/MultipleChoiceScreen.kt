@@ -234,6 +234,8 @@ fun MultipleChoiceScreen(
     onAttempt: (Attempt) -> Unit,
     progress: Map<String, WordProgress> = emptyMap(),
     today: Int = Srs.dayOf(currentTimeMillis()),
+    /** Patrz PlayScreen. */
+    onJeszczeRaz: () -> Unit = {},
     onPopraw: ((List<Entry>) -> Unit)? = null,
     /** Blok nagrod za runde; sklada go App. Patrz PlayScreen. */
     nagroda: (@Composable () -> Unit)? = null,
@@ -269,6 +271,7 @@ fun MultipleChoiceScreen(
             onAttempt = onAttempt,
             progress = progress,
             today = today,
+            onJeszczeRaz = onJeszczeRaz,
             onPopraw = onPopraw,
             nagroda = nagroda,
             uwaga = uwaga,
@@ -297,7 +300,15 @@ private fun NotEnoughEntries(
             }
             Spacer(Modifier.height(16.dp))
             InfoCard(
-                t(
+                if (have >= MIN_ENTRIES) t(
+                    "Ten tryb potrzebuje co najmniej $MIN_ENTRIES haseł o różnych znaczeniach: trzy z nich " +
+                        "robią za błędne odpowiedzi. W tym zestawie znaczenia się powtarzają, więc trzech " +
+                        "błędnych nie da się dobrać. Dopisz w ZESTAWACH inne hasła i wróć.",
+                    "This mode needs at least $MIN_ENTRIES rows with different meanings: three of them become " +
+                        "the wrong answers. Meanings repeat in this set, so three wrong answers cannot be " +
+                        "found. Add other rows under SETS and come back.",
+                    lang,
+                ) else t(
                     "Ten tryb potrzebuje co najmniej $MIN_ENTRIES haseł z tłumaczeniem — " +
                         "trzy z nich robią za błędne odpowiedzi. Ten zestaw ma ich $have. " +
                         "Dopisz brakujące wiersze w ZESTAWACH i wróć.",
@@ -329,6 +340,7 @@ private fun McGame(
     onAttempt: (Attempt) -> Unit,
     progress: Map<String, WordProgress>,
     today: Int,
+    onJeszczeRaz: () -> Unit,
     onPopraw: ((List<Entry>) -> Unit)?,
     nagroda: (@Composable () -> Unit)?,
     uwaga: String?,
@@ -504,7 +516,7 @@ private fun McGame(
                 options = options,
                 today = today,
                 onPopraw = onPopraw,
-                onAgain = { runId += 1 },
+                onAgain = { onJeszczeRaz(); runId += 1 },
                 onMenu = onExit,
                 nagroda = nagroda.takeIf { reported },
                 uwaga = uwaga,

@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -22,6 +23,7 @@ import com.matura.app.model.Direction
 import com.matura.app.model.Entry
 import com.matura.app.model.TaskKind
 import com.matura.app.model.UiLanguage
+import com.matura.app.model.WordProgress
 import com.matura.app.model.WordSet
 import com.matura.app.ui.MaturaApp
 import com.matura.app.ui.SesjaStr
@@ -272,6 +274,81 @@ class PetlaSesjiTest {
         )
     }
 
+    @Test
+    fun rundaSkonczonaPoPolnocy_idzieDoNastepnegoKrokuTejSamejTrasy() {
+        uruchom()
+        val piatka = pierwszaPiatka()
+        dotknij(str.dailyMenu)
+        dotknij(sesja.sessionStart)
+        rule.mainClock.advanceTimeBy(16_500)
+        // Polnoc UTC mija w srodku rundy, bez wyjscia w tlo.
+        teraz = poludnie(DZIS + 1)
+        for (wpis in piatka) wpisz(odpowiedz(wpis.definition))
+        grajAz("ekran RUNDA UKONCZONA") { jest(str.roundComplete) }
+        rule.mainClock.advanceTimeBy(500)
+        dotknij(str.next)
+
+        assertTrue(naEkranieSesji())
+        assertTrue("po polnocy uczen wrocil do kroku pierwszego nowej trasy", jest(krok(2)))
+        assertTrue(jest("5 / 5"))
+
+        // Nowy dzien przychodzi, gdy uczen zejdzie z trasy: menu mowi juz o dniu, w ktorym zapisaly
+        // sie punkty, i proponuje nowa trase, a nie dokonczenie wczorajszej.
+        dotknij(str.back)
+        klatki()
+        assertEquals(
+            "karta gracza stoi na wczorajszym dniu", 1,
+            rule.onAllNodesWithContentDescription("Cel dnia zaliczony: 50 XP.", substring = true).fetchSemanticsNodes().size,
+        )
+        assertEquals(0, rule.onAllNodesWithText("Trasa zaczęta", substring = true).fetchSemanticsNodes().size)
+        dotknij(str.dailyMenu)
+        assertTrue(jest(krok(1)))
+    }
+
+    @Test
+    fun podsumowanieTrasyPoPolnocy_liczyDniOdDniaKtoryTrwa() {
+        uruchom()
+        val piatka = pierwszaPiatka()
+        dotknij(str.dailyMenu)
+        dotknij(sesja.sessionStart)
+        rule.mainClock.advanceTimeBy(16_500)
+        teraz = poludnie(DZIS + 1)
+        for (wpis in piatka) wpisz(odpowiedz(wpis.definition))
+        grajAz("ekran RUNDA UKONCZONA") { jest(str.roundComplete) }
+        rule.mainClock.advanceTimeBy(500)
+        dotknij(str.next)
+        dotknij(sesja.sessionContinue)
+
+        // Slowa zaliczone po polnocy wracaja nastepnego dnia; liczone od wczoraj bylyby "za 2 dni".
+        assertEquals(1, rule.onAllNodesWithText(sesja.sessionNextTomorrow).fetchSemanticsNodes().size)
+        assertEquals(
+            1, rule.onAllNodesWithText(sesja.sessionTomorrowCount.replace("%s", "5")).fetchSemanticsNodes().size,
+        )
+    }
+
+    @Test
+    fun rundaSesjiBezNowychSlow_maWWynikachNazweSesji() {
+        uruchom { r ->
+            val d = r.load()
+            // Caly slownik jest juz znany, a piec slow ma termin dzisiaj: krok pierwszy to powtorka.
+            val postep = d.sets.flatMap { it.entries }.map { it.id }.distinct().withIndex().associate { (i, id) ->
+                Srs.key(id, Direction.TERM_TO_DEF) to WordProgress(box = 1, dueDay = if (i < 5) DZIS else DZIS + 30)
+            }
+            assertTrue(r.save(d.copy(progress = postep)))
+        }
+        val piatka = pierwszaPiatka()
+        dotknij(str.dailyMenu)
+        dotknij(sesja.sessionStart)
+        przejdzRunde(piatka.map { odpowiedz(it.definition) })
+        dotknij(str.next)
+        assertTrue("runda spokojna nie idzie do rankingu", repo.load().scores.isEmpty())
+
+        // Krok drugi jest rozgrywka na punkty, bo zadne slowo nie jest dzis nowe.
+        dotknij(sesja.sessionStart)
+        przejdzRunde(piatka.map { odpowiedz(it.definition) })
+        assertEquals(listOf(str.dailyMenu), repo.load().scores.map { it.setTitle })
+    }
+
     private fun krok(nr: Int) = sesja.sessionStepLabel.replace("%1", nr.toString()).replace("%2", "3")
 
     // ---- slowo, ktorego nie da sie wpisac ----------------------------------
@@ -328,6 +405,9 @@ class PetlaSesjiTest {
         dotknij(str.hardWordsMenu)
         // Na liscie sa oba: slowo nie do wpisania dalej jest trudne, tylko nie do tej rundy.
         rule.onNodeWithText(str.hardWordsCount + ": 2").assertExists()
+        // CWICZ stoi tylko przy tym, ktore da sie wpisac. Przy drugim ruszalaby runda bez niego.
+        assertEquals(1, rule.onAllNodesWithContentDescription(str.hardPractice).fetchSemanticsNodes().size)
+        rule.onNodeWithText(str.hardCannotType).assertExists()
         dotknij(str.hardPracticeAll)
         assertTrue("cwiczenie nie ruszylo", jest("Q"))
 
@@ -339,6 +419,41 @@ class PetlaSesjiTest {
 
         dotknij(str.next)
         assertTrue("z cwiczenia wraca sie na liste trudnych slow", jest(str.hardPracticeAll))
+    }
+
+    @Test
+    fun jeszczeRazNastepnegoDnia_graJuzNaNowymDniu() {
+        lateinit var trudne: Entry
+        uruchom { r ->
+            trudne = r.load().sets.first().entries.first()
+            r.recordAttempt(
+                Attempt(trudne.id, Direction.TERM_TO_DEF, TaskKind.PRZYPOMNIENIE, Outcome.BLEDNA, "dawno"),
+                poludnie(DZIS - 3),
+            )
+        }
+        fun pudelko() = Srs.progressOf(repo.load().progress, trudne.id, Direction.TERM_TO_DEF).box
+        fun runda() {
+            rule.mainClock.advanceTimeBy(1_500)
+            wpisz(odpowiedz(trudne.definition))
+            grajAz("ekran RUNDA UKONCZONA") { jest(str.roundComplete) }
+            rule.mainClock.advanceTimeBy(500)
+        }
+        dotknij(str.hardWordsMenu)
+        dotknij(str.hardPracticeAll)
+        runda()
+        val poPierwszej = pudelko()
+        assertEquals(1, rule.onAllNodesWithText("Jutro wróć do", substring = true).fetchSemanticsNodes().size)
+
+        // Ekran wyniku czeka do rana. Slowo ma juz termin, wiec nowa runda ma je awansowac.
+        teraz = poludnie(DZIS + 1)
+        dotknij(str.playAgain)
+        runda()
+        assertEquals(poPierwszej + 1, pudelko())
+        // Zapis bierze dzien z zegara, a ekran z rundy: na wczorajszym dniu podsumowanie nie
+        // widzialo powtorki i kazalo wrocic do tego samego slowa jutro.
+        fun napis(tekst: String) = rule.onAllNodesWithText(tekst, substring = true).fetchSemanticsNodes().size
+        assertEquals("podsumowanie liczy na wczorajszym dniu", 0, napis("Jutro wróć do"))
+        assertEquals(1, napis("Za 3 dni wróć do"))
     }
 
     // ---- wyjscie w polowie -------------------------------------------------

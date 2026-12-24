@@ -21,7 +21,6 @@ import android.graphics.Canvas
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -123,6 +122,7 @@ class PodgladEkranowTest {
             RuntimeEnvironment.setQualifiers(kwalifikatory)
             // Zegar stoi: gra nie biegnie sama, wiec zrzut "w toku" jest powtarzalny.
             rule.mainClock.autoAdvance = false
+            zapis = Repository(kotlin.io.path.createTempDirectory("matura").toFile())
             ActivityScenario.launch(ComponentActivity::class.java).use { scenariusz ->
                 scenariusz.onActivity { it.setContent { ekran() } }
                 for ((przyrostek, przed) in kroki) {
@@ -204,10 +204,15 @@ class PodgladEkranowTest {
         ),
     ) {
         MaturaApp(
-            repo = remember { Repository(kotlin.io.path.createTempDirectory("matura").toFile()) },
+            repo = zapis,
             onExitApp = {}, zegar = Clock { StanyGrywalizacji.DZIEN * 86_400_000L + 43_200_000L },
         )
     }
+
+    // Poza kompozycja: lint nie rozpoznaje typu Repository(File) i "remember { Repository(...) }"
+    // uznaje za remember, ktory nic nie zwraca, a to jest blad przerywajacy lintDebug.
+    // Kazdy rozmiar ekranu dostaje swiezy zapis (patrz podglad), zeby wszystkie pokazywaly to samo.
+    private lateinit var zapis: Repository
 
     private fun stuknij(opis: String) {
         rule.onNodeWithContentDescription(opis).performClick()
@@ -351,8 +356,9 @@ class PodgladEkranowTest {
 
     /**
      * Cztery slowa, zeby runde skonczona dalo sie w podgladzie PRZEJSC klawiatura gry, a nie
-     * tylko obejrzec w biegu. "schoolmate" ma najdluzsza odpowiedz w calym katalogu: to na niej
-     * widac, czy odkryta odpowiedz i wiersz listy mieszcza sie na waskim telefonie.
+     * tylko obejrzec w biegu. "schoolmate" ma jedna z najdluzszych odpowiedzi w katalogu: to na niej
+     * widac, czy odkryta odpowiedz i wiersz listy mieszcza sie na waskim telefonie. Najdluzsza
+     * ("meet friends") oglada sie jako PYTANIE w dlugie_pytanie.
      */
     private val malyZestaw = WordSet(
         id = "podglad",
@@ -364,6 +370,20 @@ class PodgladEkranowTest {
             Entry("homework", "praca domowa", "w000000000004"),
         ),
     )
+
+    /** Najdluzsze pytania katalogu na planszy: maja sie zmniejszyc, a nie stracic oba konce. */
+    @Test
+    fun dlugie_pytanie() = podglad("gra-dlugie-pytanie", kroki = listOf("" to czas(9_000))) {
+        PlayScreen(
+            set = WordSet(
+                id = "podglad", title = "Podglad",
+                entries = BuiltInSets.all().flatMap { it.entries }
+                    .filter { it.term == "meet friends" || it.term == "schoolmate" },
+            ),
+            options = Options(direction = Direction.DEF_TO_TERM), str = str,
+            playerName = "Ola", onExit = {}, onFinished = {}, onAttempt = {},
+        )
+    }
 
     private fun jest(opis: String): Boolean =
         rule.onAllNodesWithContentDescription(opis).fetchSemanticsNodes().isNotEmpty()

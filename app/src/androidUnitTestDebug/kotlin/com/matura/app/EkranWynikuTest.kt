@@ -37,6 +37,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Rule
+import com.matura.app.learn.Attempt
+import com.matura.app.learn.Outcome
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -79,6 +81,8 @@ class EkranWynikuTest {
     private var dalej = 0
     private var ukonczone = 0
     private val rekordy = ArrayList<ScoreRecord>()
+    private val proby = ArrayList<Attempt>()
+    private var jeszczeRaz = 0
 
     private fun pokazGre(
         zycia: Int = 1,
@@ -103,7 +107,8 @@ class EkranWynikuTest {
                 finite = skonczona,
                 onCompleted = { ukonczone++ },
                 onContinue = if (zKontynuacja) ({ dalej++ }) else null,
-                onAttempt = {},
+                onAttempt = { proby += it },
+                onJeszczeRaz = { jeszczeRaz++ },
             )
             }
         }
@@ -184,6 +189,7 @@ class EkranWynikuTest {
         rule.mainClock.advanceTimeByFrame()
         rule.mainClock.advanceTimeByFrame()
         assertFalse("JESZCZE RAZ nie zaczelo nowej rundy", jest(str.gameOver))
+        assertEquals("aplikacja nie wie o nowej rundzie, wiec zostawi jej wczorajszy dzien", 1, jeszczeRaz)
         assertTrue("nowa runda nie ma klawiatury", jest("Q"))
     }
 
@@ -200,6 +206,21 @@ class EkranWynikuTest {
         rule.onNode(hasText("ache") and hasText("ból") and hasText("×2")).assertIsDisplayed()
         rule.onNodeWithContentDescription(str.missedTimes(2)).assertIsDisplayed()
         assertFalse("zdanie o pustej liscie obok listy", jestTekst(str.nothingMissed))
+    }
+
+    /**
+     * Slowo, ktore zabralo ostatnie zycie, konczy runde w tej samej klatce, w ktorej padlo.
+     *
+     * Ten test pilnuje umowy, ale bledu, od ktorego powstal, NIE odtwarza: na telefonie koniec gry
+     * przerywa petle klatek, zanim ta odda zdarzenie, a zegar testu oddaje je zawsze.
+     */
+    @Test
+    fun slowoKtoreZabraloOstatnieZycie_trafiaDoHarmonogramu() {
+        pokazGre(zycia = 1)
+        grajAz("ekran KONIEC GRY") { jest(str.gameOver) }
+
+        assertEquals(listOf(Outcome.POKAZANA), proby.map { it.outcome })
+        assertEquals("w000000000001", proby.single().entryId)
     }
 
     @Test
