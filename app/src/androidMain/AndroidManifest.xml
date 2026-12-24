@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Mikrofon sluzy WYLACZNIE do trybu glosowego w grze: wypowiedz jest
+         zamieniana na tekst i porownywana ze slowami na planszy. Nagranie nie
+         jest nigdzie zapisywane ani wysylane przez aplikacje. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <!-- Bez tego wpisu sama deklaracja RECORD_AUDIO robi z mikrofonu sprzet WYMAGANY
+         (aapt2 dump badging: uses-implied-feature ... reason='requested
+         android.permission.RECORD_AUDIO permission') i Google Play ukrywa aplikacje przed
+         urzadzeniami, ktore mikrofonu nie zglaszaja. Tryb glosowy jest w tej grze w pelni
+         opcjonalny — odpowiedzi wpisuje sie z klawiatury — wiec filtr odbieral aplikacje
+         uczniom bez powodu. -->
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
+    <!-- Bez tych wpisow Android 11+ ukrywa przed aplikacja uslugi rozpoznawania i syntezy mowy. -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+        <!-- Wymowa slow spoza nagran (wlasne zestawy ucznia) idzie przez TextToSpeech. -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
+    <!-- Ekrany dzialaja w pionie i w poziomie, wiec pion nie moze byc sprzetem WYMAGANYM:
+         inaczej Google Play ukrylby gre przed urzadzeniami, ktore go nie zglaszaja. -->
+    <uses-feature android:name="android.hardware.screen.portrait" android:required="false" />
+
+    <!-- appCategory="game": sklep i system traktuja aplikacje jak gre (tryb gry, statystyki). -->
+    <application
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:enableOnBackInvokedCallback="true"
+        android:appCategory="game"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Matura">
+
+        <!-- Bez sztywnego screenOrientation="portrait": Android 16 (SDK 36) ignoruje go na
+             duzych ekranach (tablety, rozlozone skladane, Chromebooki), a ekrany gry maja
+             uklad dwukolumnowy w poziomie.
+
+             configChanges: zmiany ustawien telefonu, ktore ekran przyjmuje w locie, zamiast dac
+             sie systemowi zbudowac od nowa. Ekrany trzymaja stan w zwyklym remember, wiec kazda
+             nowa instancja MainActivity to powrot na ekran z imieniem, runda urwana bez wyniku
+             i utracony wpisywany zestaw. Restart niczego tu nie wnosil: interfejs jest w calosci
+             w Compose, ktory sam czyta na nowo konfiguracje i gestosc, a grafiki leza
+             w drawable-nodpi. Pilnuja tego ZmianaKonfiguracjiTest i MainActivityNaEkranieTest. -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|layoutDirection|locale"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.Matura">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

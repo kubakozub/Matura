@@ -1,0 +1,2084 @@
+v000	Człowiek · Charakter: dojrzałość	mature	dojrzały	w21267cf977a8
+v000	Człowiek · Charakter: dojrzałość	immature	niedojrzały	w82c0e7623d90
+v000	Człowiek · Charakter: dojrzałość	modest	skromny	w47a5ab9966d6
+v000	Człowiek · Charakter: dojrzałość	immodest	nieskromny	w6eed93280dbe
+v000	Człowiek · Charakter: dojrzałość	neat	schludny	w9039600c9cda
+v000	Człowiek · Charakter: dojrzałość	open-minded	otwarty	w71b963cba335
+v000	Człowiek · Charakter: dojrzałość	narrow-minded	ograniczony	w2f8e44350685
+v000	Człowiek · Charakter: dojrzałość	reliable	godny zaufania	w67122f35a8f9
+v000	Człowiek · Charakter: dojrzałość	responsible	odpowiedzialny	wd2a5c62ae246
+v000	Człowiek · Charakter: dojrzałość	irresponsible	nieodpowiedzialny	w8b54d9e2f0b7
+v000	Człowiek · Charakter: dojrzałość	self-confident	pewny siebie	w1e3ea1772410
+v000	Człowiek · Charakter: dojrzałość	sensible	rozsądny	w125613d9f176
+v000	Człowiek · Charakter: dojrzałość	shallow	płytki	wf0415d0233af
+v000	Człowiek · Charakter: dojrzałość	wise	mądry	w5e22abf7eec7
+v000	Człowiek · Charakter: dojrzałość	naive	naiwny	w29466f9d5def
+v000	Człowiek · Charakter: dojrzałość	thoughtful	rozważny	w72c90b671649
+v000	Człowiek · Charakter: dojrzałość	thoughtless	bezmyślny	wefa32646f9c6
+v000	Człowiek · Charakter: dojrzałość	serious	poważny	w230525c82a05
+v000	Człowiek · Charakter: dojrzałość	childish	dziecinny	wc385fbb87afd
+v000	Człowiek · Charakter: dojrzałość	balanced	zrównoważony	wfe8b0c8285cf
+v001	Człowiek · Charakter: temperament	easy-going	wyluzowany	w08b8aa057386
+v001	Człowiek · Charakter: temperament	funny	zabawny	w287917db9054
+v001	Człowiek · Charakter: temperament	lively	pełen życia	w6b8985139d7f
+v001	Człowiek · Charakter: temperament	patient	cierpliwy	we1b3dc157986
+v001	Człowiek · Charakter: temperament	impatient	niecierpliwy	w9bff2b967cfc
+v001	Człowiek · Charakter: temperament	peaceful	spokojny	w4b4c743c802e
+v001	Człowiek · Charakter: temperament	quiet	cichy	wd03d94b5bb09
+v001	Człowiek · Charakter: temperament	relaxed	zrelaksowany	w78f72e08b477
+v001	Człowiek · Charakter: temperament	rebellious	buntowniczy	w61b2023ab9d4
+v001	Człowiek · Charakter: temperament	sensitive	wrażliwy	w751ad8720b4f
+v001	Człowiek · Charakter: temperament	insensitive	niewrażliwy	w70a0f72daf13
+v001	Człowiek · Charakter: temperament	apologetic	przepraszający	wa83ac89a843b
+v001	Człowiek · Charakter: temperament	insecure	niepewny	w7fd13ed3a269
+v001	Człowiek · Charakter: temperament	dependent	zależny	w411827fc13d5
+v001	Człowiek · Charakter: temperament	independent	niezależny	w13f8bc993a68
+v001	Człowiek · Charakter: temperament	irony	ironia	wb1ac952aa1d0
+v001	Człowiek · Charakter: temperament	moody	humorzasty	w97499bfa4b66
+v001	Człowiek · Charakter: temperament	cheerful	pogodny	w1dda3762778e
+v001	Człowiek · Charakter: temperament	nervous	nerwowy	w0b9d07b90c6f
+v001	Człowiek · Charakter: temperament	spontaneous	spontaniczny	w12756c89bc01
+v002	Człowiek · Charakter: w relacjach	friendly	przyjazny	w43dc26a68de8
+v002	Człowiek · Charakter: w relacjach	unfriendly	nieprzyjazny	w9b38cbe768e9
+v002	Człowiek · Charakter: w relacjach	kind	uprzejmy	w7d66adef8d8b
+v002	Człowiek · Charakter: w relacjach	unkind	niemiły	w5b3b2bd504c4
+v002	Człowiek · Charakter: w relacjach	kind-hearted	życzliwy	w1b36996bbc1e
+v002	Człowiek · Charakter: w relacjach	loyal	lojalny	wf2cc9ea3cf68
+v002	Człowiek · Charakter: w relacjach	disloyal	nielojalny	wdf65554859fa
+v002	Człowiek · Charakter: w relacjach	polite	uprzejmy	we3074c752374
+v002	Człowiek · Charakter: w relacjach	impolite	nieuprzejmy	w58a0f373da8d
+v002	Człowiek · Charakter: w relacjach	politeness	uprzejmość	w1ba412c3620f
+v002	Człowiek · Charakter: w relacjach	sociable	towarzyski, kontaktowy	wf11398dbbd0a
+v002	Człowiek · Charakter: w relacjach	unsociable	nietowarzyski	wcd8cfbf8ba1e
+v002	Człowiek · Charakter: w relacjach	outgoing	towarzyski	w9ad0f692acb0
+v002	Człowiek · Charakter: w relacjach	reserved	powściągliwy	wc0b313539469
+v002	Człowiek · Charakter: w relacjach	shy	nieśmiały	w82d3ef598b6e
+v002	Człowiek · Charakter: w relacjach	talkative	gadatliwy	wba5c90f67baa
+v002	Człowiek · Charakter: w relacjach	tolerant	tolerancyjny	w9db4bb6be0b8
+v002	Człowiek · Charakter: w relacjach	intolerant	nietolerancyjny	w484ee39b0b3d
+v002	Człowiek · Charakter: w relacjach	selfless	bezinteresowny	w2d949e3027ff
+v002	Człowiek · Charakter: w relacjach	personality	osobowość	wa93119a3faf9
+v003	Człowiek · Charakter: wady	aggressive	agresywny	w05ac6793dc1e
+v003	Człowiek · Charakter: wady	argumentative	kłótliwy	w2dd5933cd429
+v003	Człowiek · Charakter: wady	arrogant	arogancki	w902bbaf4c4a9
+v003	Człowiek · Charakter: wady	bossy	władczy	w5f4f8415cd2d
+v003	Człowiek · Charakter: wady	careless	nieostrożny	w7b0b6bc4d07f
+v003	Człowiek · Charakter: wady	cold	oschły	wb64bbe269508
+v003	Człowiek · Charakter: wady	conceited	zarozumiały	wbaf7b029970a
+v003	Człowiek · Charakter: wady	cruel	okrutny	w420520449707
+v003	Człowiek · Charakter: wady	dishonest	nieuczciwy	w86c0458b64fe
+v003	Człowiek · Charakter: wady	dull	nudny	wfa2c7a59bd07
+v003	Człowiek · Charakter: wady	lazy	leniwy	w19ca13a0564b
+v003	Człowiek · Charakter: wady	mean	skąpy, złośliwy	w403021831795
+v003	Człowiek · Charakter: wady	messy	bałaganiarski	wd18bb525fcec
+v003	Człowiek · Charakter: wady	nasty	wstrętny	w020a9264631d
+v003	Człowiek · Charakter: wady	rude	niegrzeczny	wb461cc182b9d
+v003	Człowiek · Charakter: wady	selfish	samolubny	w71c2fae6f79d
+v003	Człowiek · Charakter: wady	stubborn	uparty	w0f9efe632aad
+v003	Człowiek · Charakter: wady	stupid	głupi	w3160b00c011d
+v003	Człowiek · Charakter: wady	vain	próżny	w7af5f0461690
+v003	Człowiek · Charakter: wady	violent	gwałtowny	w9be0b9417d7c
+v004	Człowiek · Charakter: zalety	ambitious	ambitny	w6322f1ad9b85
+v004	Człowiek · Charakter: zalety	artistic	artystyczny	wd8b2acbce14c
+v004	Człowiek · Charakter: zalety	brave	odważny	w3aa79dad6dad
+v004	Człowiek · Charakter: zalety	bright	bystry	w31f05336f7e7
+v004	Człowiek · Charakter: zalety	calm	spokojny	wc75aa2519789
+v004	Człowiek · Charakter: zalety	careful	ostrożny	w018b9f40c7c3
+v004	Człowiek · Charakter: zalety	caring	troskliwy	w9b17c4769689
+v004	Człowiek · Charakter: zalety	cheerful	radosny	wed5b9777675b
+v004	Człowiek · Charakter: zalety	clever	mądry	wb2a0fe24f90c
+v004	Człowiek · Charakter: zalety	compassionate	współczujący	w0c9b3e27dd59
+v004	Człowiek · Charakter: zalety	confident	pewny siebie	w77ca61ad9c6e
+v004	Człowiek · Charakter: zalety	disciplined	zdyscyplinowany	w940e1091687e
+v004	Człowiek · Charakter: zalety	generous	hojny	we3de6e44926b
+v004	Człowiek · Charakter: zalety	gentle	łagodny	wa408619bf7c2
+v004	Człowiek · Charakter: zalety	hard-working	pracowity	w946dd40d1704
+v004	Człowiek · Charakter: zalety	helpful	pomocny	wb824160a0cd8
+v004	Człowiek · Charakter: zalety	honest	uczciwy	wf8335d48f663
+v004	Człowiek · Charakter: zalety	hospitable	gościnny	w465952df91c6
+v004	Człowiek · Charakter: zalety	intelligent	inteligentny	w77ad1fe66e93
+v004	Człowiek · Charakter: zalety	wise	mądry	w5e22abf7eec7
+v005	Człowiek · Ciało	ankle	kostka	wce705c5f5be8
+v005	Człowiek · Ciało	arm	ręka	wfef3f4959607
+v005	Człowiek · Ciało	back	plecy	we39cc7c5d2e4
+v005	Człowiek · Ciało	body	ciało	w24e262370f85
+v005	Człowiek · Ciało	bottom	pupa	wed1bb4ef983c
+v005	Człowiek · Ciało	chest	klatka piersiowa	w758473187749
+v005	Człowiek · Ciało	elbow	łokieć	wf5a4b19851a1
+v005	Człowiek · Ciało	fist	pięść	wfd3eaa5c26b0
+v005	Człowiek · Ciało	foot	stopa	w81bfd5ae4452
+v005	Człowiek · Ciało	feet	stopy	wa11e2ea997be
+v005	Człowiek · Ciało	forearm	przedramię	wad739dbd2c89
+v005	Człowiek · Ciało	hand	ręka	we9d53323a484
+v005	Człowiek · Ciało	head	głowa	wb60affb5ab5d
+v005	Człowiek · Ciało	heel	pięta	w1325bceb55fb
+v005	Człowiek · Ciało	hip	biodro	w0654f74e6989
+v005	Człowiek · Ciało	knee	kolano	w6855c131076d
+v005	Człowiek · Ciało	leg	noga	w66a3717e3ef7
+v005	Człowiek · Ciało	neck	szyja	w83f395a76957
+v005	Człowiek · Ciało	shoulder	ramię	w851e862744dd
+v005	Człowiek · Ciało	skin	skóra	wf83ece17ea00
+v005	Człowiek · Ciało	stomach	brzuch	wb198af076894
+v005	Człowiek · Ciało	thigh	udo	w2a97cc754b92
+v005	Człowiek · Ciało	thumb	kciuk	w2bed8f89727a
+v005	Człowiek · Ciało	waist	talia	w4ddb11264c2c
+v005	Człowiek · Ciało	wrist	nadgarstek	w786f12b340f8
+v006	Człowiek · Dane osobowe	age	wiek	w35759bc342a0
+v006	Człowiek · Dane osobowe	birth	narodziny	wa8a47ea4edb2
+v006	Człowiek · Dane osobowe	citizen	obywatel	wfa9dc914b7b0
+v006	Człowiek · Dane osobowe	divorced	rozwiedziony	w7a764499499f
+v006	Człowiek · Dane osobowe	female	kobieta	wb9ed5205bcfb
+v006	Człowiek · Dane osobowe	male	mężczyzna	w87038441351f
+v006	Człowiek · Dane osobowe	first name	imię	w922cbdee1734
+v006	Człowiek · Dane osobowe	job	zawód	wb1f87b29d025
+v006	Człowiek · Dane osobowe	marital status	stan cywilny	w73e6748a1f56
+v006	Człowiek · Dane osobowe	married	żonaty/zamężna	w9d2eed6a74f4
+v006	Człowiek · Dane osobowe	nationality	narodowość	wb5aeb4a5dc3a
+v006	Człowiek · Dane osobowe	personal details	dane osobowe	w79272f64fd24
+v006	Człowiek · Dane osobowe	sex	płeć	w0c6a8d60fff8
+v006	Człowiek · Dane osobowe	single	stanu wolnego	w18e365735b45
+v006	Człowiek · Dane osobowe	surname	nazwisko	w293bd74eaebc
+v006	Człowiek · Dane osobowe	widow	wdowa	wd2205f7b040f
+v006	Człowiek · Dane osobowe	widower	wdowiec	w58cc0394f17f
+v006	Człowiek · Dane osobowe	birthday	urodziny	w375662461299
+v006	Człowiek · Dane osobowe	birthplace	miejsce urodzenia	we303614db589
+v006	Człowiek · Dane osobowe	signature	podpis	w57468ed03b99
+v007	Człowiek · Dodatki i obuwie	accessories	akcesoria	w70d5fa4dd622
+v007	Człowiek · Dodatki i obuwie	belt	pasek	wefb0d6a3c2be
+v007	Człowiek · Dodatki i obuwie	boots	kozaki	wf59856009469
+v007	Człowiek · Dodatki i obuwie	bracelet	bransoletka	wa4c40c6d01ae
+v007	Człowiek · Dodatki i obuwie	briefcase	teczka, aktówka	w170dbefd0991
+v007	Człowiek · Dodatki i obuwie	earrings	kolczyki	wc42d23b61aaf
+v007	Człowiek · Dodatki i obuwie	glasses	okulary	w06b0c87ae28f
+v007	Człowiek · Dodatki i obuwie	gloves	rękawiczki	w8819fbd1606b
+v007	Człowiek · Dodatki i obuwie	handbag	torebka	w1f4e0f092b20
+v007	Człowiek · Dodatki i obuwie	hat	kapelusz	wcbd24ba3482b
+v007	Człowiek · Dodatki i obuwie	jewellery	biżuteria	w4fb7892f3457
+v007	Człowiek · Dodatki i obuwie	necklace	naszyjnik	w96ddbf717ab8
+v007	Człowiek · Dodatki i obuwie	sandals	sandały	w12a3b50f5fbe
+v007	Człowiek · Dodatki i obuwie	scarf	szalik	wbbcb33838035
+v007	Człowiek · Dodatki i obuwie	shoes	buty	wa4486f853a27
+v007	Człowiek · Dodatki i obuwie	sneakers	tenisówki	w37f80a22a045
+v007	Człowiek · Dodatki i obuwie	sunglasses	okulary przeciwsłoneczne	wad0dc435dfd9
+v007	Człowiek · Dodatki i obuwie	trainers	buty sportowe	wbd784f163d11
+v007	Człowiek · Dodatki i obuwie	woolly hat	czapka zimowa	w12e3952e4f11
+v007	Człowiek · Dodatki i obuwie	watch	zegarek	wa59a35085fc8
+v008	Człowiek · Emocje i nastroje	annoyed	rozdrażniony	w5f1e6c9f3cd4
+v008	Człowiek · Emocje i nastroje	annoying	denerwujący	w3c2116112c6d
+v008	Człowiek · Emocje i nastroje	bored	znudzony	w17c7d7bd29f0
+v008	Człowiek · Emocje i nastroje	boring	nudne	wf2a1d1d6053d
+v008	Człowiek · Emocje i nastroje	depressed	przygnębiony	w9b2e779edd13
+v008	Człowiek · Emocje i nastroje	depressing	przygnębiający	w3c8b5a616891
+v008	Człowiek · Emocje i nastroje	disappointed	rozczarowany	w881985da6fca
+v008	Człowiek · Emocje i nastroje	disappointing	rozczarowujący	w7bb7d333ff0a
+v008	Człowiek · Emocje i nastroje	embarrassed	zawstydzony	w6680462bfc91
+v008	Człowiek · Emocje i nastroje	embarrassing	żenujący	w2f8bc4e34c20
+v008	Człowiek · Emocje i nastroje	excited	podekscytowany	w14447e892259
+v008	Człowiek · Emocje i nastroje	exciting	ekscytujący	w60939947c284
+v008	Człowiek · Emocje i nastroje	frightened	przerażony	w6a6ae977e365
+v008	Człowiek · Emocje i nastroje	frightening	przerażający	waabaafdcd7a4
+v008	Człowiek · Emocje i nastroje	frustrated	sfrustrowany	w455e169af6a8
+v008	Człowiek · Emocje i nastroje	frustrating	frustrujący	wcc588e83a5bf
+v008	Człowiek · Emocje i nastroje	miserable	przygnębiony	w428dcdace8a6
+v008	Człowiek · Emocje i nastroje	moved	poruszony	w68721a9d3348
+v008	Człowiek · Emocje i nastroje	moving	poruszający	w6ee3b8555ae6
+v008	Człowiek · Emocje i nastroje	pleased	zadowolony	w9dbd85fe9ec4
+v008	Człowiek · Emocje i nastroje	surprised	zaskoczony	wbfeb718ad239
+v008	Człowiek · Emocje i nastroje	surprising	zaskakujący	w488b3a27fcbb
+v008	Człowiek · Emocje i nastroje	worried	zaniepokojony	we3afbf5457b9
+v008	Człowiek · Emocje i nastroje	worrying	niepokojący	w67a958f82e8e
+v009	Człowiek · Odzież codzienna i bielizna	clothes	ubrania	wca0e171da8e4
+v009	Człowiek · Odzież codzienna i bielizna	jumper	sweter, bluza	w5faee5147078
+v009	Człowiek · Odzież codzienna i bielizna	sweater	sweter	w5e6f60c1bb18
+v009	Człowiek · Odzież codzienna i bielizna	top	bluzka	w0de96375fc4e
+v009	Człowiek · Odzież codzienna i bielizna	trousers	spodnie	w78a737e0b763
+v009	Człowiek · Odzież codzienna i bielizna	shorts	spodenki	w5e4e3cebc674
+v009	Człowiek · Odzież codzienna i bielizna	socks	skarpetki	wab99d2d29959
+v009	Człowiek · Odzież codzienna i bielizna	tights	rajstopy	wd5ce4f10e077
+v009	Człowiek · Odzież codzienna i bielizna	pyjamas	piżama	w2b08173e0701
+v009	Człowiek · Odzież codzienna i bielizna	bra	biustonosz	wb758d8656609
+v009	Człowiek · Odzież codzienna i bielizna	boxer shorts	bokserki	wefb23bb85d81
+v009	Człowiek · Odzież codzienna i bielizna	pants	majtki	w74b8fd2f6454
+v009	Człowiek · Odzież codzienna i bielizna	underpants	slipy	w6909fed43f14
+v009	Człowiek · Odzież codzienna i bielizna	underwear	bielizna	w856f667fd402
+v009	Człowiek · Odzież codzienna i bielizna	get dressed	ubrać się	wb6bc4c77a816
+v009	Człowiek · Odzież codzienna i bielizna	polish shoes	wypastować buty	w6708ab47fad5
+v009	Człowiek · Odzież codzienna i bielizna	t-shirt	koszulka	wcc919a9fe981
+v009	Człowiek · Odzież codzienna i bielizna	leggings	legginsy	w792293ed7615
+v009	Człowiek · Odzież codzienna i bielizna	slippers	kapcie	w6bd59d6594e4
+v009	Człowiek · Odzież codzienna i bielizna	swimsuit	kostium kąpielowy	w3ed06e6c579e
+v010	Człowiek · Odzież wierzchnia i formalna	anorak	kurtka przeciwdeszczowa	w80a4b63a10dc
+v010	Człowiek · Odzież wierzchnia i formalna	coat	płaszcz	w4694cd44620c
+v010	Człowiek · Odzież wierzchnia i formalna	jacket	kurtka	w6e2d6e88c66e
+v010	Człowiek · Odzież wierzchnia i formalna	suit	garnitur	waa5141d1b914
+v010	Człowiek · Odzież wierzchnia i formalna	dress	sukienka	w2c49407f3ec5
+v010	Człowiek · Odzież wierzchnia i formalna	skirt	spódnica	wf79f9409f762
+v010	Człowiek · Odzież wierzchnia i formalna	shirt	koszula	wfecb5ca209da
+v010	Człowiek · Odzież wierzchnia i formalna	blouse	bluzka	wafae19ec1a21
+v010	Człowiek · Odzież wierzchnia i formalna	tie	krawat	wef1d5615c048
+v010	Człowiek · Odzież wierzchnia i formalna	school uniform	mundurek szkolny	wa0286300f797
+v010	Człowiek · Odzież wierzchnia i formalna	tracksuit	dres sportowy	wfa3625e60c3b
+v010	Człowiek · Odzież wierzchnia i formalna	sweatshirt	bluza sportowa	wcef3ce1c32e2
+v010	Człowiek · Odzież wierzchnia i formalna	sweatpants	spodnie dresowe	w2d90ab73fed5
+v010	Człowiek · Odzież wierzchnia i formalna	waistcoat	kamizelka	w81e3fec5a2f0
+v010	Człowiek · Odzież wierzchnia i formalna	raincoat	płaszcz przeciwdeszczowy	wc090ca0b18e1
+v010	Człowiek · Odzież wierzchnia i formalna	blazer	marynarka	w713437975f2d
+v010	Człowiek · Odzież wierzchnia i formalna	cardigan	sweter rozpinany	w61a2ff4f9675
+v010	Człowiek · Odzież wierzchnia i formalna	hoodie	bluza	w12ff27ffa60b
+v010	Człowiek · Odzież wierzchnia i formalna	evening dress	suknia wieczorowa	wc8b70eed530f
+v010	Człowiek · Odzież wierzchnia i formalna	uniform	mundur	w79b90ecb32ee
+v011	Człowiek · Styl i moda	casual	codzienny	wce0645f191d5
+v011	Człowiek · Styl i moda	classy	szykowny	w58554da7c986
+v011	Człowiek · Styl i moda	smart	elegancki	wbb483ae82202
+v011	Człowiek · Styl i moda	fashionable	modny	wf07aa9f7697d
+v011	Człowiek · Styl i moda	formal	formalny	wb7204edb21f8
+v011	Człowiek · Styl i moda	label	metka	w13663a0abf11
+v011	Człowiek · Styl i moda	outfit	strój	w1c1a3334f489
+v011	Człowiek · Styl i moda	good quality	dobrej jakości	wc11a932e1436
+v011	Człowiek · Styl i moda	poor quality	kiepskiej jakości	wa101117eee67
+v011	Człowiek · Styl i moda	stunning	olśniewający	web1b2f0f92fe
+v011	Człowiek · Styl i moda	style	styl	wa24e8d70b65a
+v011	Człowiek · Styl i moda	stylish	stylowy	w064aaacd665b
+v011	Człowiek · Styl i moda	informal	nieformalny	w3bbe301b5716
+v011	Człowiek · Styl i moda	unfashionable	niemodny	wa5b038eb0587
+v011	Człowiek · Styl i moda	designer label	znana marka	wc025772ba6d0
+v011	Człowiek · Styl i moda	trend	trend	wf18007bbc636
+v011	Człowiek · Styl i moda	catwalk	wybieg	wbbd73f200769
+v011	Człowiek · Styl i moda	collection	kolekcja	wa48844efebf7
+v011	Człowiek · Styl i moda	elegant	elegancki	w630e9f2a3d2a
+v011	Człowiek · Styl i moda	scruffy	niechlujny	w9be07cd08a8a
+v012	Człowiek · Twarz	cheek	policzek	w14faff1007b4
+v012	Człowiek · Twarz	chin	podbródek	wed36578e81df
+v012	Człowiek · Twarz	ear	ucho	wcb64d9676d88
+v012	Człowiek · Twarz	eye	oko	waca4688889aa
+v012	Człowiek · Twarz	eyebrow	brew	wd9fbfcb8e1b8
+v012	Człowiek · Twarz	eyelash	rzęsa	wc5d7e57ee351
+v012	Człowiek · Twarz	face	twarz	wad8c67569cbc
+v012	Człowiek · Twarz	forehead	czoło	wfdc953b7afd3
+v012	Człowiek · Twarz	jaw	szczęka	w133d9fa866f8
+v012	Człowiek · Twarz	lip	warga	we1dbe4780898
+v012	Człowiek · Twarz	mouth	usta	wfe079e906dcd
+v012	Człowiek · Twarz	nose	nos	w553e0d7b0fc3
+v012	Człowiek · Twarz	throat	gardło	wc5d86526be33
+v012	Człowiek · Twarz	tongue	język	wc36b85a55eef
+v012	Człowiek · Twarz	tooth	ząb	wb91370cac387
+v012	Człowiek · Twarz	teeth	zęby	we86d06cadaf4
+v012	Człowiek · Twarz	beard	broda	w3734f3a2eeb3
+v012	Człowiek · Twarz	dimple	dołeczek	w7489ff032ae2
+v012	Człowiek · Twarz	nostril	nozdrze	wd43598149195
+v012	Człowiek · Twarz	eyelid	powieka	w3323ed133942
+v013	Człowiek · Ubrania: materiały	baggy	workowaty	wf383ba0674d0
+v013	Człowiek · Ubrania: materiały	checked	w kratkę	w8b1bf13c51f3
+v013	Człowiek · Ubrania: materiały	comfortable	wygodny	w88e09239bc74
+v013	Człowiek · Ubrania: materiały	cotton	bawełniany	w76c2ebce033a
+v013	Człowiek · Ubrania: materiały	denim	dżinsowy	w8dd202b66b88
+v013	Człowiek · Ubrania: materiały	leather	skórzany	w72e6d9cb84f1
+v013	Człowiek · Ubrania: materiały	lightweight	lekki	w6362b02ff7bd
+v013	Człowiek · Ubrania: materiały	patterned	we wzory	w81da204e3aaa
+v013	Człowiek · Ubrania: materiały	silk	jedwabny	w4116d0cc28ad
+v013	Człowiek · Ubrania: materiały	sleeveless	bez rękawów	w30d377cc04e1
+v013	Człowiek · Ubrania: materiały	striped	w paski	w57019f018f7c
+v013	Człowiek · Ubrania: materiały	tight	obcisły	w08f76f0de090
+v013	Człowiek · Ubrania: materiały	waterproof	wodoodporny	w4e6a614ac660
+v013	Człowiek · Ubrania: materiały	woolly	wełniany	wec2359360cfa
+v013	Człowiek · Ubrania: materiały	match	dopasować	wd66962a93b5e
+v013	Człowiek · Ubrania: materiały	wear	nosić	w003a69b8c36c
+v013	Człowiek · Ubrania: materiały	linen	lniany	w68d207d501ce
+v013	Człowiek · Ubrania: materiały	velvet	aksamitny	wedd6eb64c94b
+v013	Człowiek · Ubrania: materiały	plain	gładki	wb93f7a6f8f38
+v013	Człowiek · Ubrania: materiały	loose	luźny	w76dd2be28cbc
+v014	Człowiek · Wiek i sylwetka	child	dziecko	w6dcc7fcff839
+v014	Człowiek · Wiek i sylwetka	children	dzieci	w4c308eae791d
+v014	Człowiek · Wiek i sylwetka	old	stary	wc5849745e70d
+v014	Człowiek · Wiek i sylwetka	teenager	nastolatek	w7d53c0a4529b
+v014	Człowiek · Wiek i sylwetka	young	młody	w779a60158161
+v014	Człowiek · Wiek i sylwetka	height	wzrost	w5fa28820e6ea
+v014	Człowiek · Wiek i sylwetka	short	niski	w43ded34f7542
+v014	Człowiek · Wiek i sylwetka	tall	wysoki	w5e0da399e376
+v014	Człowiek · Wiek i sylwetka	broad shoulders	szerokie ramiona	we0988e11f5f3
+v014	Człowiek · Wiek i sylwetka	athletic build	sportowa sylwetka	w68ecc27a8ddb
+v014	Człowiek · Wiek i sylwetka	fat	gruby	wfdaf5580609e
+v014	Człowiek · Wiek i sylwetka	fit	wysportowany	wdabd56762e32
+v014	Człowiek · Wiek i sylwetka	muscular arms	umięśnione ręce	wa8fa7994e18e
+v014	Człowiek · Wiek i sylwetka	overweight	z nadwagą	we355c32545d3
+v014	Człowiek · Wiek i sylwetka	plump	puszysty	wa17390a3c0f5
+v014	Człowiek · Wiek i sylwetka	skinny	bardzo chudy	w2700eefef10d
+v014	Człowiek · Wiek i sylwetka	thin	chudy	w30cad6be9034
+v014	Człowiek · Wiek i sylwetka	slim	szczupły	w656297461fbc
+v014	Człowiek · Wiek i sylwetka	well-built	dobrze zbudowany	we3f97486551f
+v014	Człowiek · Wiek i sylwetka	adult	dorosły	w750f3f679658
+v015	Człowiek · Wygląd: ocena i upodobania	attractive	atrakcyjny	w2b1c7bb0e503
+v015	Człowiek · Wygląd: ocena i upodobania	beautiful	piękny	w71bc64baaa83
+v015	Człowiek · Wygląd: ocena i upodobania	good-looking	ładny	wd39d7235e6e8
+v015	Człowiek · Wygląd: ocena i upodobania	gorgeous	olśniewający	wafd3367dc733
+v015	Człowiek · Wygląd: ocena i upodobania	handsome	przystojny	wd1e8473dc9fd
+v015	Człowiek · Wygląd: ocena i upodobania	pretty	śliczny	w653a72f6b07c
+v015	Człowiek · Wygląd: ocena i upodobania	scruffy	niechlujny	w9be07cd08a8a
+v015	Człowiek · Wygląd: ocena i upodobania	ugly	brzydki	w553563dc3c95
+v015	Człowiek · Wygląd: ocena i upodobania	can't stand	nie znosić	we54e5f75f12b
+v015	Człowiek · Wygląd: ocena i upodobania	cheer up	rozweselić	we1efc38421e2
+v015	Człowiek · Wygląd: ocena i upodobania	grow up	dorastać	w45f58703c697
+v015	Człowiek · Wygląd: ocena i upodobania	admire	podziwiać	wd3034162d3f8
+v015	Człowiek · Wygląd: ocena i upodobania	adore	uwielbiać	wacced125b7ab
+v015	Człowiek · Wygląd: ocena i upodobania	detest	nie znosić	w00d102d532f5
+v015	Człowiek · Wygląd: ocena i upodobania	dislike	nie lubić	w3bcd653fb948
+v015	Człowiek · Wygląd: ocena i upodobania	hate	nienawidzić	w351fc4177a7d
+v015	Człowiek · Wygląd: ocena i upodobania	like	lubić	wc8d51dad9f0b
+v015	Człowiek · Wygląd: ocena i upodobania	reject	odrzucić	wb0eb060adfdd
+v015	Człowiek · Wygląd: ocena i upodobania	respect	szanować	w795900433962
+v015	Człowiek · Wygląd: ocena i upodobania	charming	czarujący	w9c2c8ff4be0d
+v016	Człowiek · Wygląd: szczegóły	appearance	wygląd	w4012478bf7c4
+v016	Człowiek · Wygląd: szczegóły	beard	broda	w3734f3a2eeb3
+v016	Człowiek · Wygląd: szczegóły	pale complexion	blada cera	w5bb9bc2f8706
+v016	Człowiek · Wygląd: szczegóły	tanned complexion	opalona cera	w9bf52a7dff58
+v016	Człowiek · Wygląd: szczegóły	freckles	piegi	w72465b2b68a5
+v016	Człowiek · Wygląd: szczegóły	go bald	łysieć	w42b6eb0f76c6
+v016	Człowiek · Wygląd: szczegóły	looks	uroda	w2c4694a54bbc
+v016	Człowiek · Wygląd: szczegóły	make-up	makijaż	we4ba8129ce71
+v016	Człowiek · Wygląd: szczegóły	moustache	wąsy	w708638c15b11
+v016	Człowiek · Wygląd: szczegóły	scar	blizna	w974deb178070
+v016	Człowiek · Wygląd: szczegóły	smile	uśmiech	w69b071c7c6d4
+v016	Człowiek · Wygląd: szczegóły	lovely smile	ładny uśmiech	weaa26adad8b7
+v016	Człowiek · Wygląd: szczegóły	tattoo	tatuaż	w81075fc8d6ff
+v016	Człowiek · Wygląd: szczegóły	wrinkles	zmarszczki	wd2f64358d47f
+v016	Człowiek · Wygląd: szczegóły	dimple	dołek	wa637fd63419e
+v016	Człowiek · Wygląd: szczegóły	mole	pieprzyk	w792a2da62dda
+v016	Człowiek · Wygląd: szczegóły	piercing	kolczyk	w1de49578bd7f
+v016	Człowiek · Wygląd: szczegóły	eyelashes	rzęsy	wd99cb2c2e26e
+v016	Człowiek · Wygląd: szczegóły	complexion	cera	w5f7a5c3b828b
+v016	Człowiek · Wygląd: szczegóły	glasses	okulary	w06b0c87ae28f
+v017	Człowiek · Włosy	bald	łysy	w8c9081655f96
+v017	Człowiek · Włosy	curly	kręcone	wfb78bf67e8a3
+v017	Człowiek · Włosy	dark	ciemne	wc992342fe941
+v017	Człowiek · Włosy	dyed	farbowane	w3a1664677a19
+v017	Człowiek · Włosy	fair	jasne	wdbacc82746a1
+v017	Człowiek · Włosy	fringe	grzywka	waadd74dd1cfe
+v017	Człowiek · Włosy	ginger	rude	w20ffaeb915e4
+v017	Człowiek · Włosy	grey	siwe	w5363b37376f9
+v017	Człowiek · Włosy	ponytail	kucyk	w26ea49ae904f
+v017	Człowiek · Włosy	shiny	lśniące	w47d36ec883f9
+v017	Człowiek · Włosy	shoulder-length	do ramion	wa0be3709a835
+v017	Człowiek · Włosy	spiky	nastroszone	w4f86f75de175
+v017	Człowiek · Włosy	straight	proste	w1530257a13bd
+v017	Człowiek · Włosy	wavy	falowane	w9d47c37a9e4a
+v017	Człowiek · Włosy	blonde	blond	w5f9c4a04c69d
+v017	Człowiek · Włosy	brunette	brunetka	w6d7d49dfd9d9
+v017	Człowiek · Włosy	plait	warkocz	wd76f7ef0d947
+v017	Człowiek · Włosy	bun	kok	wcefc46115034
+v017	Człowiek · Włosy	highlights	pasemka	w0b0fb0f8eb6a
+v017	Człowiek · Włosy	thinning	przerzedzone	w030cb6e19c04
+v018	Miejsce zamieszkania · Elementy budynku i otoczenie	ceiling	sufit	wd80954d81216
+v018	Miejsce zamieszkania · Elementy budynku i otoczenie	low ceiling	niski sufit	wac9cec8f709c
+v018	Miejsce zamieszkania · Elementy budynku i otoczenie	high ceiling	wysoki sufit	w8b07ad7554fe
+v018	Miejsce zamieszkania · Elementy budynku i otoczenie	chimney	komin	wf3bcbcf44b8f
+v018	Miejsce zamieszkania · Elementy budynku i otoczenie	back door	tylne drzwi	wf72a3344df9e
+v018	Miejsce zamieszkania · Elementy budynku i otoczenie	front door	drzwi wejściowe	w05e75ab28a27
+v018	Miejsce zamieszkania · Elementy budynku i otoczenie	drive	podjazd	w475637d7f75c
+v018	Miejsce zamieszkania · Elementy budynku i otoczenie	fence	płot	wf2b7b8ca87b8
+v018	Miejsce zamieszkania · Elementy budynku i otoczenie	wooden floor	drewniana podłoga	w5fcd23762633
+v018	Miejsce zamieszkania · Elementy budynku i otoczenie	tile floor	wykafelkowana podłoga	w354dbdf899a7
+v018	Miejsce zamieszkania · Elementy budynku i otoczenie	flowerbed	klomb	w06f82c2d8abd
+v018	Miejsce zamieszkania · Elementy budynku i otoczenie	garage	garaż	w74d475cdb06e
+v018	Miejsce zamieszkania · Elementy budynku i otoczenie	gate	furtka	web74aa18a189
+v018	Miejsce zamieszkania · Elementy budynku i otoczenie	lawn	trawnik	w9af61c8059e4
+v018	Miejsce zamieszkania · Elementy budynku i otoczenie	path	ścieżka	w9854f3c4c4b3
+v018	Miejsce zamieszkania · Elementy budynku i otoczenie	porch	ganek	wefdea4b57977
+v018	Miejsce zamieszkania · Elementy budynku i otoczenie	roof	dach	w0ca20871d303
+v018	Miejsce zamieszkania · Elementy budynku i otoczenie	wall	ściana	wb5e833aa0e66
+v018	Miejsce zamieszkania · Elementy budynku i otoczenie	window	okno	w778af96fa438
+v018	Miejsce zamieszkania · Elementy budynku i otoczenie	underground garage	garaż podziemny	wad8d88eda7a5
+v019	Miejsce zamieszkania · Kuchnia	cooker	kuchenka	w0e13dc6e1e2d
+v019	Miejsce zamieszkania · Kuchnia	electric cooker	kuchenka elektryczna	wff2e0e741ec3
+v019	Miejsce zamieszkania · Kuchnia	crockery	zastawa stołowa	w9e4933cf9c45
+v019	Miejsce zamieszkania · Kuchnia	cupboard	szafka kuchenna	wb9ac001f8c39
+v019	Miejsce zamieszkania · Kuchnia	cutlery	sztućce	w04786996fd9c
+v019	Miejsce zamieszkania · Kuchnia	dishwasher	zmywarka	w779e0174609e
+v019	Miejsce zamieszkania · Kuchnia	freezer	zamrażarka	w5281b24ef91a
+v019	Miejsce zamieszkania · Kuchnia	fridge	lodówka	w84d5cc0827db
+v019	Miejsce zamieszkania · Kuchnia	kettle	czajnik	wb125fbbe1d84
+v019	Miejsce zamieszkania · Kuchnia	electric kettle	czajnik elektryczny	w6b3244a4acde
+v019	Miejsce zamieszkania · Kuchnia	kitchen table	stół kuchenny	w57a156e36b0a
+v019	Miejsce zamieszkania · Kuchnia	microwave oven	kuchenka mikrofalowa	w8436d17be987
+v019	Miejsce zamieszkania · Kuchnia	oven	piekarnik	wfeec0debd715
+v019	Miejsce zamieszkania · Kuchnia	running water	bieżąca woda	w147f5af1cd3e
+v019	Miejsce zamieszkania · Kuchnia	sink	zlew	w380fafbbe090
+v019	Miejsce zamieszkania · Kuchnia	toaster	toster	w2a51391ec95c
+v019	Miejsce zamieszkania · Kuchnia	pan	patelnia	w68de4e0573e0
+v019	Miejsce zamieszkania · Kuchnia	pot	garnek	w750c4e2163cb
+v019	Miejsce zamieszkania · Kuchnia	plate	talerz	wf1acdeb2af07
+v019	Miejsce zamieszkania · Kuchnia	mug	kubek	wc16fad2bfccd
+v020	Miejsce zamieszkania · Okolica	area	obszar	w6edb4061f764
+v020	Miejsce zamieszkania · Okolica	capital	stolica	w46acd891e922
+v020	Miejsce zamieszkania · Okolica	city	miasto	w9b466fd84a92
+v020	Miejsce zamieszkania · Okolica	conveniently located	dogodnie położony	waf8fc2b305ad
+v020	Miejsce zamieszkania · Okolica	district	dzielnica	wfb8bbaaab9ff
+v020	Miejsce zamieszkania · Okolica	home town	miasto rodzinne	wbcdad7d50cf6
+v020	Miejsce zamieszkania · Okolica	housing estate	osiedle mieszkaniowe	w1f4c38d98671
+v020	Miejsce zamieszkania · Okolica	inhabitant	mieszkaniec	w72bd9abec230
+v020	Miejsce zamieszkania · Okolica	neighbour	sąsiad	w844c5f0c0daa
+v020	Miejsce zamieszkania · Okolica	neighbourhood	sąsiedztwo	wa971d094b60e
+v020	Miejsce zamieszkania · Okolica	old town	starówka	w22b7b3eaf08a
+v020	Miejsce zamieszkania · Okolica	residential area	dzielnica mieszkaniowa	w9e6e50c4441d
+v020	Miejsce zamieszkania · Okolica	rural	wiejski	w9afbf17c2e6a
+v020	Miejsce zamieszkania · Okolica	slums	dzielnice nędzy	waf4118899b06
+v020	Miejsce zamieszkania · Okolica	suburbs	przedmieścia	w9ef22c8ab2d3
+v020	Miejsce zamieszkania · Okolica	tourist resort	kurort	w684b64ff9671
+v020	Miejsce zamieszkania · Okolica	tourist town	miasto turystyczne	w99f766d3d2f6
+v020	Miejsce zamieszkania · Okolica	town	miasteczko	wf7f066dc75de
+v020	Miejsce zamieszkania · Okolica	underground station	stacja metra	wcf8bb7b03f3c
+v020	Miejsce zamieszkania · Okolica	urban	miejski	w5007bad99484
+v020	Miejsce zamieszkania · Okolica	next to	obok	w0beae36b003b
+v021	Miejsce zamieszkania · Opis mieszkania	parking garage	parking podziemny	w6f4eb40b8010
+v021	Miejsce zamieszkania · Opis mieszkania	ancient	starożytny	w08d1bde11bd4
+v021	Miejsce zamieszkania · Opis mieszkania	bare	pusty	w0e909ff03c88
+v021	Miejsce zamieszkania · Opis mieszkania	uncomfortable	niewygodny	w69c3b536705b
+v021	Miejsce zamieszkania · Opis mieszkania	cosy	przytulny	w19aadcb6eef9
+v021	Miejsce zamieszkania · Opis mieszkania	furnished	umeblowany	w7aa9423506f3
+v021	Miejsce zamieszkania · Opis mieszkania	unfurnished	nieumeblowany	w1f6f2607489d
+v021	Miejsce zamieszkania · Opis mieszkania	modern	nowoczesny	wc7b2bb9bc4d9
+v021	Miejsce zamieszkania · Opis mieszkania	old-fashioned	staromodny	w28426d1c67b5
+v021	Miejsce zamieszkania · Opis mieszkania	renovated	odnowiony	wcff6680670f3
+v021	Miejsce zamieszkania · Opis mieszkania	roomy	przestronny	wb909185ba525
+v021	Miejsce zamieszkania · Opis mieszkania	tidy	uporządkowany	w51336c9ca801
+v021	Miejsce zamieszkania · Opis mieszkania	tiny	malutki	wf57e43e181bd
+v021	Miejsce zamieszkania · Opis mieszkania	collapse	zawalić się	wd951ea8afb59
+v021	Miejsce zamieszkania · Opis mieszkania	redecorate	remontować	w859216ea4dc9
+v021	Miejsce zamieszkania · Opis mieszkania	spacious	obszerny	w10fd3a58a78e
+v021	Miejsce zamieszkania · Opis mieszkania	bright	jasny	wf5384bac6fc1
+v021	Miejsce zamieszkania · Opis mieszkania	dark	ciemny	w1b31c053648e
+v021	Miejsce zamieszkania · Opis mieszkania	noisy	hałaśliwy	wcf160d50321b
+v021	Miejsce zamieszkania · Opis mieszkania	quiet	cichy	wd03d94b5bb09
+v022	Miejsce zamieszkania · Pomieszczenia w domu	attic	strych	w8e85a753605a
+v022	Miejsce zamieszkania · Pomieszczenia w domu	loft	poddasze	we8a9dfe54149
+v022	Miejsce zamieszkania · Pomieszczenia w domu	balcony	balkon	w315d7ec421b2
+v022	Miejsce zamieszkania · Pomieszczenia w domu	bathroom	łazienka	w90e7aaefb159
+v022	Miejsce zamieszkania · Pomieszczenia w domu	bedroom	sypialnia	we3f983fd4d32
+v022	Miejsce zamieszkania · Pomieszczenia w domu	corridor	korytarz	w24ce144f34a2
+v022	Miejsce zamieszkania · Pomieszczenia w domu	hall	przedpokój	wecfb626ab8d4
+v022	Miejsce zamieszkania · Pomieszczenia w domu	kitchen	kuchnia	wd030dc20c324
+v022	Miejsce zamieszkania · Pomieszczenia w domu	laundry	pralnia	wc81f8d306469
+v022	Miejsce zamieszkania · Pomieszczenia w domu	living room	salon	wfe1a50bdb8e2
+v022	Miejsce zamieszkania · Pomieszczenia w domu	games room	pomieszczenie rekreacyjne	w886433f744fd
+v022	Miejsce zamieszkania · Pomieszczenia w domu	study	gabinet	w0b84d21128e8
+v022	Miejsce zamieszkania · Pomieszczenia w domu	toilet	toaleta	w2eccb691ce8b
+v022	Miejsce zamieszkania · Pomieszczenia w domu	WC	ubikacja	w2f869a4c3ed8
+v022	Miejsce zamieszkania · Pomieszczenia w domu	staircase	klatka schodowa	w4ef5c2703ac7
+v022	Miejsce zamieszkania · Pomieszczenia w domu	stairs	schody	w200d3dcd00db
+v022	Miejsce zamieszkania · Pomieszczenia w domu	step	schodek	w6f1bb55a4cab
+v022	Miejsce zamieszkania · Pomieszczenia w domu	downstairs	na dole	w32939a642715
+v022	Miejsce zamieszkania · Pomieszczenia w domu	upstairs	na górze	w499baeda8d2d
+v022	Miejsce zamieszkania · Pomieszczenia w domu	doorway	wejście	we82ed94b2257
+v023	Miejsce zamieszkania · Prace domowe	clean	czyścić	w55e396f9a6e6
+v023	Miejsce zamieszkania · Prace domowe	cook	gotować	w34fbe02a8899
+v023	Miejsce zamieszkania · Prace domowe	vacuum	odkurzać	w889d168718aa
+v023	Miejsce zamieszkania · Prace domowe	clean up	posprzątać	wdf0dbd48ff6b
+v023	Miejsce zamieszkania · Prace domowe	iron clothes	prasować ubrania	wd6ec4275ce49
+v023	Miejsce zamieszkania · Prace domowe	move house	przeprowadzać się	w8f1fb603cd2b
+v023	Miejsce zamieszkania · Prace domowe	move in	wprowadzić się	w7ab449de8986
+v023	Miejsce zamieszkania · Prace domowe	move out	wyprowadzić się	w0ae02aef8b77
+v023	Miejsce zamieszkania · Prace domowe	wash clothes	prać ubrania	w8e1ffb3328df
+v023	Miejsce zamieszkania · Prace domowe	wash up	zmywać	w4171169857e2
+v023	Miejsce zamieszkania · Prace domowe	ironing	prasowanie	wb767f57736fc
+v023	Miejsce zamieszkania · Prace domowe	shopping	zakupy	w5deb2a8c575e
+v023	Miejsce zamieszkania · Prace domowe	make beds	ścielić łóżka	w89191f181433
+v023	Miejsce zamieszkania · Prace domowe	mow	kosić	w6e34497ad9ad
+v023	Miejsce zamieszkania · Prace domowe	dust	ścierać kurze	w478cd52f57a4
+v023	Miejsce zamieszkania · Prace domowe	mop	myć podłogę	wdfc1743f07ba
+v023	Miejsce zamieszkania · Prace domowe	tidy up	porządkować	w4b8d15911dc5
+v023	Miejsce zamieszkania · Prace domowe	water plants	podlewać rośliny	w3bad28f2692d
+v023	Miejsce zamieszkania · Prace domowe	empty bin	opróżnić kosz	wf34fd1b82d68
+v023	Miejsce zamieszkania · Prace domowe	hang washing	wieszać pranie	wc948dde5fa02
+v024	Miejsce zamieszkania · Rodzaje budynków	flat	mieszkanie	w6b361c314612
+v024	Miejsce zamieszkania · Rodzaje budynków	office building	biurowiec	w89fd71a34459
+v024	Miejsce zamieszkania · Rodzaje budynków	residential building	budynek mieszkalny	w0c86ca78dd85
+v024	Miejsce zamieszkania · Rodzaje budynków	bungalow	dom parterowy	wdd7fb59e516b
+v024	Miejsce zamieszkania · Rodzaje budynków	castle	zamek	wc732df25d82c
+v024	Miejsce zamieszkania · Rodzaje budynków	cottage	domek wiejski	wbc71c15d649b
+v024	Miejsce zamieszkania · Rodzaje budynków	detached house	dom wolnostojący	w825873f06d0f
+v024	Miejsce zamieszkania · Rodzaje budynków	tower block	wieżowiec	wf5c00a9ed91f
+v024	Miejsce zamieszkania · Rodzaje budynków	houseboat	łódź mieszkalna	w3b584fef12a1
+v024	Miejsce zamieszkania · Rodzaje budynków	mansion	luksusowa rezydencja	w23edea5b21ca
+v024	Miejsce zamieszkania · Rodzaje budynków	semi-detached house	bliźniak	w3d9cc136207c
+v024	Miejsce zamieszkania · Rodzaje budynków	skyscraper	drapacz chmur	w74dd978a6ace
+v024	Miejsce zamieszkania · Rodzaje budynków	studio flat	kawalerka	w95d2e9ee2a6b
+v024	Miejsce zamieszkania · Rodzaje budynków	terraced house	szeregowiec	wd6ce610fcba0
+v024	Miejsce zamieszkania · Rodzaje budynków	two-roomed flat	mieszkanie dwupokojowe	w5c8d199ff31f
+v024	Miejsce zamieszkania · Rodzaje budynków	three-roomed flat	mieszkanie trzypokojowe	we2bcc1479382
+v024	Miejsce zamieszkania · Rodzaje budynków	block	blok	wcbb77b802c4b
+v024	Miejsce zamieszkania · Rodzaje budynków	farmhouse	dom wiejski	wa1a7b85a8e5a
+v024	Miejsce zamieszkania · Rodzaje budynków	penthouse	apartament	wefd34817b67c
+v024	Miejsce zamieszkania · Rodzaje budynków	shed	szopa	w56b1adae2d05
+v025	Miejsce zamieszkania · Sypialnia	bunk bed	łóżko piętrowe	w24529a7d9ce9
+v025	Miejsce zamieszkania · Sypialnia	double bed	łóżko dwuosobowe	wfe0ccd9cedd9
+v025	Miejsce zamieszkania · Sypialnia	bedding	pościel	web7432838c0f
+v025	Miejsce zamieszkania · Sypialnia	bedside table	szafka nocna	w7f9f6606bc40
+v025	Miejsce zamieszkania · Sypialnia	blanket	koc	w3392124a31be
+v025	Miejsce zamieszkania · Sypialnia	chair	krzesło	w2efaf4b8c67d
+v025	Miejsce zamieszkania · Sypialnia	desk	biurko	w6d17f2d437f9
+v025	Miejsce zamieszkania · Sypialnia	dressing table	toaletka	w82a52dd59564
+v025	Miejsce zamieszkania · Sypialnia	duvet	kołdra	w12c9692cd4fb
+v025	Miejsce zamieszkania · Sypialnia	lamp	lampa	w56eb153147b2
+v025	Miejsce zamieszkania · Sypialnia	mattress	materac	w85b71bd0b360
+v025	Miejsce zamieszkania · Sypialnia	pillow	poduszka	w699cef8b32c6
+v025	Miejsce zamieszkania · Sypialnia	rug	dywanik	w655e5de44660
+v025	Miejsce zamieszkania · Sypialnia	bedsheet	prześcieradło	w5c3740eed9ab
+v025	Miejsce zamieszkania · Sypialnia	shelf	półka	w99ea59058d6c
+v025	Miejsce zamieszkania · Sypialnia	wardrobe	szafa	wb1b845cd3fb8
+v025	Miejsce zamieszkania · Sypialnia	fitted wardrobe	szafa wnękowa	w36c5f8505c61
+v025	Miejsce zamieszkania · Sypialnia	alarm clock	budzik	w81cb775a6bde
+v025	Miejsce zamieszkania · Sypialnia	cot	łóżeczko	w5e02d66aabad
+v025	Miejsce zamieszkania · Sypialnia	bedside lamp	lampka nocna	w1a1a67da1574
+v026	Miejsce zamieszkania · Wynajem	accommodation	zakwaterowanie	wcd41e3fc08c9
+v026	Miejsce zamieszkania · Wynajem	amenities	udogodnienia	wc79896f783e0
+v026	Miejsce zamieszkania · Wynajem	estate agent	agent nieruchomości	w5a2cc4957957
+v026	Miejsce zamieszkania · Wynajem	flatmate	współlokator	w3465083dc073
+v026	Miejsce zamieszkania · Wynajem	for sale	na sprzedaż	w175c1e655703
+v026	Miejsce zamieszkania · Wynajem	landlady	właścicielka	we0a38e3211ed
+v026	Miejsce zamieszkania · Wynajem	landlord	właściciel	w7b15f8312cd6
+v026	Miejsce zamieszkania · Wynajem	location	położenie	w56eb7594635e
+v026	Miejsce zamieszkania · Wynajem	per month	miesięcznie	w04c6c248e8b6
+v026	Miejsce zamieszkania · Wynajem	per week	tygodniowo	w8e9b85733fc4
+v026	Miejsce zamieszkania · Wynajem	public transport	transport publiczny	w1aa2507abeff
+v026	Miejsce zamieszkania · Wynajem	reasonable price	rozsądna cena	w3c7240edda2f
+v026	Miejsce zamieszkania · Wynajem	rent	czynsz	w0a0106267f8d
+v026	Miejsce zamieszkania · Wynajem	roommate	współlokator	w3bee90f65989
+v026	Miejsce zamieszkania · Wynajem	spare room	pokój gościnny	w5c57f54ed972
+v026	Miejsce zamieszkania · Wynajem	tenant	lokator	w9780f5986c2b
+v026	Miejsce zamieszkania · Wynajem	to let	do wynajęcia	w30db011b6cfc
+v026	Miejsce zamieszkania · Wynajem	view	widok	wc912ac426353
+v026	Miejsce zamieszkania · Wynajem	bills	rachunki	wa800a7946e7e
+v026	Miejsce zamieszkania · Wynajem	lease	umowa najmu	w9362a959c491
+v027	Miejsce zamieszkania · Wyposażenie	blind	żaluzja	we7b335f72e27
+v027	Miejsce zamieszkania · Wyposażenie	central heating	centralne ogrzewanie	wb3f316e61d54
+v027	Miejsce zamieszkania · Wyposażenie	clock	zegar	wbe895f745e37
+v027	Miejsce zamieszkania · Wyposażenie	curtain	zasłona	w4e8831a0f483
+v027	Miejsce zamieszkania · Wyposażenie	door handle	klamka	w33414e77db26
+v027	Miejsce zamieszkania · Wyposażenie	doormat	wycieraczka	wbcafeab0f894
+v027	Miejsce zamieszkania · Wyposażenie	electrical appliances	urządzenia elektryczne	wb6cfc9f793b7
+v027	Miejsce zamieszkania · Wyposażenie	fitted carpet	wykładzina dywanowa	w2a718eaa5c01
+v027	Miejsce zamieszkania · Wyposażenie	fitting	element instalacji, armatura	w26c372730d98
+v027	Miejsce zamieszkania · Wyposażenie	antique furniture	zabytkowe meble	w3967ee910c5d
+v027	Miejsce zamieszkania · Wyposażenie	household appliances	sprzęt AGD	w6d9fa4e44a8c
+v027	Miejsce zamieszkania · Wyposażenie	light	światło	w0f8074cb7cbe
+v027	Miejsce zamieszkania · Wyposażenie	light bulb	żarówka	w75bc5beae138
+v027	Miejsce zamieszkania · Wyposażenie	net curtain	firanka	wa0f02b7c53f2
+v027	Miejsce zamieszkania · Wyposażenie	house plant	roślina doniczkowa	w432070e22b2e
+v027	Miejsce zamieszkania · Wyposażenie	radiator	kaloryfer	w5e0f1cb3cb9f
+v027	Miejsce zamieszkania · Wyposażenie	vacuum cleaner	odkurzacz	wa93610ed91d9
+v027	Miejsce zamieszkania · Wyposażenie	wallpaper	tapeta	w18cac36b02a4
+v027	Miejsce zamieszkania · Wyposażenie	windowsill	parapet	w66595e12f0ca
+v027	Miejsce zamieszkania · Wyposażenie	mirror	lustro	wef3658cec2e1
+v028	Miejsce zamieszkania · Łazienka i salon	bath	wanna	w7935a267a9b2
+v028	Miejsce zamieszkania · Łazienka i salon	mirror	lustro	wef3658cec2e1
+v028	Miejsce zamieszkania · Łazienka i salon	shower	prysznic	w0b109e8235d7
+v028	Miejsce zamieszkania · Łazienka i salon	shower cabin	kabina prysznicowa	wa3461693889e
+v028	Miejsce zamieszkania · Łazienka i salon	soap	mydło	w16947628e536
+v028	Miejsce zamieszkania · Łazienka i salon	tap	kran	wddfcbffea958
+v028	Miejsce zamieszkania · Łazienka i salon	toilet seat	deska sedesowa	w28b5da47060e
+v028	Miejsce zamieszkania · Łazienka i salon	towel	ręcznik	w8a0e7ab3a221
+v028	Miejsce zamieszkania · Łazienka i salon	washbasin	umywalka	w5e24203bf467
+v028	Miejsce zamieszkania · Łazienka i salon	washing machine	pralka	w8f3b1d347d99
+v028	Miejsce zamieszkania · Łazienka i salon	armchair	fotel	w4fb63d01fdb9
+v028	Miejsce zamieszkania · Łazienka i salon	audio system	sprzęt audio	w077c1ec0a3f4
+v028	Miejsce zamieszkania · Łazienka i salon	bookcase	biblioteczka	w43ae209d19e7
+v028	Miejsce zamieszkania · Łazienka i salon	carpet	dywan	w9cfbc0143260
+v028	Miejsce zamieszkania · Łazienka i salon	CD player	odtwarzacz CD	w211d483b374f
+v028	Miejsce zamieszkania · Łazienka i salon	coffee table	stolik kawowy	w0950fdcf3f5f
+v028	Miejsce zamieszkania · Łazienka i salon	couch	kanapa	w5bac2fd0dc4d
+v028	Miejsce zamieszkania · Łazienka i salon	cushion	poduszka dekoracyjna	w1c868753a69a
+v028	Miejsce zamieszkania · Łazienka i salon	dining table	stół jadalny	wce4f1dd8259f
+v028	Miejsce zamieszkania · Łazienka i salon	fireplace	kominek	w15a30b3c71c9
+v028	Miejsce zamieszkania · Łazienka i salon	TV set	telewizor	wdad185dac309
+v029	Edukacja · Cechy ucznia i nauczyciela	active	aktywny	wd7c0c735ff82
+v029	Edukacja · Cechy ucznia i nauczyciela	demanding	wymagający	w3b87683b651e
+v029	Edukacja · Cechy ucznia i nauczyciela	unfair	niesprawiedliwy	w440f5344bb78
+v029	Edukacja · Cechy ucznia i nauczyciela	gifted	utalentowany	wba378aff33e5
+v029	Edukacja · Cechy ucznia i nauczyciela	imaginative	pomysłowy	w52c68b57042f
+v029	Edukacja · Cechy ucznia i nauczyciela	lenient	pobłażliwy	w6c2a24dadeb1
+v029	Edukacja · Cechy ucznia i nauczyciela	motivated	zmotywowany	w92b601b81350
+v029	Edukacja · Cechy ucznia i nauczyciela	motivating	motywujący	w5a5e3df442c8
+v029	Edukacja · Cechy ucznia i nauczyciela	passive	bierny	wd5c9aaba4297
+v029	Edukacja · Cechy ucznia i nauczyciela	professional	profesjonalny	w4a6add6c3652
+v029	Edukacja · Cechy ucznia i nauczyciela	punctual	punktualny	w80544e36b189
+v029	Edukacja · Cechy ucznia i nauczyciela	strict	surowy	w566c11e1ed94
+v029	Edukacja · Cechy ucznia i nauczyciela	systematic	systematyczny	w615c668fde95
+v029	Edukacja · Cechy ucznia i nauczyciela	weak	słaby	wbf75e77ec08c
+v029	Edukacja · Cechy ucznia i nauczyciela	hard-working	pracowity	w946dd40d1704
+v029	Edukacja · Cechy ucznia i nauczyciela	attentive	uważny	w00a9bf6a60d4
+v029	Edukacja · Cechy ucznia i nauczyciela	distracted	rozkojarzony	w816c9a59174b
+v029	Edukacja · Cechy ucznia i nauczyciela	cooperative	współpracujący	wa948436f2953
+v029	Edukacja · Cechy ucznia i nauczyciela	fair	sprawiedliwy	w07b3b0d5fd2c
+v029	Edukacja · Cechy ucznia i nauczyciela	experienced	doświadczony	w49e2ed43d0ae
+v030	Edukacja · Egzaminy i oceny	exam	egzamin	w355e19c330b8
+v030	Edukacja · Egzaminy i oceny	test	sprawdzian	waf520f3db72d
+v030	Edukacja · Egzaminy i oceny	quiz	kartkówka	wcab026386035
+v030	Edukacja · Egzaminy i oceny	mark	ocena	wfef1350b40d2
+v030	Edukacja · Egzaminy i oceny	grade	stopień	w01cfeb30c93d
+v030	Edukacja · Egzaminy i oceny	report card	świadectwo	w64e390e462aa
+v030	Edukacja · Egzaminy i oceny	certificate	dyplom	wed03e38568ce
+v030	Edukacja · Egzaminy i oceny	degree	dyplom uczelni	w679da87ba8eb
+v030	Edukacja · Egzaminy i oceny	scholarship	stypendium	w8cfe56d69511
+v030	Edukacja · Egzaminy i oceny	pass	zdać	w634ef3888da2
+v030	Edukacja · Egzaminy i oceny	fail	oblać	w72bf3e3e88d4
+v030	Edukacja · Egzaminy i oceny	resit	poprawka	w4d92abbdfbac
+v030	Edukacja · Egzaminy i oceny	cheat	ściągać	w0327af7d8fab
+v030	Edukacja · Egzaminy i oceny	attendance	frekwencja	w7ebfaf694161
+v030	Edukacja · Egzaminy i oceny	truancy	wagary	wd36d4ac8512a
+v030	Edukacja · Egzaminy i oceny	break	przerwa	w4b4e644dadb4
+v030	Edukacja · Egzaminy i oceny	lesson	lekcja	w36d2af4a43de
+v030	Edukacja · Egzaminy i oceny	term	semestr	w63541ba396e9
+v030	Edukacja · Egzaminy i oceny	cheat sheet	ściąga	w8cda4a614c9f
+v030	Edukacja · Egzaminy i oceny	retake	poprawka	we0434ae36730
+v031	Edukacja · Ludzie w szkole	examiner	egzaminator	w74f48d6fbc3c
+v031	Edukacja · Ludzie w szkole	deputy head	wicedyrektor	w82e83f4c00bf
+v031	Edukacja · Ludzie w szkole	form teacher	wychowawca	w54242dda2a6e
+v031	Edukacja · Ludzie w szkole	headmaster	dyrektor	w343a00c75470
+v031	Edukacja · Ludzie w szkole	headmistress	dyrektorka	wb5113a2af44f
+v031	Edukacja · Ludzie w szkole	lecturer	wykładowca	wca5f94ff7fde
+v031	Edukacja · Ludzie w szkole	professor	profesor	wa1ab45ecf9da
+v031	Edukacja · Ludzie w szkole	schoolboy	uczeń	wdf0bda86efde
+v031	Edukacja · Ludzie w szkole	schoolgirl	uczennica	wd82211e59b33
+v031	Edukacja · Ludzie w szkole	secretary	sekretarka	w150cfb1c0e0a
+v031	Edukacja · Ludzie w szkole	student	uczeń, student	w9f1b6c5030a2
+v031	Edukacja · Ludzie w szkole	teacher	nauczyciel	wb8979c4fc293
+v031	Edukacja · Ludzie w szkole	teaching staff	grono pedagogiczne	w9ca42987540e
+v031	Edukacja · Ludzie w szkole	classmate	kolega	w1236d73ac943
+v031	Edukacja · Ludzie w szkole	schoolmate	kolega ze szkoły, koleżanka ze szkoły	w35a1b3427a57
+v031	Edukacja · Ludzie w szkole	pupil	uczeń	we7a46f9516df
+v031	Edukacja · Ludzie w szkole	tutor	korepetytor	w78a4e5c3db66
+v031	Edukacja · Ludzie w szkole	caretaker	woźny	w3cb8aaf22ed6
+v031	Edukacja · Ludzie w szkole	nurse	pielęgniarka szkolna	w26f6ecb91260
+v031	Edukacja · Ludzie w szkole	graduate	absolwent	wd653b69608f5
+v032	Edukacja · Praca ucznia	homework	praca domowa	w26d499970e84
+v032	Edukacja · Praca ucznia	essay	wypracowanie	w3b67949ed182
+v032	Edukacja · Praca ucznia	project	projekt	w5a6b3b4e7515
+v032	Edukacja · Praca ucznia	presentation	prezentacja	w360797bc002d
+v032	Edukacja · Praca ucznia	revision	powtórka	w9c43e9ee43de
+v032	Edukacja · Praca ucznia	study	uczyć się	wa837c744c812
+v032	Edukacja · Praca ucznia	learn	nauczyć się	w55b9508be8c6
+v032	Edukacja · Praca ucznia	memorise	zapamiętywać	w54f1797a0914
+v032	Edukacja · Praca ucznia	concentrate	skupiać się	w72fa821781e7
+v032	Edukacja · Praca ucznia	repeat	powtarzać	wdca883b4800d
+v032	Edukacja · Praca ucznia	answer	odpowiadać	wfe05024a5662
+v032	Edukacja · Praca ucznia	explain	wyjaśniać	w1322cf64d3b1
+v032	Edukacja · Praca ucznia	teach	uczyć kogoś	w9bb8207fd934
+v032	Edukacja · Praca ucznia	graduate	ukończyć studia	w86a1c81a4f1c
+v032	Edukacja · Praca ucznia	enrol	zapisać się	w1ab289d0a6b3
+v032	Edukacja · Praca ucznia	holidays	wakacje	we1630215b331
+v032	Edukacja · Praca ucznia	timetable	rozkład zajęć	w75068976aa70
+v032	Edukacja · Praca ucznia	note	notatka	wb0b9dddff34a
+v032	Edukacja · Praca ucznia	summary	streszczenie	w2df83604a072
+v032	Edukacja · Praca ucznia	draft	brudnopis	wde0f2fff3943
+v033	Edukacja · Przedmioty	Art	plastyka	wfc06ef16d334
+v033	Edukacja · Przedmioty	Biology	biologia	w8ffda2408781
+v033	Edukacja · Przedmioty	Chemistry	chemia	w3adaab76c00e
+v033	Edukacja · Przedmioty	English	angielski	wa5b3b89bcc4e
+v033	Edukacja · Przedmioty	foreign languages	języki obce	wa65d7ede16ff
+v033	Edukacja · Przedmioty	Geography	geografia	w036423c6f7b4
+v033	Edukacja · Przedmioty	humanities	nauki humanistyczne	w669afe60a212
+v033	Edukacja · Przedmioty	History	historia	wbb9fd32f6a74
+v033	Edukacja · Przedmioty	IT	informatyka	w64069550dbd0
+v033	Edukacja · Przedmioty	Maths	matematyka	wb16782ee3d4e
+v033	Edukacja · Przedmioty	Music	muzyka	wa5c728444ca6
+v033	Edukacja · Przedmioty	PE	WF	w3f0458e26cd0
+v033	Edukacja · Przedmioty	Physics	fizyka	w4758d3e7891a
+v033	Edukacja · Przedmioty	Polish	polski	w1d9bfbf0739d
+v033	Edukacja · Przedmioty	RE	religia	w617ca12e3fe8
+v033	Edukacja · Przedmioty	Science	nauki ścisłe	w01f061dd7652
+v033	Edukacja · Przedmioty	subject	przedmiot szkolny	wf0791e0b7385
+v033	Edukacja · Przedmioty	Civics	WOS	wb0a14b37fcd8
+v033	Edukacja · Przedmioty	Economics	ekonomia	wf197942f42e7
+v033	Edukacja · Przedmioty	Philosophy	filozofia	w8c9e7f423fd0
+v034	Edukacja · Przybory szkolne	notebook	zeszyt	wa934557a64ff
+v034	Edukacja · Przybory szkolne	exercise book	ćwiczeniówka	w820e1e8e4601
+v034	Edukacja · Przybory szkolne	textbook	podręcznik	wb1c3a72ecf12
+v034	Edukacja · Przybory szkolne	dictionary	słownik	w1cd3279dbaa7
+v034	Edukacja · Przybory szkolne	pencil case	piórnik	wabbb38220c5f
+v034	Edukacja · Przybory szkolne	pen	długopis	wf55492afa719
+v034	Edukacja · Przybory szkolne	pencil	ołówek	w1864ebae1a6d
+v034	Edukacja · Przybory szkolne	rubber	gumka	wf444df2993d7
+v034	Edukacja · Przybory szkolne	ruler	linijka	w3e3efeefaca5
+v034	Edukacja · Przybory szkolne	sharpener	temperówka	wcfabe54c0804
+v034	Edukacja · Przybory szkolne	scissors	nożyczki	wf1f7ef82ed52
+v034	Edukacja · Przybory szkolne	glue	klej	w4f057bf09275
+v034	Edukacja · Przybory szkolne	highlighter	zakreślacz	w60b99d1f7c18
+v034	Edukacja · Przybory szkolne	felt-tip	flamaster	w2c0cf9e1fa6e
+v034	Edukacja · Przybory szkolne	schoolbag	tornister	w25a29e2bda5f
+v034	Edukacja · Przybory szkolne	backpack	plecak	w3eff83118de6
+v034	Edukacja · Przybory szkolne	calculator	kalkulator	w13d3afd23ae8
+v034	Edukacja · Przybory szkolne	compass	cyrkiel	wab10ee988fe0
+v034	Edukacja · Przybory szkolne	stapler	zszywacz	w353b56907d5b
+v034	Edukacja · Przybory szkolne	folder	segregator	w1d74f7251be3
+v035	Edukacja · Typy szkół	academy	uczelnia	wec6a49ab9884
+v035	Edukacja · Typy szkół	college	szkoła wyższa	w1f77496fcbed
+v035	Edukacja · Typy szkół	primary school	szkoła podstawowa	w98efda9301ed
+v035	Edukacja · Typy szkół	fee-paying school	płatna szkoła	wc7d02ea11a53
+v035	Edukacja · Typy szkół	high school	liceum	we5f43d63c318
+v035	Edukacja · Typy szkół	independent school	szkoła społeczna	wdd67f2a1cdca
+v035	Edukacja · Typy szkół	kindergarten	przedszkole	wab25f1383664
+v035	Edukacja · Typy szkół	mixed school	szkoła koedukacyjna	w6672f2ab9c8d
+v035	Edukacja · Typy szkół	private school	szkoła prywatna	w53479eb89755
+v035	Edukacja · Typy szkół	single-sex school	szkoła żeńska/męska	wd985d4eab112
+v035	Edukacja · Typy szkół	public school	szkoła publiczna	w32b44bddcc74
+v035	Edukacja · Typy szkół	university	uniwersytet	w9b085a938edc
+v035	Edukacja · Typy szkół	vocational school	szkoła zawodowa	w8d0bd42d10fe
+v035	Edukacja · Typy szkół	nursery	żłobek	wb52a83e20774
+v035	Edukacja · Typy szkół	secondary school	szkoła średnia	w73adcd8bc75a
+v035	Edukacja · Typy szkół	boarding school	szkoła z internatem	w4a7498851583
+v035	Edukacja · Typy szkół	state school	szkoła państwowa	w5052fca64fe5
+v035	Edukacja · Typy szkół	language school	szkoła językowa	w56d850f4f02b
+v035	Edukacja · Typy szkół	art school	szkoła artystyczna	wb4743c9d1447
+v035	Edukacja · Typy szkół	evening school	szkoła wieczorowa	we21ee80b2d20
+v036	Edukacja · Wyposażenie szkoły	blackboard	tablica	wc65c92a37f67
+v036	Edukacja · Wyposażenie szkoły	whiteboard	biała tablica	wdd1f3f64de66
+v036	Edukacja · Wyposażenie szkoły	chalk	kreda	wcb450a8ea3e7
+v036	Edukacja · Wyposażenie szkoły	board rubber	gąbka	w0f8db4e0cffc
+v036	Edukacja · Wyposażenie szkoły	timetable	plan lekcji	wde546d9f41f4
+v036	Edukacja · Wyposażenie szkoły	locker	szafka	wb7e907889e91
+v036	Edukacja · Wyposażenie szkoły	projector	projektor	w542166b577c8
+v036	Edukacja · Wyposażenie szkoły	classroom	klasa	w74ea06ea053d
+v036	Edukacja · Wyposażenie szkoły	gym	sala gimnastyczna	w88eb0d69c65c
+v036	Edukacja · Wyposażenie szkoły	library	biblioteka	wd63169003019
+v036	Edukacja · Wyposażenie szkoły	canteen	stołówka	w171c91837b6b
+v036	Edukacja · Wyposażenie szkoły	staffroom	pokój nauczycielski	w721175295af5
+v036	Edukacja · Wyposażenie szkoły	playground	boisko	w21b77976af0c
+v036	Edukacja · Wyposażenie szkoły	laboratory	laboratorium	w2e054d9f660b
+v036	Edukacja · Wyposażenie szkoły	corridor	korytarz	w24ce144f34a2
+v036	Edukacja · Wyposażenie szkoły	cloakroom	szatnia	wfee4cb48d72d
+v036	Edukacja · Wyposażenie szkoły	staff room	pokój nauczycielski	w94ac90186849
+v036	Edukacja · Wyposażenie szkoły	sports hall	hala sportowa	w66691b75a896
+v036	Edukacja · Wyposażenie szkoły	noticeboard	tablica ogłoszeń	w716e73fe98cb
+v036	Edukacja · Wyposażenie szkoły	desk	ławka	w10ab3af580eb
+v037	Praca · Kompetencje i ocena pracy	duties	obowiązki	wec912c042405
+v037	Praca · Kompetencje i ocena pracy	skills	umiejętności	w79687e6c42ee
+v037	Praca · Kompetencje i ocena pracy	experience	doświadczenie	w44a36d8e22e5
+v037	Praca · Kompetencje i ocena pracy	qualifications	kwalifikacje	w2f1e39b602d3
+v037	Praca · Kompetencje i ocena pracy	training	szkolenie	w1d65e2e54e02
+v037	Praca · Kompetencje i ocena pracy	stressful	stresujący	wde65c955d400
+v037	Praca · Kompetencje i ocena pracy	well-paid	dobrze płatny	wbde696c83fd5
+v037	Praca · Kompetencje i ocena pracy	badly-paid	źle płatny	wf4a48ade265b
+v037	Praca · Kompetencje i ocena pracy	rewarding	satysfakcjonujący	w653bd5ede3ca
+v037	Praca · Kompetencje i ocena pracy	challenging	wymagający	w3b0ce23ef7aa
+v037	Praca · Kompetencje i ocena pracy	teamwork	praca zespołowa	wcd24426899bd
+v037	Praca · Kompetencje i ocena pracy	deadline	termin	w3569171c23d0
+v037	Praca · Kompetencje i ocena pracy	responsibility	odpowiedzialność	w15b5d05b2222
+v037	Praca · Kompetencje i ocena pracy	efficiency	wydajność	w1e2e39d54313
+v037	Praca · Kompetencje i ocena pracy	motivation	motywacja	wc38d4e766548
+v037	Praca · Kompetencje i ocena pracy	reference	referencje	w8855e54a4fa4
+v037	Praca · Kompetencje i ocena pracy	probation	okres próbny	wbda12782ef23
+v037	Praca · Kompetencje i ocena pracy	appraisal	ocena pracownika	wff6d6bcde7dc
+v037	Praca · Kompetencje i ocena pracy	workload	obciążenie	w16928b36be96
+v037	Praca · Kompetencje i ocena pracy	flexible	elastyczny	w564e5e43f860
+v038	Praca · Ludzie i miejsce pracy	boss	szef	w2c721899f944
+v038	Praca · Ludzie i miejsce pracy	colleague	współpracownik	w6cb3a9c9bd8a
+v038	Praca · Ludzie i miejsce pracy	employee	pracownik	w065b1633df03
+v038	Praca · Ludzie i miejsce pracy	employer	pracodawca	w1c5f3ca5d157
+v038	Praca · Ludzie i miejsce pracy	staff	personel	w58a42d8aeb6f
+v038	Praca · Ludzie i miejsce pracy	team	zespół	we4a4052e4c43
+v038	Praca · Ludzie i miejsce pracy	office	biuro	wf875b500e114
+v038	Praca · Ludzie i miejsce pracy	factory	fabryka	w1d2b9da23b22
+v038	Praca · Ludzie i miejsce pracy	workshop	warsztat	wbd757f7232f1
+v038	Praca · Ludzie i miejsce pracy	company	firma	wb8a4f31deba3
+v038	Praca · Ludzie i miejsce pracy	branch	oddział	w358cb4079dc0
+v038	Praca · Ludzie i miejsce pracy	career	kariera	w8a000602573b
+v038	Praca · Ludzie i miejsce pracy	manager	kierownik	we2fe661bbc60
+v038	Praca · Ludzie i miejsce pracy	director	dyrektor	w63bcc59cc0f3
+v038	Praca · Ludzie i miejsce pracy	secretary	sekretarka	w150cfb1c0e0a
+v038	Praca · Ludzie i miejsce pracy	intern	stażysta	w4ef4ba54bf15
+v038	Praca · Ludzie i miejsce pracy	client	klient	wf11950ac53a2
+v038	Praca · Ludzie i miejsce pracy	warehouse	magazyn	wc14e646787db
+v038	Praca · Ludzie i miejsce pracy	laboratory	laboratorium	w2e054d9f660b
+v038	Praca · Ludzie i miejsce pracy	headquarters	siedziba	wa7a4d5837975
+v039	Praca · Szukanie pracy	job advert	ogłoszenie	w8e3bc2a9cce0
+v039	Praca · Szukanie pracy	application	podanie	w8b96f4270df9
+v039	Praca · Szukanie pracy	application form	formularz zgłoszeniowy	wc6c81028ece9
+v039	Praca · Szukanie pracy	CV	życiorys	w75ab7a208a67
+v039	Praca · Szukanie pracy	cover letter	list motywacyjny	w6962913c7187
+v039	Praca · Szukanie pracy	interview	rozmowa kwalifikacyjna	wc7bae3f913f9
+v039	Praca · Szukanie pracy	candidate	kandydat	w83a1034e6a53
+v039	Praca · Szukanie pracy	reference	referencje	w8855e54a4fa4
+v039	Praca · Szukanie pracy	vacancy	wakat	w155143f560b8
+v039	Praca · Szukanie pracy	apply	ubiegać się	w7251b98e55ac
+v039	Praca · Szukanie pracy	hire	zatrudnić	wfa747ba60dd6
+v039	Praca · Szukanie pracy	employ	zatrudniać	w0241f45dca02
+v039	Praca · Szukanie pracy	earn	zarabiać	wc1acbfe8b15b
+v039	Praca · Szukanie pracy	resign	zrezygnować	w29e16437feea
+v039	Praca · Szukanie pracy	quit	rzucić pracę	w6cbee7ba704d
+v039	Praca · Szukanie pracy	fire	zwolnić	w605b10e71fad
+v039	Praca · Szukanie pracy	dismiss	zwalniać	w20b4db19a468
+v039	Praca · Szukanie pracy	retired	emerytowany	wda489dfb9b81
+v039	Praca · Szukanie pracy	unemployed	bezrobotny	w5cae0df0b945
+v039	Praca · Szukanie pracy	unemployment	bezrobocie	w6601400ea2c5
+v039	Praca · Szukanie pracy	self-employed	samozatrudniony	w13840715d9e2
+v039	Praca · Szukanie pracy	volunteer	wolontariusz	wcdfdb94888ca
+v039	Praca · Szukanie pracy	trainee	stażysta	w0e7a37fb6f24
+v039	Praca · Szukanie pracy	internship	staż	w6927e9f6ef5c
+v040	Praca · Warunki zatrudnienia	full-time	pełny etat	w5a196cf3d793
+v040	Praca · Warunki zatrudnienia	part-time	pół etatu	wcf5fcc0f1662
+v040	Praca · Warunki zatrudnienia	shift	zmiana	w5ef06be8d8d8
+v040	Praca · Warunki zatrudnienia	overtime	nadgodziny	w4c56bca16769
+v040	Praca · Warunki zatrudnienia	salary	pensja	wbcca99ba06d3
+v040	Praca · Warunki zatrudnienia	wage	wynagrodzenie	we92f2ce0f3c1
+v040	Praca · Warunki zatrudnienia	bonus	premia	wdd7bc9865695
+v040	Praca · Warunki zatrudnienia	pay rise	podwyżka	w4b43829a8990
+v040	Praca · Warunki zatrudnienia	promotion	awans	w2a64515f6cc9
+v040	Praca · Warunki zatrudnienia	holiday	urlop	wd28c4b0979d6
+v040	Praca · Warunki zatrudnienia	sick leave	zwolnienie lekarskie	w682ac199c95d
+v040	Praca · Warunki zatrudnienia	pension	emerytura	w649a8d5057de
+v040	Praca · Warunki zatrudnienia	contract	umowa	w8993065c579d
+v040	Praca · Warunki zatrudnienia	notice	wypowiedzenie	w592fe77682da
+v040	Praca · Warunki zatrudnienia	dismissal	zwolnienie	w5b8c37d7a7ef
+v040	Praca · Warunki zatrudnienia	redundancy	zwolnienie grupowe	wbbfa02c44626
+v040	Praca · Warunki zatrudnienia	benefits	świadczenia	wee6e01f273be
+v040	Praca · Warunki zatrudnienia	night shift	nocna zmiana	we4ac21ced7bf
+v040	Praca · Warunki zatrudnienia	flexitime	ruchomy czas	wd6da910b0a60
+v040	Praca · Warunki zatrudnienia	remote work	praca zdalna	wbc71882a0819
+v041	Praca · Zawody: specjaliści	accountant	księgowy	w9da40bf1decb
+v041	Praca · Zawody: specjaliści	actor	aktor	w80098dc1f544
+v041	Praca · Zawody: specjaliści	architect	architekt	w38feac8864ed
+v041	Praca · Zawody: specjaliści	dentist	dentysta	w4b587ebd4913
+v041	Praca · Zawody: specjaliści	doctor	lekarz	wce711c6431aa
+v041	Praca · Zawody: specjaliści	engineer	inżynier	w4a8793b82eb8
+v041	Praca · Zawody: specjaliści	farmer	rolnik	w8633f3413ec6
+v041	Praca · Zawody: specjaliści	firefighter	strażak	w06d155c0f55d
+v041	Praca · Zawody: specjaliści	journalist	dziennikarz	w2be1db3c41e7
+v041	Praca · Zawody: specjaliści	judge	sędzia	w8205e7958d49
+v041	Praca · Zawody: specjaliści	lawyer	prawnik	w89b2822b2f13
+v041	Praca · Zawody: specjaliści	librarian	bibliotekarz	w12f89b199592
+v041	Praca · Zawody: specjaliści	nurse	pielęgniarka	w267b77d4456b
+v041	Praca · Zawody: specjaliści	painter	malarz	w59ddd44a66d8
+v041	Praca · Zawody: specjaliści	pilot	pilot	w2bf2415f1b0c
+v041	Praca · Zawody: specjaliści	policeman	policjant	w279830163dfe
+v041	Praca · Zawody: specjaliści	programmer	programista	wf0b925d14b40
+v041	Praca · Zawody: specjaliści	scientist	naukowiec	we64d21d8194e
+v041	Praca · Zawody: specjaliści	soldier	żołnierz	w5619452fa3e7
+v041	Praca · Zawody: specjaliści	translator	tłumacz	w5948aa290bdc
+v041	Praca · Zawody: specjaliści	vet	weterynarz	w586fba85db5d
+v041	Praca · Zawody: specjaliści	writer	pisarz	w30290d574c4e
+v042	Praca · Zawody: usługi i rzemiosło	baker	piekarz	w91269b69dce7
+v042	Praca · Zawody: usługi i rzemiosło	builder	budowlaniec	wfcdfa1207c71
+v042	Praca · Zawody: usługi i rzemiosło	butcher	rzeźnik	w5b23c49a80f5
+v042	Praca · Zawody: usługi i rzemiosło	carpenter	stolarz	wcb31068bedc1
+v042	Praca · Zawody: usługi i rzemiosło	chef	kucharz	wca444fe4e752
+v042	Praca · Zawody: usługi i rzemiosło	cleaner	sprzątacz	w8ca8691bf50f
+v042	Praca · Zawody: usługi i rzemiosło	driver	kierowca	w05c4aab2912f
+v042	Praca · Zawody: usługi i rzemiosło	electrician	elektryk	w7298e2f78e63
+v042	Praca · Zawody: usługi i rzemiosło	hairdresser	fryzjer	we9fde4a17889
+v042	Praca · Zawody: usługi i rzemiosło	mechanic	mechanik	w1fcae6753b6e
+v042	Praca · Zawody: usługi i rzemiosło	plumber	hydraulik	w5f24b92c0ae6
+v042	Praca · Zawody: usługi i rzemiosło	postman	listonosz	w75673a6177dc
+v042	Praca · Zawody: usługi i rzemiosło	salesman	sprzedawca	wd656ab9acd1f
+v042	Praca · Zawody: usługi i rzemiosło	shop assistant	ekspedient	wdc8e2c90f5c4
+v042	Praca · Zawody: usługi i rzemiosło	tailor	krawiec	wd0ae4cc8734e
+v042	Praca · Zawody: usługi i rzemiosło	waiter	kelner	wa88c9d0b13f5
+v042	Praca · Zawody: usługi i rzemiosło	waitress	kelnerka	w1d12a383e395
+v042	Praca · Zawody: usługi i rzemiosło	receptionist	recepcjonista	w9faf1be41120
+v042	Praca · Zawody: usługi i rzemiosło	barber	fryzjer męski	w0194c34511df
+v042	Praca · Zawody: usługi i rzemiosło	courier	kurier	w65d793aafb47
+v043	Życie prywatne · Dalsza rodzina	grandmother	babcia	w11d511e954ad
+v043	Życie prywatne · Dalsza rodzina	grandfather	dziadek	w3418c53abe65
+v043	Życie prywatne · Dalsza rodzina	grandparents	dziadkowie	wbf284260d404
+v043	Życie prywatne · Dalsza rodzina	grandson	wnuk	w5ad56fe338ad
+v043	Życie prywatne · Dalsza rodzina	granddaughter	wnuczka	wcb624e08f0f3
+v043	Życie prywatne · Dalsza rodzina	uncle	wujek	w50cb6fbc81eb
+v043	Życie prywatne · Dalsza rodzina	aunt	ciocia	w50ee463ab855
+v043	Życie prywatne · Dalsza rodzina	cousin	kuzyn	we2cea95b7988
+v043	Życie prywatne · Dalsza rodzina	nephew	bratanek	wfc356fbe9238
+v043	Życie prywatne · Dalsza rodzina	niece	siostrzenica	w1a99e7a33673
+v043	Życie prywatne · Dalsza rodzina	relative	krewny	w4b94ae436724
+v043	Życie prywatne · Dalsza rodzina	stepmother	macocha	w1232644141fb
+v043	Życie prywatne · Dalsza rodzina	stepfather	ojczym	w5488fe3c0a4d
+v043	Życie prywatne · Dalsza rodzina	mother-in-law	teściowa	w039c7bfa353b
+v043	Życie prywatne · Dalsza rodzina	father-in-law	teść	w2240528e5e47
+v043	Życie prywatne · Dalsza rodzina	godmother	matka chrzestna	w1bd4155e0b9d
+v043	Życie prywatne · Dalsza rodzina	godfather	ojciec chrzestny	w59afdd66e0eb
+v043	Życie prywatne · Dalsza rodzina	orphan	sierota	wc21d327ad0bd
+v043	Życie prywatne · Dalsza rodzina	in-laws	teściowie	w659fcc054797
+v043	Życie prywatne · Dalsza rodzina	great-grandmother	prababcia	wc5594bfaa772
+v044	Życie prywatne · Dzień i czas wolny	go out	wychodzić	wfaa0cf181df5
+v044	Życie prywatne · Dzień i czas wolny	come back	wracać	wae7a52392d25
+v044	Życie prywatne · Dzień i czas wolny	have lunch	jeść obiad	w691aa805dfe1
+v044	Życie prywatne · Dzień i czas wolny	have dinner	jeść kolację	w06413e057c76
+v044	Życie prywatne · Dzień i czas wolny	rest	odpoczywać	wa12c2fbc6428
+v044	Życie prywatne · Dzień i czas wolny	relax	relaksować się	wa2eb739b455b
+v044	Życie prywatne · Dzień i czas wolny	read	czytać	w5fa1a9e4f72b
+v044	Życie prywatne · Dzień i czas wolny	watch TV	oglądać telewizję	w9b05993cffa1
+v044	Życie prywatne · Dzień i czas wolny	listen	słuchać	w94db32b553ec
+v044	Życie prywatne · Dzień i czas wolny	chat	rozmawiać	wa45e79fecfab
+v044	Życie prywatne · Dzień i czas wolny	hurry	spieszyć się	w6094750d45b9
+v044	Życie prywatne · Dzień i czas wolny	be late	spóźniać się	w74673b1daec1
+v044	Życie prywatne · Dzień i czas wolny	free time	czas wolny	wce324d6c3321
+v044	Życie prywatne · Dzień i czas wolny	hobby	hobby	wb7dede4906a0
+v044	Życie prywatne · Dzień i czas wolny	routine	rutyna	w78292f368c58
+v044	Życie prywatne · Dzień i czas wolny	meet friends	spotykać się	w7c2485a83082
+v044	Życie prywatne · Dzień i czas wolny	shopping	zakupy	w5deb2a8c575e
+v044	Życie prywatne · Dzień i czas wolny	do sport	uprawiać sport	w81c037db6dce
+v044	Życie prywatne · Dzień i czas wolny	play	grać	wae0bae291620
+v044	Życie prywatne · Dzień i czas wolny	walk	spacer	w6054bd5028f0
+v045	Życie prywatne · Etapy związku i kontakty	date	randka	wd83f4e6715f3
+v045	Życie prywatne · Etapy związku i kontakty	engaged	zaręczony	w0ed339eaf9b3
+v045	Życie prywatne · Etapy związku i kontakty	get married	pobrać się	w750b77be7dd4
+v045	Życie prywatne · Etapy związku i kontakty	break up	zerwać	w2d047e93bf03
+v045	Życie prywatne · Etapy związku i kontakty	divorce	rozwód	w898a71ba542d
+v045	Życie prywatne · Etapy związku i kontakty	quarrel	kłótnia	w3ba0028a853e
+v045	Życie prywatne · Etapy związku i kontakty	argument	sprzeczka	wee7966b745c4
+v045	Życie prywatne · Etapy związku i kontakty	conflict	konflikt	wea9ecb0e7d36
+v045	Życie prywatne · Etapy związku i kontakty	make up	godzić się	w762cbb7e5e5e
+v045	Życie prywatne · Etapy związku i kontakty	meet	spotykać	w93633e5ddf4b
+v045	Życie prywatne · Etapy związku i kontakty	visit	odwiedzać	we277d6b1d11c
+v045	Życie prywatne · Etapy związku i kontakty	invite	zapraszać	wbba448a7a9af
+v045	Życie prywatne · Etapy związku i kontakty	promise	obiecywać	w1f26fb781fb0
+v045	Życie prywatne · Etapy związku i kontakty	engagement	zaręczyny	wdca3da25dce5
+v045	Życie prywatne · Etapy związku i kontakty	wedding	wesele	we00c6868dd82
+v045	Życie prywatne · Etapy związku i kontakty	anniversary	rocznica	w96ac2bfdd3db
+v045	Życie prywatne · Etapy związku i kontakty	separation	separacja	wd95035d94419
+v045	Życie prywatne · Etapy związku i kontakty	reconcile	pogodzić się	wa1e6b6277e59
+v045	Życie prywatne · Etapy związku i kontakty	propose	oświadczyć się	w0a31d60b59e8
+v045	Życie prywatne · Etapy związku i kontakty	contact	kontaktować się	we8e052359014
+v046	Życie prywatne · Najbliższa rodzina	family	rodzina	w90f9ce4d0c66
+v046	Życie prywatne · Najbliższa rodzina	parents	rodzice	w987fb9f78a9a
+v046	Życie prywatne · Najbliższa rodzina	mother	matka	w17807f8536e8
+v046	Życie prywatne · Najbliższa rodzina	father	ojciec	wcfe15ffe7a7a
+v046	Życie prywatne · Najbliższa rodzina	son	syn	w08a57a7c3b68
+v046	Życie prywatne · Najbliższa rodzina	daughter	córka	wa5faa4999fe0
+v046	Życie prywatne · Najbliższa rodzina	brother	brat	w0521235c29f7
+v046	Życie prywatne · Najbliższa rodzina	sister	siostra	wbc63d1eb1451
+v046	Życie prywatne · Najbliższa rodzina	twins	bliźnięta	w1d8ec3d5f808
+v046	Życie prywatne · Najbliższa rodzina	husband	mąż	w910cda65df0f
+v046	Życie prywatne · Najbliższa rodzina	wife	żona	wd5cdfbc70cd8
+v046	Życie prywatne · Najbliższa rodzina	only child	jedynak	w0f8c0057320f
+v046	Życie prywatne · Najbliższa rodzina	baby	niemowlę	we7e3ab01b2a8
+v046	Życie prywatne · Najbliższa rodzina	child	dziecko	w6dcc7fcff839
+v046	Życie prywatne · Najbliższa rodzina	sibling	rodzeństwo	wde4ade840ffe
+v046	Życie prywatne · Najbliższa rodzina	elder brother	starszy brat	wcbe07ff0877a
+v046	Życie prywatne · Najbliższa rodzina	younger sister	młodsza siostra	wc3dda641b448
+v046	Życie prywatne · Najbliższa rodzina	household	gospodarstwo	w2b2459204e2d
+v046	Życie prywatne · Najbliższa rodzina	upbringing	wychowanie	wecc007f718ae
+v046	Życie prywatne · Najbliższa rodzina	family life	życie rodzinne	wddc7fbb917d8
+v047	Życie prywatne · Poranek i wieczór	wake up	budzić się	w8804e3c8adc9
+v047	Życie prywatne · Poranek i wieczór	get up	wstawać	w18c7c804e7b8
+v047	Życie prywatne · Poranek i wieczór	wash	myć się	w10d30331d416
+v047	Życie prywatne · Poranek i wieczór	have breakfast	jeść śniadanie	w0a94b7fc6ed1
+v047	Życie prywatne · Poranek i wieczór	brush teeth	myć zęby	we36f4bf15a23
+v047	Życie prywatne · Poranek i wieczór	comb	czesać	w059054b71860
+v047	Życie prywatne · Poranek i wieczór	shave	golić się	w18ae08eb659c
+v047	Życie prywatne · Poranek i wieczór	get ready	szykować się	w43eb732389f0
+v047	Życie prywatne · Poranek i wieczór	bedtime	pora spania	w05139cc1c70a
+v047	Życie prywatne · Poranek i wieczór	fall asleep	zasypiać	w51a3940ea1f8
+v047	Życie prywatne · Poranek i wieczór	sleep	spać	wb327a03af5f9
+v047	Życie prywatne · Poranek i wieczór	oversleep	zaspać	w528f7f93b987
+v047	Życie prywatne · Poranek i wieczór	alarm clock	budzik	w81cb775a6bde
+v047	Życie prywatne · Poranek i wieczór	get dressed	ubierać się	we0b341a500d0
+v047	Życie prywatne · Poranek i wieczór	wash face	myć twarz	w800a64ffd957
+v047	Życie prywatne · Poranek i wieczór	dry hair	suszyć włosy	w42bdffe6264b
+v047	Życie prywatne · Poranek i wieczór	make coffee	robić kawę	w3e8b4355a52d
+v047	Życie prywatne · Poranek i wieczór	undress	rozbierać się	w4443191595da
+v047	Życie prywatne · Poranek i wieczór	set alarm	nastawić budzik	wdacab5c942f6
+v047	Życie prywatne · Poranek i wieczór	dream	śnić	w44469f248b77
+v048	Życie prywatne · Znajomi i bliscy	friend	przyjaciel	wfc5e242a146a
+v048	Życie prywatne · Znajomi i bliscy	best friend	najlepszy przyjaciel	wc3ea62a59280
+v048	Życie prywatne · Znajomi i bliscy	acquaintance	znajomy	we24a39f602f2
+v048	Życie prywatne · Znajomi i bliscy	mate	kumpel	w8dd4b0fea531
+v048	Życie prywatne · Znajomi i bliscy	girlfriend	dziewczyna	wbb078d013723
+v048	Życie prywatne · Znajomi i bliscy	boyfriend	chłopak	wc74e073a86a6
+v048	Życie prywatne · Znajomi i bliscy	partner	partner	w743df752f725
+v048	Życie prywatne · Znajomi i bliscy	couple	para	w85210b1e60ed
+v048	Życie prywatne · Znajomi i bliscy	relationship	związek	wfc481e5a10ca
+v048	Życie prywatne · Znajomi i bliscy	friendship	przyjaźń	w0ce500416fdf
+v048	Życie prywatne · Znajomi i bliscy	love	miłość	w6dfe891093a5
+v048	Życie prywatne · Znajomi i bliscy	trust	ufać	w3293a42fe144
+v048	Życie prywatne · Znajomi i bliscy	support	wspierać	w7fd823849874
+v048	Życie prywatne · Znajomi i bliscy	miss	tęsknić	w8f5804f9722e
+v048	Życie prywatne · Znajomi i bliscy	neighbour	sąsiad	w844c5f0c0daa
+v048	Życie prywatne · Znajomi i bliscy	colleague	współpracownik	w6cb3a9c9bd8a
+v048	Życie prywatne · Znajomi i bliscy	company	towarzystwo	w3b7d2004eab7
+v048	Życie prywatne · Znajomi i bliscy	loyalty	lojalność	w78357305d62a
+v048	Życie prywatne · Znajomi i bliscy	respect	szacunek	wf6d84c64d821
+v048	Życie prywatne · Znajomi i bliscy	understanding	zrozumienie	w60ffc8509fd6
+v049	Życie prywatne · Święta i uroczystości	birthday	urodziny	w375662461299
+v049	Życie prywatne · Święta i uroczystości	nameday	imieniny	wf9488d5656ff
+v049	Życie prywatne · Święta i uroczystości	anniversary	rocznica	w96ac2bfdd3db
+v049	Życie prywatne · Święta i uroczystości	wedding	ślub	w92683d78f15e
+v049	Życie prywatne · Święta i uroczystości	engagement	zaręczyny	wdca3da25dce5
+v049	Życie prywatne · Święta i uroczystości	honeymoon	miesiąc miodowy	w74fa285eb829
+v049	Życie prywatne · Święta i uroczystości	funeral	pogrzeb	wdfd1fdc6c838
+v049	Życie prywatne · Święta i uroczystości	christening	chrzest	w6d0be4e55d1a
+v049	Życie prywatne · Święta i uroczystości	Christmas	Boże Narodzenie	wc6c81ec13e87
+v049	Życie prywatne · Święta i uroczystości	Christmas Eve	Wigilia	w8ad3d510df35
+v049	Życie prywatne · Święta i uroczystości	Easter	Wielkanoc	wef608719fe43
+v049	Życie prywatne · Święta i uroczystości	New Year	Nowy Rok	wee2cd11279eb
+v049	Życie prywatne · Święta i uroczystości	carnival	karnawał	w8f4f5228b856
+v049	Życie prywatne · Święta i uroczystości	party	impreza	we1f9766d089a
+v049	Życie prywatne · Święta i uroczystości	guest	gość	w3d8c36b0aa3c
+v049	Życie prywatne · Święta i uroczystości	host	gospodarz	wd49fc8a7a6fc
+v049	Życie prywatne · Święta i uroczystości	invitation	zaproszenie	w14bfed946892
+v049	Życie prywatne · Święta i uroczystości	present	prezent	w1fe7657c6e8b
+v049	Życie prywatne · Święta i uroczystości	card	kartka	w1759adeca57c
+v049	Życie prywatne · Święta i uroczystości	decoration	dekoracja	w48be91d033dd
+v049	Życie prywatne · Święta i uroczystości	fireworks	fajerwerki	w8442889a2438
+v049	Życie prywatne · Święta i uroczystości	candle	świeczka	wa803d5bed372
+v049	Życie prywatne · Święta i uroczystości	celebrate	świętować	w814ee2ebfb4c
+v049	Życie prywatne · Święta i uroczystości	congratulate	gratulować	w366c2a13d362
+v049	Życie prywatne · Święta i uroczystości	toast	toast	w5bdd4e3d1e9f
+v050	Żywienie · Gotowanie	boil	gotować	w511be1f9ab41
+v050	Żywienie · Gotowanie	fry	smażyć	w2d8d89fe603a
+v050	Żywienie · Gotowanie	bake	piec	wcdfdb515d57f
+v050	Żywienie · Gotowanie	roast	piec mięso	w4b8830c94b84
+v050	Żywienie · Gotowanie	grill	grillować	w0def281ea6c9
+v050	Żywienie · Gotowanie	stew	dusić	w831d56d37c5d
+v050	Żywienie · Gotowanie	reheat	odgrzewać	w795a4a0fc0f6
+v050	Żywienie · Gotowanie	chop	siekać	wf1b8857ee0f1
+v050	Żywienie · Gotowanie	slice	kroić	wbc336172424d
+v050	Żywienie · Gotowanie	peel	obierać	w397a95c44a59
+v050	Żywienie · Gotowanie	grate	trzeć	w06bb905753a7
+v050	Żywienie · Gotowanie	mix	mieszać	wc86b5b69397a
+v050	Żywienie · Gotowanie	stir	mieszać łyżką	w1a59ecdd59cd
+v050	Żywienie · Gotowanie	pour	nalewać	wc5a549b5446a
+v050	Żywienie · Gotowanie	serve	podawać	wc20de393c1cf
+v050	Żywienie · Gotowanie	taste	smakować	wa3b4ad8ce647
+v050	Żywienie · Gotowanie	season	doprawiać	w68457de4ed73
+v050	Żywienie · Gotowanie	knead	zagniatać	wd6d33f6aae70
+v050	Żywienie · Gotowanie	whisk	ubijać	w1eca6fdb323a
+v050	Żywienie · Gotowanie	defrost	rozmrażać	w46c0a7304fff
+v051	Żywienie · Mięso, nabiał, pieczywo	beef	wołowina	w2c74252a28a3
+v051	Żywienie · Mięso, nabiał, pieczywo	pork	wieprzowina	w00c77ef48bf7
+v051	Żywienie · Mięso, nabiał, pieczywo	chicken	kurczak	w1e2e4d5edf49
+v051	Żywienie · Mięso, nabiał, pieczywo	ham	szynka	wdc73bbf1d661
+v051	Żywienie · Mięso, nabiał, pieczywo	sausage	kiełbasa	w2a7136820a1e
+v051	Żywienie · Mięso, nabiał, pieczywo	fish	ryba	w453b0d9243e7
+v051	Żywienie · Mięso, nabiał, pieczywo	egg	jajko	we9a1fc0201b7
+v051	Żywienie · Mięso, nabiał, pieczywo	cheese	ser	w56cdd0fc1fca
+v051	Żywienie · Mięso, nabiał, pieczywo	butter	masło	w3d7c65bb349b
+v051	Żywienie · Mięso, nabiał, pieczywo	milk	mleko	wa8aeca52eff1
+v051	Żywienie · Mięso, nabiał, pieczywo	cream	śmietana	w685a0a2dd011
+v051	Żywienie · Mięso, nabiał, pieczywo	yoghurt	jogurt	w5f4b601e5c80
+v051	Żywienie · Mięso, nabiał, pieczywo	bread	chleb	w77d7139e2dea
+v051	Żywienie · Mięso, nabiał, pieczywo	roll	bułka	wd7ceac778515
+v051	Żywienie · Mięso, nabiał, pieczywo	flour	mąka	wd465ee29af93
+v051	Żywienie · Mięso, nabiał, pieczywo	turkey	indyk	w7488b038cf6d
+v051	Żywienie · Mięso, nabiał, pieczywo	lamb	jagnięcina	w671b776056f1
+v051	Żywienie · Mięso, nabiał, pieczywo	bacon	boczek	w7a4cb54e5b12
+v051	Żywienie · Mięso, nabiał, pieczywo	yolk	żółtko	w9c7d5f72168b
+v051	Żywienie · Mięso, nabiał, pieczywo	toast	tost	wf76ffec86c22
+v052	Żywienie · Owoce i warzywa	apple	jabłko	w7e3f68aae055
+v052	Żywienie · Owoce i warzywa	banana	banan	w74e87f447d11
+v052	Żywienie · Owoce i warzywa	strawberry	truskawka	wa4e2d2a5f585
+v052	Żywienie · Owoce i warzywa	cherry	wiśnia	wd7bad48b3cf4
+v052	Żywienie · Owoce i warzywa	grapes	winogrona	w2480b45c9293
+v052	Żywienie · Owoce i warzywa	lemon	cytryna	we62493f2f33b
+v052	Żywienie · Owoce i warzywa	pear	gruszka	wc34e71bf7de7
+v052	Żywienie · Owoce i warzywa	peach	brzoskwinia	wf5b3be59445c
+v052	Żywienie · Owoce i warzywa	plum	śliwka	wbbad2c62b71b
+v052	Żywienie · Owoce i warzywa	carrot	marchewka	w7c3e21947b5f
+v052	Żywienie · Owoce i warzywa	potato	ziemniak	w5074bf076f9b
+v052	Żywienie · Owoce i warzywa	tomato	pomidor	w958179734459
+v052	Żywienie · Owoce i warzywa	cucumber	ogórek	w236ce8a6491f
+v052	Żywienie · Owoce i warzywa	onion	cebula	w70e732fee5ae
+v052	Żywienie · Owoce i warzywa	garlic	czosnek	w562bafadb74b
+v052	Żywienie · Owoce i warzywa	cabbage	kapusta	w0413a961ba43
+v052	Żywienie · Owoce i warzywa	mushroom	grzyb	w9b2bef68353e
+v052	Żywienie · Owoce i warzywa	pepper	papryka	w972847bfdf4c
+v052	Żywienie · Owoce i warzywa	beans	fasola	wa5388a7062ba
+v052	Żywienie · Owoce i warzywa	peas	groszek	wca5a6f09c469
+v053	Żywienie · Posiłki i dania	breakfast	śniadanie	wfb3a1bc7a542
+v053	Żywienie · Posiłki i dania	brunch	drugie śniadanie	w931081066571
+v053	Żywienie · Posiłki i dania	lunch	obiad	w898f87abf157
+v053	Żywienie · Posiłki i dania	dinner	kolacja	wb97a0d2a8e23
+v053	Żywienie · Posiłki i dania	supper	wieczerza	wde9a345c7a89
+v053	Żywienie · Posiłki i dania	snack	przekąska	w526b365bf463
+v053	Żywienie · Posiłki i dania	starter	przystawka	we1936243e69b
+v053	Żywienie · Posiłki i dania	main course	danie główne	wb7d306086994
+v053	Żywienie · Posiłki i dania	dessert	deser	wc62a2f4cb1f0
+v053	Żywienie · Posiłki i dania	dish	potrawa	w6d6786101526
+v053	Żywienie · Posiłki i dania	meal	posiłek	w205efcf4f7e0
+v053	Żywienie · Posiłki i dania	recipe	przepis	w64cf6fdbe21b
+v053	Żywienie · Posiłki i dania	portion	porcja	w2381ae529280
+v053	Żywienie · Posiłki i dania	diet	dieta	wf3ee2b37b685
+v053	Żywienie · Posiłki i dania	vegetarian	wegetarianin	w207ea8b4986d
+v053	Żywienie · Posiłki i dania	vegan	weganin	wda91f53d60ca
+v053	Żywienie · Posiłki i dania	side dish	dodatek	wf589d10c7b8b
+v053	Żywienie · Posiłki i dania	soup	zupa	wc01db0e281a3
+v053	Żywienie · Posiłki i dania	salad	sałatka	w9c5b52aa3852
+v053	Żywienie · Posiłki i dania	sandwich	kanapka	w74bfb539c26f
+v054	Żywienie · Smaki i stan potrawy	delicious	pyszny	w745846411d3f
+v054	Żywienie · Smaki i stan potrawy	tasty	smaczny	wcacd30118631
+v054	Żywienie · Smaki i stan potrawy	disgusting	obrzydliwy	wf80c027807f1
+v054	Żywienie · Smaki i stan potrawy	sweet	słodki	w71dc0e41061f
+v054	Żywienie · Smaki i stan potrawy	sour	kwaśny	w25200031da6d
+v054	Żywienie · Smaki i stan potrawy	bitter	gorzki	wc239fe56cd28
+v054	Żywienie · Smaki i stan potrawy	salty	słony	w99c77f6bad6f
+v054	Żywienie · Smaki i stan potrawy	spicy	ostry	w171b9631c824
+v054	Żywienie · Smaki i stan potrawy	fresh	świeży	weae10c94e863
+v054	Żywienie · Smaki i stan potrawy	stale	czerstwy	w76da7fd09cd4
+v054	Żywienie · Smaki i stan potrawy	raw	surowy	w3bbfc698ba08
+v054	Żywienie · Smaki i stan potrawy	fried	smażony	w98257a83ca36
+v054	Żywienie · Smaki i stan potrawy	boiled	gotowany	w2c23807516de
+v054	Żywienie · Smaki i stan potrawy	frozen	mrożony	w68da9d9c3ca7
+v054	Żywienie · Smaki i stan potrawy	healthy	zdrowy	w30f49669ca76
+v054	Żywienie · Smaki i stan potrawy	unhealthy	niezdrowy	w3a7cb0f021d8
+v054	Żywienie · Smaki i stan potrawy	hungry	głodny	wc112ba2f7622
+v054	Żywienie · Smaki i stan potrawy	thirsty	spragniony	wc09f0b55e611
+v054	Żywienie · Smaki i stan potrawy	full	najedzony	wd44ebbe32a41
+v054	Żywienie · Smaki i stan potrawy	greasy	tłusty	w9bfe32f8273e
+v055	Żywienie · Słodycze i napoje	rice	ryż	w65659d6280b5
+v055	Żywienie · Słodycze i napoje	pasta	makaron	wfc4678e9a40c
+v055	Żywienie · Słodycze i napoje	sugar	cukier	w8fe7dd5a413f
+v055	Żywienie · Słodycze i napoje	salt	sól	w31260ca0fe0a
+v055	Żywienie · Słodycze i napoje	honey	miód	w24de1280de5f
+v055	Żywienie · Słodycze i napoje	cake	ciasto	wcbc9981f6f2b
+v055	Żywienie · Słodycze i napoje	biscuit	ciastko	w40ae412e6b47
+v055	Żywienie · Słodycze i napoje	ice cream	lody	wa584494c2ebc
+v055	Żywienie · Słodycze i napoje	chocolate	czekolada	w3eacb2b2c72a
+v055	Żywienie · Słodycze i napoje	juice	sok	w7d3cd2ab76b5
+v055	Żywienie · Słodycze i napoje	tea	herbata	wa8fb1ac2543d
+v055	Żywienie · Słodycze i napoje	coffee	kawa	wc3d969d897ae
+v055	Żywienie · Słodycze i napoje	water	woda	w1aa6c0e0aa33
+v055	Żywienie · Słodycze i napoje	beer	piwo	w121d08e6c1c6
+v055	Żywienie · Słodycze i napoje	wine	wino	w8604c57f4334
+v055	Żywienie · Słodycze i napoje	jam	dżem	w45105b706392
+v055	Żywienie · Słodycze i napoje	pancake	naleśnik	w7c896f90cd05
+v055	Żywienie · Słodycze i napoje	sweets	cukierki	w185f2f96df32
+v055	Żywienie · Słodycze i napoje	lemonade	lemoniada	wa65baa06c9d7
+v055	Żywienie · Słodycze i napoje	mineral water	woda mineralna	wb5215fac86d7
+v056	Żywienie · W restauracji	menu	menu	w305b80d5726c
+v056	Żywienie · W restauracji	bill	rachunek	w6e85b96452be
+v056	Żywienie · W restauracji	tip	napiwek	wada646a2e9e4
+v056	Żywienie · W restauracji	order	zamówienie	w70d5363a41c9
+v056	Żywienie · W restauracji	restaurant	restauracja	w8dba6d96ba6d
+v056	Żywienie · W restauracji	cafe	kawiarnia	wd006cd3044c9
+v056	Żywienie · W restauracji	canteen	stołówka	w171c91837b6b
+v056	Żywienie · W restauracji	pub	pub	wc3c6d02aa777
+v056	Żywienie · W restauracji	takeaway	na wynos	wa1253f970d6d
+v056	Żywienie · W restauracji	fast food	fast food	w4366994eec62
+v056	Żywienie · W restauracji	waiter	kelner	wa88c9d0b13f5
+v056	Żywienie · W restauracji	reserve	rezerwować	w81d5d1413e23
+v056	Żywienie · W restauracji	waitress	kelnerka	w1d12a383e395
+v056	Żywienie · W restauracji	table	stolik	waab30d95856e
+v056	Żywienie · W restauracji	booking	rezerwacja	w02856bcc8c99
+v056	Żywienie · W restauracji	service	obsługa	w324defcb93ec
+v056	Żywienie · W restauracji	napkin	serwetka	wca627ee2265c
+v056	Żywienie · W restauracji	cutlery	sztućce	w04786996fd9c
+v056	Żywienie · W restauracji	bar	bar	w9e2c17ee6129
+v056	Żywienie · W restauracji	self-service	samoobsługa	w2b6c5332af6e
+v057	Zakupy · Bank i operacje	credit card	karta kredytowa	wc611674b4933
+v057	Zakupy · Bank i operacje	bank account	konto bankowe	wa7931aa9d2af
+v057	Zakupy · Bank i operacje	cash machine	bankomat	w34d6dc7ba4f7
+v057	Zakupy · Bank i operacje	transfer	przelew	w13a626aa5988
+v057	Zakupy · Bank i operacje	loan	pożyczka	w461812607aab
+v057	Zakupy · Bank i operacje	debt	dług	w594d6d625d0b
+v057	Zakupy · Bank i operacje	savings	oszczędności	wc17d6520deb4
+v057	Zakupy · Bank i operacje	budget	budżet	w6219591260df
+v057	Zakupy · Bank i operacje	pay	płacić	wb08fc1c7c02c
+v057	Zakupy · Bank i operacje	spend	wydawać	w737338d9ad8d
+v057	Zakupy · Bank i operacje	save	oszczędzać	wb771266c1370
+v057	Zakupy · Bank i operacje	borrow	pożyczać od	w914483cf1c77
+v057	Zakupy · Bank i operacje	lend	pożyczać komuś	we0e59dd1998c
+v057	Zakupy · Bank i operacje	owe	być winnym	w320892414bec
+v057	Zakupy · Bank i operacje	afford	pozwolić sobie	wcb89f9d9d134
+v057	Zakupy · Bank i operacje	waste	marnować	wbc866a1ad35b
+v057	Zakupy · Bank i operacje	interest	odsetki	w707d4968cae5
+v057	Zakupy · Bank i operacje	withdraw	wypłacać	w53cbd4fde8dd
+v057	Zakupy · Bank i operacje	deposit	wpłacać	wea6ae138c28c
+v057	Zakupy · Bank i operacje	balance	saldo	wf78753809cce
+v058	Zakupy · Pieniądze i ceny	money	pieniądze	we1f964e5a462
+v058	Zakupy · Pieniądze i ceny	cash	gotówka	w602928fe9f33
+v058	Zakupy · Pieniądze i ceny	coin	moneta	wf75b7d7433de
+v058	Zakupy · Pieniądze i ceny	note	banknot	w49bee20944c9
+v058	Zakupy · Pieniądze i ceny	change	reszta	w8351f0d0144a
+v058	Zakupy · Pieniądze i ceny	price	cena	w4ea08a9f2c16
+v058	Zakupy · Pieniądze i ceny	cost	koszt	w7a4c16b33dc9
+v058	Zakupy · Pieniądze i ceny	value	wartość	w5a075bb56e37
+v058	Zakupy · Pieniądze i ceny	cheap	tani	we1f323e814ab
+v058	Zakupy · Pieniądze i ceny	expensive	drogi	wc058e9eb15eb
+v058	Zakupy · Pieniądze i ceny	free	darmowy	w6ced8395372b
+v058	Zakupy · Pieniądze i ceny	bill	rachunek	w6e85b96452be
+v058	Zakupy · Pieniądze i ceny	wallet	portfel	w1a258d05a9a8
+v058	Zakupy · Pieniądze i ceny	purse	portmonetka	wd8c15b942e1e
+v058	Zakupy · Pieniądze i ceny	currency	waluta	w7b84b166d49a
+v058	Zakupy · Pieniądze i ceny	exchange rate	kurs walut	w4f5f56d9ab34
+v058	Zakupy · Pieniądze i ceny	total	suma	w4f08dcd01a0f
+v058	Zakupy · Pieniądze i ceny	deposit	zaliczka	wd0702020a8d3
+v058	Zakupy · Pieniądze i ceny	instalment	rata	w9cb3bf5fc701
+v058	Zakupy · Pieniądze i ceny	worth	wart	w24857b751c99
+v059	Zakupy · Rodzaje sklepów	shop	sklep	w440a3a059edd
+v059	Zakupy · Rodzaje sklepów	shopping centre	centrum handlowe	w70d86f0af21a
+v059	Zakupy · Rodzaje sklepów	department store	dom towarowy	w8f3b67657030
+v059	Zakupy · Rodzaje sklepów	supermarket	supermarket	wae59943f15bd
+v059	Zakupy · Rodzaje sklepów	grocery	spożywczy	w6d3193c34599
+v059	Zakupy · Rodzaje sklepów	bakery	piekarnia	wbd8cd36ed5c7
+v059	Zakupy · Rodzaje sklepów	butcher's	mięsny	w2605a065d377
+v059	Zakupy · Rodzaje sklepów	chemist's	apteka	wa384db836fa0
+v059	Zakupy · Rodzaje sklepów	bookshop	księgarnia	wbc5b80751947
+v059	Zakupy · Rodzaje sklepów	newsagent's	kiosk	w89220e10febf
+v059	Zakupy · Rodzaje sklepów	market	targ	wd42ce1843e49
+v059	Zakupy · Rodzaje sklepów	stall	stoisko	w13de14d4bab3
+v059	Zakupy · Rodzaje sklepów	counter	lada	w2d3bf1cd7bab
+v059	Zakupy · Rodzaje sklepów	shelf	półka	w99ea59058d6c
+v059	Zakupy · Rodzaje sklepów	checkout	kasa	w60f0d7cd040c
+v059	Zakupy · Rodzaje sklepów	queue	kolejka	w54b56d30b032
+v059	Zakupy · Rodzaje sklepów	florist's	kwiaciarnia	w67f2f88e58be
+v059	Zakupy · Rodzaje sklepów	jeweller's	jubiler	w2bbf1de119c4
+v059	Zakupy · Rodzaje sklepów	boutique	butik	w57157dc631a2
+v059	Zakupy · Rodzaje sklepów	kiosk	kiosk	wff798b49d7ce
+v060	Zakupy · Usługi	service	usługa	w6ad736e8997f
+v060	Zakupy · Usługi	post office	poczta	we2285b15bb55
+v060	Zakupy · Usługi	bank	bank	wf5eaac5d2019
+v060	Zakupy · Usługi	hairdresser's	fryzjer	w32b1db5044ef
+v060	Zakupy · Usługi	laundry	pralnia	wc81f8d306469
+v060	Zakupy · Usługi	dry cleaner's	pralnia chemiczna	w161e41563bf8
+v060	Zakupy · Usługi	garage	warsztat	wd41f6ad634b7
+v060	Zakupy · Usługi	car wash	myjnia	w52a9dc7d9436
+v060	Zakupy · Usługi	petrol station	stacja benzynowa	w65faf121d49b
+v060	Zakupy · Usługi	travel agency	biuro podróży	wc10cc04ad14c
+v060	Zakupy · Usługi	insurance	ubezpieczenie	w81efa38abbf1
+v060	Zakupy · Usługi	repair	naprawa	wbd501c5998ad
+v060	Zakupy · Usługi	delivery	dostawa	wb7c5ebf276ec
+v060	Zakupy · Usługi	order	zamawiać	w9fadc90eadb7
+v060	Zakupy · Usługi	parcel	paczka	wd2cdb247cb51
+v060	Zakupy · Usługi	letter	list	wed6904f866e7
+v060	Zakupy · Usługi	stamp	znaczek	wa22f1c020c8c
+v060	Zakupy · Usługi	envelope	koperta	wda2dfd440d73
+v060	Zakupy · Usługi	address	adres	w149754f2d29c
+v060	Zakupy · Usługi	send	wysyłać	wfece9c57332c
+v060	Zakupy · Usługi	book	rezerwować	wb9f850fcc953
+v060	Zakupy · Usługi	cancel	odwołać	wb9e1e3c48cfd
+v060	Zakupy · Usługi	appointment	wizyta	w0b7051b039b3
+v061	Zakupy · Zakupy i reklamacje	trolley	wózek	wdb6a512097ab
+v061	Zakupy · Zakupy i reklamacje	basket	koszyk	wf2bb284e693a
+v061	Zakupy · Zakupy i reklamacje	customer	klient	wba044629b4b7
+v061	Zakupy · Zakupy i reklamacje	goods	towary	w8b43bc29b6bb
+v061	Zakupy · Zakupy i reklamacje	product	produkt	w6b878772947f
+v061	Zakupy · Zakupy i reklamacje	brand	marka	wc5fdc0901ad5
+v061	Zakupy · Zakupy i reklamacje	size	rozmiar	w54b5fd64c909
+v061	Zakupy · Zakupy i reklamacje	fitting room	przymierzalnia	w1bb7176129c9
+v061	Zakupy · Zakupy i reklamacje	sale	wyprzedaż	w2f1b4d89e2c8
+v061	Zakupy · Zakupy i reklamacje	discount	zniżka	w122528d3c52f
+v061	Zakupy · Zakupy i reklamacje	bargain	okazja	wda32c1376c8e
+v061	Zakupy · Zakupy i reklamacje	receipt	paragon	we068623428e2
+v061	Zakupy · Zakupy i reklamacje	refund	zwrot pieniędzy	w4b8461d3bb4e
+v061	Zakupy · Zakupy i reklamacje	exchange	wymiana	w0d4cdad8c745
+v061	Zakupy · Zakupy i reklamacje	guarantee	gwarancja	w82b33f6c7b10
+v061	Zakupy · Zakupy i reklamacje	complaint	reklamacja	wf40f8c799c20
+v061	Zakupy · Zakupy i reklamacje	faulty	wadliwy	wbbbf2a3fe3b1
+v061	Zakupy · Zakupy i reklamacje	warranty	gwarancja	w93f323064afb
+v061	Zakupy · Zakupy i reklamacje	delivery	dostawa	wb7c5ebf276ec
+v061	Zakupy · Zakupy i reklamacje	packaging	opakowanie	w9548c1a2aa88
+v062	Podróże · Bilety i rozkład	ticket	bilet	w029228d68c74
+v062	Podróże · Bilety i rozkład	one-way	jednokierunkowy	wbc1438d10540
+v062	Podróże · Bilety i rozkład	return ticket	bilet powrotny	w7d9a2cf93294
+v062	Podróże · Bilety i rozkład	timetable	rozkład jazdy	w8da7619f238d
+v062	Podróże · Bilety i rozkład	departure	odlot	w1a2cb8b434d3
+v062	Podróże · Bilety i rozkład	arrival	przylot	w5452774aa17a
+v062	Podróże · Bilety i rozkład	delay	opóźnienie	w460a9011c7ad
+v062	Podróże · Bilety i rozkład	flight	lot	wd887562c3a61
+v062	Podróże · Bilety i rozkład	take off	startować	w9f4d87da3a5a
+v062	Podróże · Bilety i rozkład	land	lądować	wc755330031b7
+v062	Podróże · Bilety i rozkład	board	wsiadać	waed25b9f8d05
+v062	Podróże · Bilety i rozkład	miss	przegapić	w3100767847c9
+v062	Podróże · Bilety i rozkład	change	przesiadać się	wc4865c6f50d1
+v062	Podróże · Bilety i rozkład	single ticket	bilet w jedną stronę	w5919a9d6ea86
+v062	Podróże · Bilety i rozkład	season ticket	bilet okresowy	w8a05464f5618
+v062	Podróże · Bilety i rozkład	fare	opłata	wcf894c51623e
+v062	Podróże · Bilety i rozkład	connection	przesiadka	w2c9c1d986c5d
+v062	Podróże · Bilety i rozkład	cancellation	odwołanie	w73321c41ac47
+v062	Podróże · Bilety i rozkład	boarding	wejście	wa7592e573189
+v062	Podróże · Bilety i rozkład	destination	cel podróży	wff8b3899f30f
+v063	Podróże · Dworzec i lotnisko	airport	lotnisko	w8e3bef6e50ac
+v063	Podróże · Dworzec i lotnisko	station	dworzec	wfcfc701d5467
+v063	Podróże · Dworzec i lotnisko	bus stop	przystanek	wb10299982d0b
+v063	Podróże · Dworzec i lotnisko	platform	peron	wd12b83f8c085
+v063	Podróże · Dworzec i lotnisko	terminal	terminal	wff21b3122c1b
+v063	Podróże · Dworzec i lotnisko	gate	bramka	w4bbcb3a99e91
+v063	Podróże · Dworzec i lotnisko	check-in	odprawa	w9b43b311944b
+v063	Podróże · Dworzec i lotnisko	boarding pass	karta pokładowa	wb9c00ed83275
+v063	Podróże · Dworzec i lotnisko	passport	paszport	waa6af8a16e0e
+v063	Podróże · Dworzec i lotnisko	visa	wiza	w6eee81ef5d39
+v063	Podróże · Dworzec i lotnisko	customs	odprawa celna	wd78ee7569715
+v063	Podróże · Dworzec i lotnisko	luggage	bagaż	w62879c44b2fc
+v063	Podróże · Dworzec i lotnisko	suitcase	walizka	wa73f8ce17b1f
+v063	Podróże · Dworzec i lotnisko	hand luggage	bagaż podręczny	w5e2638df6226
+v063	Podróże · Dworzec i lotnisko	departure lounge	poczekalnia	w1e85947105a6
+v063	Podróże · Dworzec i lotnisko	security	kontrola	w9050c7773e78
+v063	Podróże · Dworzec i lotnisko	trolley	wózek	wdb6a512097ab
+v063	Podróże · Dworzec i lotnisko	baggage claim	odbiór bagażu	wdefddc3a059b
+v063	Podróże · Dworzec i lotnisko	duty-free	strefa bezcłowa	w855cf46aeaa1
+v063	Podróże · Dworzec i lotnisko	announcement	komunikat	we00acf1fd684
+v064	Podróże · Nocleg	hotel	hotel	w86b76e96edd3
+v064	Podróże · Nocleg	hostel	hostel	wf044d78c9266
+v064	Podróże · Nocleg	guesthouse	pensjonat	w96fc0f13a5a5
+v064	Podróże · Nocleg	campsite	kemping	w6325a60cb11e
+v064	Podróże · Nocleg	tent	namiot	w5f17006c6c5e
+v064	Podróże · Nocleg	caravan	przyczepa	w12fe467d8393
+v064	Podróże · Nocleg	room	pokój	w75a02fd90074
+v064	Podróże · Nocleg	single room	pokój jednoosobowy	wbffadccffb99
+v064	Podróże · Nocleg	double room	pokój dwuosobowy	w9be6af38dc68
+v064	Podróże · Nocleg	reception	recepcja	w73bb3b5e2e96
+v064	Podróże · Nocleg	booking	rezerwacja	w02856bcc8c99
+v064	Podróże · Nocleg	full board	pełne wyżywienie	w579f5d6389fd
+v064	Podróże · Nocleg	half board	dwa posiłki	w10d1b76410a7
+v064	Podróże · Nocleg	vacancy	wolny pokój	w0a92423e5dd0
+v064	Podróże · Nocleg	bed linen	pościel	w0aa6880eb4e2
+v064	Podróże · Nocleg	suite	apartament	w98d5ce8dc616
+v064	Podróże · Nocleg	lift	winda	w4642024dfa5e
+v064	Podróże · Nocleg	check-out	wymeldowanie	wdc55270ec988
+v064	Podróże · Nocleg	housekeeping	obsługa pokoi	w5b4bb1e884f3
+v064	Podróże · Nocleg	en suite	z łazienką	w340caeba0117
+v065	Podróże · Pojazdy	car	samochód	wb273bbc96b1b
+v065	Podróże · Pojazdy	bus	autobus	wbed8a69fb1a9
+v065	Podróże · Pojazdy	coach	autokar	w0537e1d9d1be
+v065	Podróże · Pojazdy	tram	tramwaj	w6f47c73c5945
+v065	Podróże · Pojazdy	train	pociąg	w2f05ab6a8989
+v065	Podróże · Pojazdy	underground	metro	w7f84f502b017
+v065	Podróże · Pojazdy	plane	samolot	w7dc5615c4199
+v065	Podróże · Pojazdy	ship	statek	wc1a4efd6b73a
+v065	Podróże · Pojazdy	ferry	prom	w96d51e7f06b5
+v065	Podróże · Pojazdy	boat	łódź	w40baad04840e
+v065	Podróże · Pojazdy	bicycle	rower	wbff384a65d38
+v065	Podróże · Pojazdy	motorbike	motocykl	we4674e5c1506
+v065	Podróże · Pojazdy	lorry	ciężarówka	w58f3764bdff8
+v065	Podróże · Pojazdy	van	furgonetka	we5065db36914
+v065	Podróże · Pojazdy	taxi	taksówka	w9e0122ec24a0
+v065	Podróże · Pojazdy	helicopter	helikopter	wf3297528eb53
+v065	Podróże · Pojazdy	lorry driver	kierowca ciężarówki	wff030e388f40
+v065	Podróże · Pojazdy	scooter	skuter	w9f4c95e45cd6
+v065	Podróże · Pojazdy	cable car	kolejka linowa	w0618e9b62021
+v065	Podróże · Pojazdy	sledge	sanki	w18155857a8da
+v066	Podróże · Ruch drogowy	driver	kierowca	w05c4aab2912f
+v066	Podróże · Ruch drogowy	passenger	pasażer	w0ddfcadc9e97
+v066	Podróże · Ruch drogowy	traffic	ruch uliczny	wfc6415c759eb
+v066	Podróże · Ruch drogowy	traffic jam	korek	wa972a6e85c6b
+v066	Podróże · Ruch drogowy	road	droga	w99a1d4630baa
+v066	Podróże · Ruch drogowy	motorway	autostrada	w6f7d3bcde249
+v066	Podróże · Ruch drogowy	crossroads	skrzyżowanie	w0cc72805adc9
+v066	Podróże · Ruch drogowy	roundabout	rondo	w77f60d623f50
+v066	Podróże · Ruch drogowy	pavement	chodnik	w3d6a5fa5047e
+v066	Podróże · Ruch drogowy	bridge	most	w8206ad4f8fa3
+v066	Podróże · Ruch drogowy	tunnel	tunel	w2d2ba6ba7648
+v066	Podróże · Ruch drogowy	petrol	benzyna	w7846521f5458
+v066	Podróże · Ruch drogowy	licence	prawo jazdy	wc07e705b535c
+v066	Podróże · Ruch drogowy	seat belt	pas bezpieczeństwa	wf2aab20308df
+v066	Podróże · Ruch drogowy	speed limit	ograniczenie prędkości	wfd95f18450b5
+v066	Podróże · Ruch drogowy	traffic lights	sygnalizacja	w4aa552c484e4
+v066	Podróże · Ruch drogowy	car park	parking	w83dc05d41e4f
+v066	Podróże · Ruch drogowy	toll	opłata drogowa	w8a4442408281
+v066	Podróże · Ruch drogowy	breakdown	awaria	w4a3bdff91049
+v066	Podróże · Ruch drogowy	detour	objazd	weca41595070e
+v067	Podróże · Zwiedzanie i wyjazdy	tourist	turysta	w0eb4bd0a8033
+v067	Podróże · Zwiedzanie i wyjazdy	guide	przewodnik	w429a48ad5282
+v067	Podróże · Zwiedzanie i wyjazdy	sightseeing	zwiedzanie	wd51e3e9dfeb8
+v067	Podróże · Zwiedzanie i wyjazdy	trip	wycieczka	w67482f4d87bd
+v067	Podróże · Zwiedzanie i wyjazdy	journey	podróż	we976dd39377d
+v067	Podróże · Zwiedzanie i wyjazdy	voyage	rejs	wd799bf90f8a8
+v067	Podróże · Zwiedzanie i wyjazdy	cruise	rejs wycieczkowy	w592995b04a5d
+v067	Podróże · Zwiedzanie i wyjazdy	holiday	wakacje	wf9b05946a9a3
+v067	Podróże · Zwiedzanie i wyjazdy	souvenir	pamiątka	wdb9de2419007
+v067	Podróże · Zwiedzanie i wyjazdy	map	mapa	wd0200cdb5819
+v067	Podróże · Zwiedzanie i wyjazdy	landmark	zabytek	w6abd2dbefbdf
+v067	Podróże · Zwiedzanie i wyjazdy	abroad	za granicą	w097dbcdf8506
+v067	Podróże · Zwiedzanie i wyjazdy	pack	pakować	wf4ce4af90545
+v067	Podróże · Zwiedzanie i wyjazdy	unpack	rozpakować	wdf9fadedf4a6
+v067	Podróże · Zwiedzanie i wyjazdy	explore	zwiedzać	w2b8d504c0560
+v067	Podróże · Zwiedzanie i wyjazdy	excursion	wycieczka fakultatywna	wb330a903e61c
+v067	Podróże · Zwiedzanie i wyjazdy	monument	pomnik	w84634350c7bf
+v067	Podróże · Zwiedzanie i wyjazdy	viewpoint	punkt widokowy	w024563f76a5f
+v067	Podróże · Zwiedzanie i wyjazdy	itinerary	plan podróży	w74ba85100d3e
+v067	Podróże · Zwiedzanie i wyjazdy	backpacking	turystyka plecakowa	wdc1809979447
+v068	Kultura · Film	film	film	w56f1147ddb13
+v068	Kultura · Film	cinema	kino	w53a12bcb715d
+v068	Kultura · Film	screen	ekran	w06e8e06117dd
+v068	Kultura · Film	comedy	komedia	w84bed65ed4a5
+v068	Kultura · Film	thriller	thriller	w74b48ede6b9a
+v068	Kultura · Film	horror	horror	wf39519d649c2
+v068	Kultura · Film	cartoon	kreskówka	wd4d5b503433e
+v068	Kultura · Film	documentary	film dokumentalny	w1a79233e6f25
+v068	Kultura · Film	science fiction	fantastyka naukowa	wd28547e2fdaf
+v068	Kultura · Film	plot	fabuła	w6174d394a080
+v068	Kultura · Film	character	postać	w58f287b4d8b4
+v068	Kultura · Film	scene	scena	w0cb0acb5b410
+v068	Kultura · Film	subtitles	napisy	w1db1be4ae74c
+v068	Kultura · Film	soundtrack	ścieżka dźwiękowa	w20440da815a6
+v068	Kultura · Film	drama	dramat	w301698a71f38
+v068	Kultura · Film	romance	romans	wb90cf5723e34
+v068	Kultura · Film	western	western	wdf2672168b21
+v068	Kultura · Film	sequel	kontynuacja	w23a42a854049
+v068	Kultura · Film	premiere	premiera	wfc39e018d34e
+v068	Kultura · Film	special effects	efekty specjalne	wbb749ada5815
+v069	Kultura · Media	media	media	w51404ad47f31
+v069	Kultura · Media	press	prasa	w758801bf31b4
+v069	Kultura · Media	newspaper	gazeta	w399a369a3a30
+v069	Kultura · Media	magazine	czasopismo	we14be86d340f
+v069	Kultura · Media	article	artykuł	w4292f5630c05
+v069	Kultura · Media	headline	nagłówek	w0e358106c136
+v069	Kultura · Media	journalist	dziennikarz	w2be1db3c41e7
+v069	Kultura · Media	editor	redaktor	w93ab9d7fc838
+v069	Kultura · Media	interview	wywiad	w0991d086452e
+v069	Kultura · Media	news	wiadomości	w8b29b93d31a2
+v069	Kultura · Media	broadcast	transmisja	w07acadd24361
+v069	Kultura · Media	channel	kanał	wd0973108b32f
+v069	Kultura · Media	programme	program	w57b83bd60867
+v069	Kultura · Media	series	serial	w9ab0c83cdc1f
+v069	Kultura · Media	episode	odcinek	wad177cfcf5e4
+v069	Kultura · Media	advert	reklama	wcc9c20bd1478
+v069	Kultura · Media	commercial	reklama telewizyjna	w00c3cf6a3ef6
+v069	Kultura · Media	viewer	widz	w59cc11bc71f9
+v069	Kultura · Media	listener	słuchacz	wd60bc9b24855
+v069	Kultura · Media	reader	czytelnik	we45c96149ab5
+v069	Kultura · Media	podcast	podcast	w0f7be2266ab3
+v069	Kultura · Media	blog	blog	wb6e0531de1e7
+v069	Kultura · Media	influencer	influencer	w2d1aedcfb0a4
+v070	Kultura · Muzyka i literatura	music	muzyka	wa5c728444ca6
+v070	Kultura · Muzyka i literatura	song	piosenka	wa33fe7f4a0ce
+v070	Kultura · Muzyka i literatura	album	album	w97aea49dfcb0
+v070	Kultura · Muzyka i literatura	concert	koncert	wd0bc787ab19e
+v070	Kultura · Muzyka i literatura	gig	koncert klubowy	wd66d7a32978b
+v070	Kultura · Muzyka i literatura	orchestra	orkiestra	wef6e21e9bd7a
+v070	Kultura · Muzyka i literatura	guitar	gitara	wa8cf1a6cee30
+v070	Kultura · Muzyka i literatura	piano	pianino	w17f6f6064aec
+v070	Kultura · Muzyka i literatura	drums	perkusja	wfec6bc0fd268
+v070	Kultura · Muzyka i literatura	violin	skrzypce	w575fe84079ba
+v070	Kultura · Muzyka i literatura	book	książka	w6b3e925c0440
+v070	Kultura · Muzyka i literatura	novel	powieść	w290a3c5b344f
+v070	Kultura · Muzyka i literatura	poem	wiersz	w0214341e35c3
+v070	Kultura · Muzyka i literatura	poetry	poezja	we5b88c08dd6f
+v070	Kultura · Muzyka i literatura	short story	opowiadanie	wc0366a5f2c38
+v070	Kultura · Muzyka i literatura	chapter	rozdział	w5b631339d420
+v070	Kultura · Muzyka i literatura	bestseller	bestseller	wafacb072366f
+v070	Kultura · Muzyka i literatura	library	biblioteka	wd63169003019
+v070	Kultura · Muzyka i literatura	publisher	wydawca	w2e599ba1fe61
+v070	Kultura · Muzyka i literatura	choir	chór	w560928065221
+v071	Kultura · Sztuki plastyczne	culture	kultura	w7bc90c8f4eba
+v071	Kultura · Sztuki plastyczne	art	sztuka	w74259cb0fafb
+v071	Kultura · Sztuki plastyczne	artist	artysta	wac645a3d68d6
+v071	Kultura · Sztuki plastyczne	painting	obraz	wad38d56cbbb7
+v071	Kultura · Sztuki plastyczne	sculpture	rzeźba	wbbb31c525fe2
+v071	Kultura · Sztuki plastyczne	gallery	galeria	w8414213b7849
+v071	Kultura · Sztuki plastyczne	museum	muzeum	w992d59eb3f56
+v071	Kultura · Sztuki plastyczne	exhibition	wystawa	w76648f7a74e5
+v071	Kultura · Sztuki plastyczne	photographer	fotograf	wb32f2068837f
+v071	Kultura · Sztuki plastyczne	designer	projektant	w89d7ab78e422
+v071	Kultura · Sztuki plastyczne	architect	architekt	w38feac8864ed
+v071	Kultura · Sztuki plastyczne	drawing	rysunek	w7012ad86a0b9
+v071	Kultura · Sztuki plastyczne	portrait	portret	w380ffb35e589
+v071	Kultura · Sztuki plastyczne	landscape	pejzaż	w24a6e8f04c62
+v071	Kultura · Sztuki plastyczne	canvas	płótno	wd7bcde904e36
+v071	Kultura · Sztuki plastyczne	brush	pędzel	wf19864f030f7
+v071	Kultura · Sztuki plastyczne	frame	rama	w6b8afe316c90
+v071	Kultura · Sztuki plastyczne	statue	posąg	wc8502b3c4f9b
+v071	Kultura · Sztuki plastyczne	curator	kurator	wc0f1dccf6dae
+v071	Kultura · Sztuki plastyczne	mural	mural	w474eee876dbb
+v072	Kultura · Teatr, scena i twórcy	theatre	teatr	w9c6a39c283ab
+v072	Kultura · Teatr, scena i twórcy	play	sztuka teatralna	wfa9c6112e87b
+v072	Kultura · Teatr, scena i twórcy	stage	scena	w7ebb61631b31
+v072	Kultura · Teatr, scena i twórcy	actor	aktor	w80098dc1f544
+v072	Kultura · Teatr, scena i twórcy	actress	aktorka	we07eb58e5cc9
+v072	Kultura · Teatr, scena i twórcy	director	reżyser	w5af6dbfb7945
+v072	Kultura · Teatr, scena i twórcy	audience	publiczność	wb39c74617b3c
+v072	Kultura · Teatr, scena i twórcy	performance	przedstawienie	wfa271c9dcb55
+v072	Kultura · Teatr, scena i twórcy	ticket	bilet	w029228d68c74
+v072	Kultura · Teatr, scena i twórcy	review	recenzja	w05871a0cad32
+v072	Kultura · Teatr, scena i twórcy	critic	krytyk	w0da5490d7242
+v072	Kultura · Teatr, scena i twórcy	author	autor	w4d21e8e683dd
+v072	Kultura · Teatr, scena i twórcy	poet	poeta	wd2326080fd73
+v072	Kultura · Teatr, scena i twórcy	novelist	powieściopisarz	w14b4ecd9522f
+v072	Kultura · Teatr, scena i twórcy	composer	kompozytor	w4f8749601abb
+v072	Kultura · Teatr, scena i twórcy	singer	piosenkarz	w4799d00d9346
+v072	Kultura · Teatr, scena i twórcy	band	zespół	wc8cb4c8819e6
+v072	Kultura · Teatr, scena i twórcy	costume	kostium	w7abae7523a9c
+v072	Kultura · Teatr, scena i twórcy	rehearsal	próba	w5e7f062f80dd
+v072	Kultura · Teatr, scena i twórcy	applause	brawa	w82312d599f36
+v073	Sport · Dyscypliny: hala i boisko	football	piłka nożna	w0d89c22dfcaa
+v073	Sport · Dyscypliny: hala i boisko	basketball	koszykówka	wef84c138ebcc
+v073	Sport · Dyscypliny: hala i boisko	volleyball	siatkówka	wa702043986fb
+v073	Sport · Dyscypliny: hala i boisko	handball	piłka ręczna	w4a0aeb234845
+v073	Sport · Dyscypliny: hala i boisko	tennis	tenis	w2849216ace7a
+v073	Sport · Dyscypliny: hala i boisko	table tennis	tenis stołowy	wc330b71eca7c
+v073	Sport · Dyscypliny: hala i boisko	badminton	badminton	wa8bf0e2a09a2
+v073	Sport · Dyscypliny: hala i boisko	golf	golf	wf4fb5b94416e
+v073	Sport · Dyscypliny: hala i boisko	chess	szachy	wfbefbaac5ccf
+v073	Sport · Dyscypliny: hala i boisko	gymnastics	gimnastyka	w182046589332
+v073	Sport · Dyscypliny: hala i boisko	boxing	boks	wc1e3d30d12ea
+v073	Sport · Dyscypliny: hala i boisko	wrestling	zapasy	w57a304067bff
+v073	Sport · Dyscypliny: hala i boisko	judo	judo	w803867d9892e
+v073	Sport · Dyscypliny: hala i boisko	fitness	fitness	wff56b46c2621
+v073	Sport · Dyscypliny: hala i boisko	yoga	joga	w1d0649fe5307
+v073	Sport · Dyscypliny: hala i boisko	rugby	rugby	w369d1daefd68
+v073	Sport · Dyscypliny: hala i boisko	baseball	baseball	w5c3733e66a61
+v073	Sport · Dyscypliny: hala i boisko	squash	squash	w7a06e862b4cd
+v073	Sport · Dyscypliny: hala i boisko	darts	rzutki	wfb2be2e8c8ee
+v073	Sport · Dyscypliny: hala i boisko	weightlifting	podnoszenie ciężarów	w3c403cfd3223
+v074	Sport · Dyscypliny: woda, śnieg, teren	swimming	pływanie	web4b51df898b
+v074	Sport · Dyscypliny: woda, śnieg, teren	diving	nurkowanie	w982385954abc
+v074	Sport · Dyscypliny: woda, śnieg, teren	rowing	wioślarstwo	wf940a6d957cd
+v074	Sport · Dyscypliny: woda, śnieg, teren	sailing	żeglarstwo	w5ce7bf973fcc
+v074	Sport · Dyscypliny: woda, śnieg, teren	surfing	surfing	w94e1fdd088d8
+v074	Sport · Dyscypliny: woda, śnieg, teren	skiing	narciarstwo	w6bfed3f5cd38
+v074	Sport · Dyscypliny: woda, śnieg, teren	snowboarding	snowboard	wffd055567430
+v074	Sport · Dyscypliny: woda, śnieg, teren	skating	łyżwiarstwo	w4f8a9ba0ba8d
+v074	Sport · Dyscypliny: woda, śnieg, teren	cycling	kolarstwo	w47318e22c7e5
+v074	Sport · Dyscypliny: woda, śnieg, teren	running	bieganie	w3d3afb8a901a
+v074	Sport · Dyscypliny: woda, śnieg, teren	jogging	jogging	wa2fd9fa133c0
+v074	Sport · Dyscypliny: woda, śnieg, teren	athletics	lekkoatletyka	wd79d168c5af1
+v074	Sport · Dyscypliny: woda, śnieg, teren	horse riding	jazda konna	w63fe0a931371
+v074	Sport · Dyscypliny: woda, śnieg, teren	climbing	wspinaczka	waec5c3be9c7e
+v074	Sport · Dyscypliny: woda, śnieg, teren	hiking	piesze wędrówki	wca3f75eb0c59
+v074	Sport · Dyscypliny: woda, śnieg, teren	canoeing	kajakarstwo	wc72cebeaa712
+v074	Sport · Dyscypliny: woda, śnieg, teren	windsurfing	windsurfing	we6ac7ea599c6
+v074	Sport · Dyscypliny: woda, śnieg, teren	ice hockey	hokej	w6673529a8522
+v074	Sport · Dyscypliny: woda, śnieg, teren	marathon	maraton	w7895b70b645b
+v074	Sport · Dyscypliny: woda, śnieg, teren	sledging	saneczkarstwo	wbba4b9bb00eb
+v075	Sport · Ludzie w sporcie	sportsman	sportowiec	wc40544cde332
+v075	Sport · Ludzie w sporcie	player	zawodnik	w70db44e87f3b
+v075	Sport · Ludzie w sporcie	team	drużyna	wbfe72255cb67
+v075	Sport · Ludzie w sporcie	coach	trener	w4030f03185c2
+v075	Sport · Ludzie w sporcie	referee	sędzia	w1028ca685335
+v075	Sport · Ludzie w sporcie	fan	kibic	w511532fdce78
+v075	Sport · Ludzie w sporcie	supporter	zwolennik	wa3210b7ca441
+v075	Sport · Ludzie w sporcie	champion	mistrz	w357cdc6b0fbb
+v075	Sport · Ludzie w sporcie	winner	zwycięzca	w54b22a58fcb8
+v075	Sport · Ludzie w sporcie	loser	przegrany	w59ea57a7ab1b
+v075	Sport · Ludzie w sporcie	opponent	przeciwnik	w066e06475583
+v075	Sport · Ludzie w sporcie	goalkeeper	bramkarz	wd55a0892af1c
+v075	Sport · Ludzie w sporcie	captain	kapitan	weeec2a86681c
+v075	Sport · Ludzie w sporcie	substitute	rezerwowy	w6e380d0c7a3f
+v075	Sport · Ludzie w sporcie	spectator	widz	w14b90429cd6b
+v075	Sport · Ludzie w sporcie	commentator	komentator	w17a8a2f68ae2
+v075	Sport · Ludzie w sporcie	sponsor	sponsor	wf7fb81a3bb3a
+v075	Sport · Ludzie w sporcie	amateur	amator	w6b21f92218d7
+v075	Sport · Ludzie w sporcie	professional	zawodowiec	w0bf28dfe4dae
+v075	Sport · Ludzie w sporcie	runner-up	wicemistrz	w49a48e342095
+v076	Sport · Rozgrywki i wyniki	match	mecz	wfeb905ce2014
+v076	Sport · Rozgrywki i wyniki	game	gra	w2522cac08ae5
+v076	Sport · Rozgrywki i wyniki	competition	zawody	w434f5af222d8
+v076	Sport · Rozgrywki i wyniki	tournament	turniej	wc5b4d406cab5
+v076	Sport · Rozgrywki i wyniki	championship	mistrzostwa	w54c0396e7ed9
+v076	Sport · Rozgrywki i wyniki	league	liga	w468ff7795946
+v076	Sport · Rozgrywki i wyniki	cup	puchar	wbcb5662d80c8
+v076	Sport · Rozgrywki i wyniki	medal	medal	w577d8377da13
+v076	Sport · Rozgrywki i wyniki	record	rekord	wf9fbcb61749b
+v076	Sport · Rozgrywki i wyniki	score	wynik	wcf52a6e25294
+v076	Sport · Rozgrywki i wyniki	draw	remis	wc4e8193b6b5b
+v076	Sport · Rozgrywki i wyniki	win	wygrać	w269238ff5d30
+v076	Sport · Rozgrywki i wyniki	lose	przegrać	w00f3bd6e1814
+v076	Sport · Rozgrywki i wyniki	beat	pokonać	w1479f29d6609
+v076	Sport · Rozgrywki i wyniki	train	trenować	w140575aac4e7
+v076	Sport · Rozgrywki i wyniki	practise	ćwiczyć	w78f8d1212c4e
+v076	Sport · Rozgrywki i wyniki	injury	kontuzja	w8884aa4dec0e
+v076	Sport · Rozgrywki i wyniki	doping	doping	wcad5eb3db3b7
+v076	Sport · Rozgrywki i wyniki	penalty	rzut karny	wc4900ae9bb6f
+v076	Sport · Rozgrywki i wyniki	final	finał	w0ecb60f38290
+v077	Sport · Sprzęt i obiekty	ball	piłka	wa66f4fee0616
+v077	Sport · Sprzęt i obiekty	racket	rakieta	we2ef84148bc8
+v077	Sport · Sprzęt i obiekty	bat	kij	wbeeb5c575136
+v077	Sport · Sprzęt i obiekty	net	siatka	wf2b3762ef4e8
+v077	Sport · Sprzęt i obiekty	goal	bramka	wdba4d5fdbdba
+v077	Sport · Sprzęt i obiekty	helmet	kask	we723d2f5ae97
+v077	Sport · Sprzęt i obiekty	gloves	rękawice	w022a5670594b
+v077	Sport · Sprzęt i obiekty	skis	narty	wd8e7d8f80666
+v077	Sport · Sprzęt i obiekty	skates	łyżwy	wa0b9832a2cac
+v077	Sport · Sprzęt i obiekty	board	deska	w9a8116303187
+v077	Sport · Sprzęt i obiekty	bike	rower	w00b6d84f79be
+v077	Sport · Sprzęt i obiekty	stadium	stadion	wed0a774ec0b1
+v077	Sport · Sprzęt i obiekty	pitch	boisko	wbc4c832d96ab
+v077	Sport · Sprzęt i obiekty	court	kort	waec42d682daf
+v077	Sport · Sprzęt i obiekty	swimming pool	basen	we7dd88fff8c1
+v077	Sport · Sprzęt i obiekty	gym	siłownia	w5098dde1d533
+v077	Sport · Sprzęt i obiekty	track	bieżnia	wd70478fce72c
+v077	Sport · Sprzęt i obiekty	changing room	szatnia	w8cdf37339337
+v077	Sport · Sprzęt i obiekty	sports centre	ośrodek sportowy	w3fdb93c1376d
+v077	Sport · Sprzęt i obiekty	slope	stok	w6ecbddb16524
+v077	Sport · Sprzęt i obiekty	rink	lodowisko	w46e64456e701
+v077	Sport · Sprzęt i obiekty	equipment	sprzęt	w22d77d72ba80
+v077	Sport · Sprzęt i obiekty	kit	strój sportowy	w372cfce397f6
+v077	Sport · Sprzęt i obiekty	trainers	buty sportowe	wbd784f163d11
+v078	Zdrowie · Badania, zabiegi i leki	examination	badanie	w05d9a04bd634
+v078	Zdrowie · Badania, zabiegi i leki	test	badanie	w01aaaf9d3884
+v078	Zdrowie · Badania, zabiegi i leki	X-ray	prześwietlenie	wc45292ecfc39
+v078	Zdrowie · Badania, zabiegi i leki	diagnosis	diagnoza	w28fdfb9dca06
+v078	Zdrowie · Badania, zabiegi i leki	treatment	leczenie	w5ced455f7acc
+v078	Zdrowie · Badania, zabiegi i leki	operation	operacja	w86441bf65858
+v078	Zdrowie · Badania, zabiegi i leki	prescription	recepta	w49fc8290dcda
+v078	Zdrowie · Badania, zabiegi i leki	medicine	lekarstwo	w3d81831ffd34
+v078	Zdrowie · Badania, zabiegi i leki	pill	tabletka	wef91aec0e08b
+v078	Zdrowie · Badania, zabiegi i leki	tablet	tabletka	w785a2409e869
+v078	Zdrowie · Badania, zabiegi i leki	syrup	syrop	w3306fc7f52e9
+v078	Zdrowie · Badania, zabiegi i leki	injection	zastrzyk	w211f1d7f9b1b
+v078	Zdrowie · Badania, zabiegi i leki	vaccination	szczepienie	w1a677f60bde4
+v078	Zdrowie · Badania, zabiegi i leki	plaster	plaster	w64902bd41a36
+v078	Zdrowie · Badania, zabiegi i leki	bandage	bandaż	wf91b0af980ad
+v078	Zdrowie · Badania, zabiegi i leki	first aid	pierwsza pomoc	w7dc53b9ae2fe
+v078	Zdrowie · Badania, zabiegi i leki	blood test	badanie krwi	we05b76bb0276
+v078	Zdrowie · Badania, zabiegi i leki	ointment	maść	w87e9cf5b9654
+v078	Zdrowie · Badania, zabiegi i leki	drops	krople	wbb464c35538f
+v078	Zdrowie · Badania, zabiegi i leki	antibiotic	antybiotyk	w9d1806bd8bee
+v079	Zdrowie · Choroby i urazy	illness	choroba	w8d5afcf360e1
+v079	Zdrowie · Choroby i urazy	disease	schorzenie	wf32592b4d6d8
+v079	Zdrowie · Choroby i urazy	allergy	alergia	w94d7a2882e39
+v079	Zdrowie · Choroby i urazy	asthma	astma	w8e80273c023f
+v079	Zdrowie · Choroby i urazy	cancer	rak	w418cfcf1f808
+v079	Zdrowie · Choroby i urazy	diabetes	cukrzyca	w9f7ceb055575
+v079	Zdrowie · Choroby i urazy	heart attack	zawał serca	wa4dfda235c5b
+v079	Zdrowie · Choroby i urazy	infection	infekcja	w189cd30b7f9b
+v079	Zdrowie · Choroby i urazy	virus	wirus	w2ff136f6f947
+v079	Zdrowie · Choroby i urazy	wound	rana	w68fad60616b7
+v079	Zdrowie · Choroby i urazy	bruise	siniak	w28432b035983
+v079	Zdrowie · Choroby i urazy	burn	oparzenie	wecf1ea7d3f4a
+v079	Zdrowie · Choroby i urazy	broken leg	złamana noga	weda073017cbc
+v079	Zdrowie · Choroby i urazy	sprain	skręcenie	waffb3ace0283
+v079	Zdrowie · Choroby i urazy	serious	poważny	w230525c82a05
+v079	Zdrowie · Choroby i urazy	contagious	zaraźliwy	w2278a554eac0
+v079	Zdrowie · Choroby i urazy	pneumonia	zapalenie płuc	w726826e3a397
+v079	Zdrowie · Choroby i urazy	chickenpox	ospa	w11adf5d97197
+v079	Zdrowie · Choroby i urazy	migraine	migrena	w85d78f7213b7
+v079	Zdrowie · Choroby i urazy	fracture	złamanie	w134968ece052
+v080	Zdrowie · Dolegliwości i bóle	cold	przeziębienie	w5627fb623304
+v080	Zdrowie · Dolegliwości i bóle	flu	grypa	w64f0112cbdd0
+v080	Zdrowie · Dolegliwości i bóle	cough	kaszel	w147205ca9b1c
+v080	Zdrowie · Dolegliwości i bóle	sore throat	ból gardła	w77fa6d25b3b6
+v080	Zdrowie · Dolegliwości i bóle	headache	ból głowy	wbc98ce822207
+v080	Zdrowie · Dolegliwości i bóle	stomachache	ból brzucha	w1ceddb9b69b3
+v080	Zdrowie · Dolegliwości i bóle	toothache	ból zęba	w9c298e42dc41
+v080	Zdrowie · Dolegliwości i bóle	backache	ból pleców	w4707cb6c4f89
+v080	Zdrowie · Dolegliwości i bóle	earache	ból ucha	w6ec350c84366
+v080	Zdrowie · Dolegliwości i bóle	fever	gorączka	w2d06e404106f
+v080	Zdrowie · Dolegliwości i bóle	temperature	temperatura	w43cd7f7b444f
+v080	Zdrowie · Dolegliwości i bóle	rash	wysypka	w84d41c8515d3
+v080	Zdrowie · Dolegliwości i bóle	dizzy	zawroty głowy	w36fb17af81b0
+v080	Zdrowie · Dolegliwości i bóle	nosebleed	krwawienie nosa	w506e16a12830
+v080	Zdrowie · Dolegliwości i bóle	sick	chory	w0bf91cb77cdc
+v080	Zdrowie · Dolegliwości i bóle	weak	osłabiony	w9cba1fa6e117
+v080	Zdrowie · Dolegliwości i bóle	painful	bolesny	wf154e8f386eb
+v080	Zdrowie · Dolegliwości i bóle	sneeze	kichać	we880226d5317
+v080	Zdrowie · Dolegliwości i bóle	swollen	spuchnięty	w93db1c91d349
+v080	Zdrowie · Dolegliwości i bóle	itchy	swędzący	wb8da304d31e6
+v081	Zdrowie · Lekarze i placówki	doctor	lekarz	wce711c6431aa
+v081	Zdrowie · Lekarze i placówki	GP	lekarz rodzinny	w1fa93d50acba
+v081	Zdrowie · Lekarze i placówki	specialist	specjalista	w56cbd1283627
+v081	Zdrowie · Lekarze i placówki	surgeon	chirurg	w6627f7b7b3f0
+v081	Zdrowie · Lekarze i placówki	nurse	pielęgniarka	w267b77d4456b
+v081	Zdrowie · Lekarze i placówki	patient	pacjent	w87cd2a08dbca
+v081	Zdrowie · Lekarze i placówki	hospital	szpital	w910bed98ff86
+v081	Zdrowie · Lekarze i placówki	clinic	przychodnia	w55e4b8279e5d
+v081	Zdrowie · Lekarze i placówki	ward	oddział	wa6a0c7104cbf
+v081	Zdrowie · Lekarze i placówki	surgery	gabinet	w982ab5605d16
+v081	Zdrowie · Lekarze i placówki	ambulance	karetka	w04ad427ad3d2
+v081	Zdrowie · Lekarze i placówki	emergency	nagły wypadek	w6a4dc1d3a80a
+v081	Zdrowie · Lekarze i placówki	appointment	wizyta	w0b7051b039b3
+v081	Zdrowie · Lekarze i placówki	recover	wyzdrowieć	wee4e62bfa440
+v081	Zdrowie · Lekarze i placówki	cure	wyleczyć	wc8f4d51268fc
+v081	Zdrowie · Lekarze i placówki	hurt	boleć	w52ac5896485e
+v081	Zdrowie · Lekarze i placówki	suffer	cierpieć	w6d541099105b
+v081	Zdrowie · Lekarze i placówki	waiting room	poczekalnia	w39f8952ebd43
+v081	Zdrowie · Lekarze i placówki	receptionist	rejestratorka	we68fd2ee9740
+v081	Zdrowie · Lekarze i placówki	paramedic	ratownik	w6bd778ebbe53
+v082	Zdrowie · Zdrowy tryb życia	health	zdrowie	we84931b859ef
+v082	Zdrowie · Zdrowy tryb życia	healthy	zdrowy	w30f49669ca76
+v082	Zdrowie · Zdrowy tryb życia	unhealthy	niezdrowy	w3a7cb0f021d8
+v082	Zdrowie · Zdrowy tryb życia	fitness	sprawność	w1019dccd4939
+v082	Zdrowie · Zdrowy tryb życia	exercise	ćwiczenia	we60260d1297d
+v082	Zdrowie · Zdrowy tryb życia	workout	trening	w055b50f5c746
+v082	Zdrowie · Zdrowy tryb życia	diet	dieta	wf3ee2b37b685
+v082	Zdrowie · Zdrowy tryb życia	balanced diet	zrównoważona dieta	w99a814e7fd99
+v082	Zdrowie · Zdrowy tryb życia	vitamin	witamina	w4524c7db1c8d
+v082	Zdrowie · Zdrowy tryb życia	calorie	kaloria	wb1b66d6a361b
+v082	Zdrowie · Zdrowy tryb życia	sleep	sen	we343a64ef92a
+v082	Zdrowie · Zdrowy tryb życia	stress	stres	w4ec7d0ea87e8
+v082	Zdrowie · Zdrowy tryb życia	addiction	uzależnienie	w5f4d8c9d6962
+v082	Zdrowie · Zdrowy tryb życia	smoking	palenie	w68e055c607f5
+v082	Zdrowie · Zdrowy tryb życia	alcohol	alkohol	wde6f7e651bca
+v082	Zdrowie · Zdrowy tryb życia	drug	narkotyk	w2e74f24b6ec7
+v082	Zdrowie · Zdrowy tryb życia	obesity	otyłość	w346f46f87477
+v082	Zdrowie · Zdrowy tryb życia	hygiene	higiena	wf3fb33782ca0
+v082	Zdrowie · Zdrowy tryb życia	prevention	profilaktyka	wbb84a6bd064e
+v082	Zdrowie · Zdrowy tryb życia	checkup	badanie kontrolne	wc92737e9477a
+v082	Zdrowie · Zdrowy tryb życia	give up	rzucić	w64b14d812e76
+v082	Zdrowie · Zdrowy tryb życia	keep fit	utrzymywać formę	web31933daebf
+v082	Zdrowie · Zdrowy tryb życia	lose weight	schudnąć	w8856e127b7ac
+v083	Nauka i technika · Badania naukowe	science	nauka	wff76ba93e604
+v083	Nauka i technika · Badania naukowe	scientist	naukowiec	we64d21d8194e
+v083	Nauka i technika · Badania naukowe	research	badania	w070dcf8af010
+v083	Nauka i technika · Badania naukowe	experiment	eksperyment	w746ab8a3bc16
+v083	Nauka i technika · Badania naukowe	laboratory	laboratorium	w2e054d9f660b
+v083	Nauka i technika · Badania naukowe	theory	teoria	wd5cb036a35b3
+v083	Nauka i technika · Badania naukowe	test	testować	wc3bd9e498ad2
+v083	Nauka i technika · Badania naukowe	prove	udowodnić	wd1050e4f528b
+v083	Nauka i technika · Badania naukowe	discover	odkryć	w51ccbdabb8a9
+v083	Nauka i technika · Badania naukowe	invent	wynaleźć	wef3615c0623a
+v083	Nauka i technika · Badania naukowe	develop	rozwijać	we5c5e6549479
+v083	Nauka i technika · Badania naukowe	microscope	mikroskop	w076b2b9ce851
+v083	Nauka i technika · Badania naukowe	telescope	teleskop	wef643a18198b
+v083	Nauka i technika · Badania naukowe	gene	gen	w295039894408
+v083	Nauka i technika · Badania naukowe	data	dane	w6b2f0677ca11
+v083	Nauka i technika · Badania naukowe	sample	próbka	w8085a8bf7bc1
+v083	Nauka i technika · Badania naukowe	result	wynik	w0b0bb92086e7
+v083	Nauka i technika · Badania naukowe	conclusion	wniosek	wa1410d0713a7
+v083	Nauka i technika · Badania naukowe	method	metoda	wb0fb3c9aafc6
+v083	Nauka i technika · Badania naukowe	evidence	dowód	w985a6341730e
+v084	Nauka i technika · Internet i konta	password	hasło	w520668984508
+v084	Nauka i technika · Internet i konta	username	nazwa użytkownika	wacdc219f2979
+v084	Nauka i technika · Internet i konta	account	konto	w86a9be0f9975
+v084	Nauka i technika · Internet i konta	internet	internet	we8de9ce16129
+v084	Nauka i technika · Internet i konta	website	strona internetowa	we252a3d0fd49
+v084	Nauka i technika · Internet i konta	browser	przeglądarka	wf6711b9e867c
+v084	Nauka i technika · Internet i konta	search engine	wyszukiwarka	w7b385f8610e5
+v084	Nauka i technika · Internet i konta	link	link	w141a2c9df455
+v084	Nauka i technika · Internet i konta	email	e-mail	wa6199746c040
+v084	Nauka i technika · Internet i konta	attachment	załącznik	w2467bdbdac82
+v084	Nauka i technika · Internet i konta	network	sieć	wa87cb20838a0
+v084	Nauka i technika · Internet i konta	virus	wirus	w2ff136f6f947
+v084	Nauka i technika · Internet i konta	hacker	haker	wfa945c83ba24
+v084	Nauka i technika · Internet i konta	social media	media społecznościowe	wfd496a438619
+v084	Nauka i technika · Internet i konta	download	pobierać	w9a93dd17923a
+v084	Nauka i technika · Internet i konta	upload	wysyłać	wa475b2dbb2b0
+v084	Nauka i technika · Internet i konta	click	klikać	waa2af131f3cc
+v084	Nauka i technika · Internet i konta	log in	logować się	w399d623a7841
+v084	Nauka i technika · Internet i konta	streaming	transmisja	w537311f30cf0
+v084	Nauka i technika · Internet i konta	cookie	ciasteczko	w8792926b15d4
+v085	Nauka i technika · Komputer: sprzęt i pliki	computer	komputer	w76831e467525
+v085	Nauka i technika · Komputer: sprzęt i pliki	laptop	laptop	wafa9a67b0487
+v085	Nauka i technika · Komputer: sprzęt i pliki	tablet	tablet	wdef89599ec8c
+v085	Nauka i technika · Komputer: sprzęt i pliki	keyboard	klawiatura	wd96ad9aabb3b
+v085	Nauka i technika · Komputer: sprzęt i pliki	mouse	myszka	wd51c05e1b05a
+v085	Nauka i technika · Komputer: sprzęt i pliki	monitor	monitor	w85a058fb938a
+v085	Nauka i technika · Komputer: sprzęt i pliki	hard drive	dysk twardy	w5dad92ea4de5
+v085	Nauka i technika · Komputer: sprzęt i pliki	memory	pamięć	w603db7523f52
+v085	Nauka i technika · Komputer: sprzęt i pliki	software	oprogramowanie	w89a315637491
+v085	Nauka i technika · Komputer: sprzęt i pliki	hardware	sprzęt	w8b260fdd6258
+v085	Nauka i technika · Komputer: sprzęt i pliki	program	program	w28fc3c7074d4
+v085	Nauka i technika · Komputer: sprzęt i pliki	app	aplikacja	w823a3b4ddd7e
+v085	Nauka i technika · Komputer: sprzęt i pliki	file	plik	w8d68cfc15047
+v085	Nauka i technika · Komputer: sprzęt i pliki	folder	folder	wda4582c676ed
+v085	Nauka i technika · Komputer: sprzęt i pliki	save	zapisywać	w0e27b93f6a84
+v085	Nauka i technika · Komputer: sprzęt i pliki	print	drukować	w7ed0b96b5680
+v085	Nauka i technika · Komputer: sprzęt i pliki	delete	usuwać	wf3bb4a7a8245
+v085	Nauka i technika · Komputer: sprzęt i pliki	install	instalować	wef4d78d6ae73
+v085	Nauka i technika · Komputer: sprzęt i pliki	webcam	kamerka	wec87b5a3f57f
+v085	Nauka i technika · Komputer: sprzęt i pliki	backup	kopia zapasowa	wd52674d3ad54
+v086	Nauka i technika · Odkrycia, postęp i kosmos	discovery	odkrycie	w06850287b6cb
+v086	Nauka i technika · Odkrycia, postęp i kosmos	invention	wynalazek	wd25be21e0837
+v086	Nauka i technika · Odkrycia, postęp i kosmos	inventor	wynalazca	wea5e5d420da0
+v086	Nauka i technika · Odkrycia, postęp i kosmos	progress	postęp	wd10909d04dc6
+v086	Nauka i technika · Odkrycia, postęp i kosmos	development	rozwój	w7e5a72bdd218
+v086	Nauka i technika · Odkrycia, postęp i kosmos	technology	technologia	w647455858121
+v086	Nauka i technika · Odkrycia, postęp i kosmos	energy	energia	wcbed15c15480
+v086	Nauka i technika · Odkrycia, postęp i kosmos	electricity	elektryczność	w144d965e5e93
+v086	Nauka i technika · Odkrycia, postęp i kosmos	fuel	paliwo	w500e416cd03b
+v086	Nauka i technika · Odkrycia, postęp i kosmos	space	kosmos	waba251c18daf
+v086	Nauka i technika · Odkrycia, postęp i kosmos	planet	planeta	w2613f8551aa4
+v086	Nauka i technika · Odkrycia, postęp i kosmos	spacecraft	statek kosmiczny	w14999b1a8114
+v086	Nauka i technika · Odkrycia, postęp i kosmos	astronaut	astronauta	w6d5207362bf0
+v086	Nauka i technika · Odkrycia, postęp i kosmos	patent	patent	w0c6da9fbdf11
+v086	Nauka i technika · Odkrycia, postęp i kosmos	innovation	innowacja	w8b671d9998d2
+v086	Nauka i technika · Odkrycia, postęp i kosmos	breakthrough	przełom	w886677f9e2fa
+v086	Nauka i technika · Odkrycia, postęp i kosmos	satellite	satelita	w7f15e636695e
+v086	Nauka i technika · Odkrycia, postęp i kosmos	orbit	orbita	wc7095335dfce
+v086	Nauka i technika · Odkrycia, postęp i kosmos	rocket	rakieta	wa0135646fba2
+v086	Nauka i technika · Odkrycia, postęp i kosmos	galaxy	galaktyka	wb9a6cd5692ec
+v087	Nauka i technika · Urządzenia i sprzęt	device	urządzenie	w0081e8cd3673
+v087	Nauka i technika · Urządzenia i sprzęt	machine	maszyna	w613931a0f2e7
+v087	Nauka i technika · Urządzenia i sprzęt	engine	silnik	w73f6d7aa7646
+v087	Nauka i technika · Urządzenia i sprzęt	tool	narzędzie	wa8359b37137f
+v087	Nauka i technika · Urządzenia i sprzęt	camera	aparat	wc58c7c50a1f0
+v087	Nauka i technika · Urządzenia i sprzęt	phone	telefon	w625841e91a8d
+v087	Nauka i technika · Urządzenia i sprzęt	smartphone	smartfon	w7c9561beebf7
+v087	Nauka i technika · Urządzenia i sprzęt	headphones	słuchawki	wbcbb87e5323b
+v087	Nauka i technika · Urządzenia i sprzęt	speaker	głośnik	wc510ad50b934
+v087	Nauka i technika · Urządzenia i sprzęt	printer	drukarka	wcc7c418f816f
+v087	Nauka i technika · Urządzenia i sprzęt	scanner	skaner	w6c664c6d297d
+v087	Nauka i technika · Urządzenia i sprzęt	robot	robot	wbb3a312959ff
+v087	Nauka i technika · Urządzenia i sprzęt	satellite	satelita	w7f15e636695e
+v087	Nauka i technika · Urządzenia i sprzęt	drone	dron	w2035b8238eb5
+v087	Nauka i technika · Urządzenia i sprzęt	torch	latarka	w5939478834f2
+v087	Nauka i technika · Urządzenia i sprzęt	remote control	pilot	w4dd5a2359069
+v087	Nauka i technika · Urządzenia i sprzęt	microwave	mikrofalówka	wc5fe8bf37c29
+v087	Nauka i technika · Urządzenia i sprzęt	projector	projektor	w542166b577c8
+v087	Nauka i technika · Urządzenia i sprzęt	sensor	czujnik	w65feaec0b9d7
+v087	Nauka i technika · Urządzenia i sprzęt	keyboard	klawiatura	wd96ad9aabb3b
+v088	Nauka i technika · Zasilanie i obsługa	battery	bateria	w512e6678c12c
+v088	Nauka i technika · Zasilanie i obsługa	charger	ładowarka	wb6f07c48f975
+v088	Nauka i technika · Zasilanie i obsługa	cable	kabel	w43a1f6f9d2b3
+v088	Nauka i technika · Zasilanie i obsługa	plug	wtyczka	w0a2fc26b62a9
+v088	Nauka i technika · Zasilanie i obsługa	socket	gniazdko	wb4965d088349
+v088	Nauka i technika · Zasilanie i obsługa	switch	włącznik	w01104ff4bed7
+v088	Nauka i technika · Zasilanie i obsługa	screen	ekran	w06e8e06117dd
+v088	Nauka i technika · Zasilanie i obsługa	button	przycisk	wa8266f66175d
+v088	Nauka i technika · Zasilanie i obsługa	turn on	włączyć	w09d83a1bd0e6
+v088	Nauka i technika · Zasilanie i obsługa	turn off	wyłączyć	w81823d54532c
+v088	Nauka i technika · Zasilanie i obsługa	plug in	podłączyć	w36647e664586
+v088	Nauka i technika · Zasilanie i obsługa	charge	ładować	wf9439bebdc03
+v088	Nauka i technika · Zasilanie i obsługa	break down	zepsuć się	w599db5fd734e
+v088	Nauka i technika · Zasilanie i obsługa	repair	naprawiać	we3b09d25aefa
+v088	Nauka i technika · Zasilanie i obsługa	power supply	zasilanie	w3f0960b803c2
+v088	Nauka i technika · Zasilanie i obsługa	adapter	przejściówka	w6daedb5146c8
+v088	Nauka i technika · Zasilanie i obsługa	wireless	bezprzewodowy	w6d4556037600
+v088	Nauka i technika · Zasilanie i obsługa	update	aktualizacja	wc0209bdf4ffb
+v088	Nauka i technika · Zasilanie i obsługa	settings	ustawienia	w571ab0a23b06
+v088	Nauka i technika · Zasilanie i obsługa	fault	usterka	w98055bf6252a
+v089	Przyroda · Ekologia	environment	środowisko	w6d2ffc5db84a
+v089	Przyroda · Ekologia	pollution	zanieczyszczenie	wb087f67d446f
+v089	Przyroda · Ekologia	smog	smog	w70f34e5b5750
+v089	Przyroda · Ekologia	waste	odpady	wab77ccb59092
+v089	Przyroda · Ekologia	rubbish	śmieci	w9b982e00f61a
+v089	Przyroda · Ekologia	litter	śmieci uliczne	wdc5aa8a82e65
+v089	Przyroda · Ekologia	recycling	recykling	w4a5a56cc8f74
+v089	Przyroda · Ekologia	recycle	przetwarzać	w065d14af7a45
+v089	Przyroda · Ekologia	global warming	globalne ocieplenie	w8d3db8e25eeb
+v089	Przyroda · Ekologia	climate change	zmiana klimatu	w61e609fcad5d
+v089	Przyroda · Ekologia	greenhouse effect	efekt cieplarniany	w505e76212daa
+v089	Przyroda · Ekologia	emissions	emisje	w5dd00372d214
+v089	Przyroda · Ekologia	deforestation	wylesianie	wda056de7e2e4
+v089	Przyroda · Ekologia	extinction	wymieranie	w06d0b8c50453
+v089	Przyroda · Ekologia	endangered	zagrożony	w610ad2c246c9
+v089	Przyroda · Ekologia	species	gatunek	w5f18decc7ca3
+v089	Przyroda · Ekologia	renewable	odnawialny	wb49e1d69baf8
+v089	Przyroda · Ekologia	solar energy	energia słoneczna	weddaaefde2fd
+v089	Przyroda · Ekologia	wind farm	farma wiatrowa	we6b483f60576
+v089	Przyroda · Ekologia	save water	oszczędzać wodę	we10d87aa2b3e
+v089	Przyroda · Ekologia	protect	chronić	wa6ae2d2ba004
+v089	Przyroda · Ekologia	pollute	zanieczyszczać	wb67c2ddd89e3
+v089	Przyroda · Ekologia	destroy	niszczyć	wc22f3d74834a
+v089	Przyroda · Ekologia	eco-friendly	ekologiczny	w31494e21370d
+v089	Przyroda · Ekologia	sustainable	zrównoważony	w8d0a43577731
+v090	Przyroda · Opis pogody	temperature	temperatura	w43cd7f7b444f
+v090	Przyroda · Opis pogody	sunny	słonecznie	we55d0f168808
+v090	Przyroda · Opis pogody	cloudy	pochmurno	w2090889bfa39
+v090	Przyroda · Opis pogody	rainy	deszczowo	w6ba35d39413d
+v090	Przyroda · Opis pogody	snowy	śnieżnie	w9f220ea344b2
+v090	Przyroda · Opis pogody	windy	wietrznie	w4f64b4912e5b
+v090	Przyroda · Opis pogody	foggy	mgliście	w4374e4fc9977
+v090	Przyroda · Opis pogody	humid	wilgotno	w6cc937f42d00
+v090	Przyroda · Opis pogody	dry	sucho	w35aa79428462
+v090	Przyroda · Opis pogody	warm	ciepło	w9edcef575bcb
+v090	Przyroda · Opis pogody	hot	gorąco	w75639c597160
+v090	Przyroda · Opis pogody	cool	chłodno	w6bb4ec50073e
+v090	Przyroda · Opis pogody	cold	zimno	w216f50ba6be4
+v090	Przyroda · Opis pogody	freezing	lodowato	wb0831a405e38
+v090	Przyroda · Opis pogody	mild	łagodnie	w5158218193f5
+v090	Przyroda · Opis pogody	stormy	burzowo	w20349865f198
+v090	Przyroda · Opis pogody	chilly	chłodno	w907a021bc9e5
+v090	Przyroda · Opis pogody	breeze	wietrzyk	w62aead4cf0e8
+v090	Przyroda · Opis pogody	heatwave	fala upałów	wab38ec78bd7e
+v090	Przyroda · Opis pogody	changeable	zmienna	w0ae4c6938924
+v091	Przyroda · Owady i rośliny	insect	owad	w6dd42ee46933
+v091	Przyroda · Owady i rośliny	bee	pszczoła	wef26746cc6e2
+v091	Przyroda · Owady i rośliny	ant	mrówka	wcdf508ef33c6
+v091	Przyroda · Owady i rośliny	spider	pająk	w7054cefe7fd4
+v091	Przyroda · Owady i rośliny	butterfly	motyl	wa6d6eb9abff9
+v091	Przyroda · Owady i rośliny	plant	roślina	w093e0d308d0c
+v091	Przyroda · Owady i rośliny	tree	drzewo	wbba8629a4149
+v091	Przyroda · Owady i rośliny	bush	krzew	we3ef1f0204a2
+v091	Przyroda · Owady i rośliny	grass	trawa	w220fcb79b886
+v091	Przyroda · Owady i rośliny	flower	kwiat	wf0e30ed50e66
+v091	Przyroda · Owady i rośliny	rose	róża	w7341f7b7efb7
+v091	Przyroda · Owady i rośliny	leaf	liść	we358b58fd97b
+v091	Przyroda · Owady i rośliny	branch	gałąź	w5346811a1ba0
+v091	Przyroda · Owady i rośliny	root	korzeń	w520c13d12c19
+v091	Przyroda · Owady i rośliny	seed	nasiono	w84bd8a71c3d1
+v091	Przyroda · Owady i rośliny	fly	mucha	wa0db7218e7f6
+v091	Przyroda · Owady i rośliny	mosquito	komar	w738778b938f3
+v091	Przyroda · Owady i rośliny	wasp	osa	w439e7959f94d
+v091	Przyroda · Owady i rośliny	herb	zioło	w188a03c39dc2
+v091	Przyroda · Owady i rośliny	moss	mech	w25922d3ad50b
+v092	Przyroda · Ukształtowanie terenu	nature	przyroda	w6e5f28482cc4
+v092	Przyroda · Ukształtowanie terenu	landscape	krajobraz	wc4bcf1b6cc5f
+v092	Przyroda · Ukształtowanie terenu	mountain	góra	w6329b4917830
+v092	Przyroda · Ukształtowanie terenu	hill	wzgórze	wd44be5e54c1a
+v092	Przyroda · Ukształtowanie terenu	valley	dolina	wec181087f1fe
+v092	Przyroda · Ukształtowanie terenu	cliff	klif	w21439bb7b116
+v092	Przyroda · Ukształtowanie terenu	cave	jaskinia	w45aea15c0f2c
+v092	Przyroda · Ukształtowanie terenu	desert	pustynia	wdbeae1966901
+v092	Przyroda · Ukształtowanie terenu	island	wyspa	w42cf5a5a6f77
+v092	Przyroda · Ukształtowanie terenu	volcano	wulkan	w53348d13dc4b
+v092	Przyroda · Ukształtowanie terenu	earthquake	trzęsienie ziemi	wc71fa7e324da
+v092	Przyroda · Ukształtowanie terenu	rock	skała	w1f905f6ab8de
+v092	Przyroda · Ukształtowanie terenu	soil	gleba	wacfb4b01b93c
+v092	Przyroda · Ukształtowanie terenu	sand	piasek	w60f006f6a110
+v092	Przyroda · Ukształtowanie terenu	jungle	dżungla	wf1091b5ca5e7
+v092	Przyroda · Ukształtowanie terenu	plain	równina	wc15e920817dd
+v092	Przyroda · Ukształtowanie terenu	glacier	lodowiec	w2979c7197917
+v092	Przyroda · Ukształtowanie terenu	crater	krater	wd3dd7eb08498
+v092	Przyroda · Ukształtowanie terenu	canyon	kanion	w4d353a8618c9
+v092	Przyroda · Ukształtowanie terenu	peak	szczyt	wf4550a369f1a
+v093	Przyroda · Wody, lasy i pora dnia	coast	wybrzeże	w5c98e18d4836
+v093	Przyroda · Wody, lasy i pora dnia	beach	plaża	w5a7a7793afd0
+v093	Przyroda · Wody, lasy i pora dnia	sea	morze	w88e927697fc8
+v093	Przyroda · Wody, lasy i pora dnia	ocean	ocean	w4771b6b4b2d7
+v093	Przyroda · Wody, lasy i pora dnia	lake	jezioro	w5f6a47167e75
+v093	Przyroda · Wody, lasy i pora dnia	river	rzeka	w2efb26a955db
+v093	Przyroda · Wody, lasy i pora dnia	stream	strumień	w506f3983ac40
+v093	Przyroda · Wody, lasy i pora dnia	waterfall	wodospad	waf430a529692
+v093	Przyroda · Wody, lasy i pora dnia	pond	staw	w6b9e8f951896
+v093	Przyroda · Wody, lasy i pora dnia	forest	las	w04df81961bfb
+v093	Przyroda · Wody, lasy i pora dnia	wood	zagajnik	w81050ebeda08
+v093	Przyroda · Wody, lasy i pora dnia	field	pole	w76ed9e2d53cb
+v093	Przyroda · Wody, lasy i pora dnia	meadow	łąka	wd5bd147a399f
+v093	Przyroda · Wody, lasy i pora dnia	sunrise	wschód słońca	wd8ba0c285a9c
+v093	Przyroda · Wody, lasy i pora dnia	sunset	zachód słońca	w1f946151c1be
+v093	Przyroda · Wody, lasy i pora dnia	bay	zatoka	wd94720ee2014
+v093	Przyroda · Wody, lasy i pora dnia	swamp	bagno	we742b8cba5e9
+v093	Przyroda · Wody, lasy i pora dnia	dawn	świt	w819808a048f5
+v093	Przyroda · Wody, lasy i pora dnia	dusk	zmierzch	wcac77117a9a5
+v093	Przyroda · Wody, lasy i pora dnia	shore	brzeg	w6e75322d8553
+v094	Przyroda · Zjawiska pogodowe	weather	pogoda	w9552a97c32ad
+v094	Przyroda · Zjawiska pogodowe	forecast	prognoza	wa2096c2b30e3
+v094	Przyroda · Zjawiska pogodowe	sun	słońce	w258d0b53a2c1
+v094	Przyroda · Zjawiska pogodowe	cloud	chmura	wee22b2cd77b8
+v094	Przyroda · Zjawiska pogodowe	rain	deszcz	wf4cca1090df0
+v094	Przyroda · Zjawiska pogodowe	shower	przelotny deszcz	wabb9ecc5d4b4
+v094	Przyroda · Zjawiska pogodowe	drizzle	mżawka	w1a2e760b190c
+v094	Przyroda · Zjawiska pogodowe	snow	śnieg	w5468122f8a75
+v094	Przyroda · Zjawiska pogodowe	hail	grad	w94c00ee16584
+v094	Przyroda · Zjawiska pogodowe	wind	wiatr	w17c3a59dc84c
+v094	Przyroda · Zjawiska pogodowe	storm	burza	w2bc563cb4962
+v094	Przyroda · Zjawiska pogodowe	thunder	grzmot	w9fc7ca091640
+v094	Przyroda · Zjawiska pogodowe	lightning	błyskawica	we05ad92187ee
+v094	Przyroda · Zjawiska pogodowe	fog	mgła	w6ff9aa746c64
+v094	Przyroda · Zjawiska pogodowe	frost	mróz	wd2e5694b16ab
+v094	Przyroda · Zjawiska pogodowe	ice	lód	w481c800db73a
+v094	Przyroda · Zjawiska pogodowe	climate	klimat	w9a8e61dceec5
+v094	Przyroda · Zjawiska pogodowe	drought	susza	wdcf5bf8f583b
+v094	Przyroda · Zjawiska pogodowe	flood	powódź	wffaf9e343dbb
+v094	Przyroda · Zjawiska pogodowe	rainbow	tęcza	w0e6e82d01867
+v095	Przyroda · Zwierzęta domowe i gospodarskie	animal	zwierzę	w87117d8d14ac
+v095	Przyroda · Zwierzęta domowe i gospodarskie	pet	zwierzę domowe	w46426b0c1da9
+v095	Przyroda · Zwierzęta domowe i gospodarskie	dog	pies	w14465d22c2ad
+v095	Przyroda · Zwierzęta domowe i gospodarskie	cat	kot	wf6ad4422688a
+v095	Przyroda · Zwierzęta domowe i gospodarskie	horse	koń	w0433dedae523
+v095	Przyroda · Zwierzęta domowe i gospodarskie	cow	krowa	wf0b8994d450a
+v095	Przyroda · Zwierzęta domowe i gospodarskie	pig	świnia	wf7819435ddf0
+v095	Przyroda · Zwierzęta domowe i gospodarskie	sheep	owca	w5c13490cd93e
+v095	Przyroda · Zwierzęta domowe i gospodarskie	goat	koza	w6b76e7cd3378
+v095	Przyroda · Zwierzęta domowe i gospodarskie	rabbit	królik	wd72fe5c90bc0
+v095	Przyroda · Zwierzęta domowe i gospodarskie	mouse	mysz	w23107ab70098
+v095	Przyroda · Zwierzęta domowe i gospodarskie	hamster	chomik	w6e698d23d8b5
+v095	Przyroda · Zwierzęta domowe i gospodarskie	hen	kura	w2e663ed3b94e
+v095	Przyroda · Zwierzęta domowe i gospodarskie	duck	kaczka	w077dfbf4b67a
+v095	Przyroda · Zwierzęta domowe i gospodarskie	bird	ptak	w5230bfd53fa1
+v095	Przyroda · Zwierzęta domowe i gospodarskie	puppy	szczeniak	w18b2dd519ec1
+v095	Przyroda · Zwierzęta domowe i gospodarskie	kitten	kociak	w7cbb1838fe3a
+v095	Przyroda · Zwierzęta domowe i gospodarskie	donkey	osioł	w0fbe7c29af23
+v095	Przyroda · Zwierzęta domowe i gospodarskie	goose	gęś	w95147fde17ed
+v095	Przyroda · Zwierzęta domowe i gospodarskie	turkey	indyk	w7488b038cf6d
+v096	Przyroda · Zwierzęta dzikie	eagle	orzeł	w8149573b46fc
+v096	Przyroda · Zwierzęta dzikie	owl	sowa	w54cc258750ff
+v096	Przyroda · Zwierzęta dzikie	fish	ryba	w453b0d9243e7
+v096	Przyroda · Zwierzęta dzikie	shark	rekin	wc58e716859f8
+v096	Przyroda · Zwierzęta dzikie	whale	wieloryb	w3be192f5a787
+v096	Przyroda · Zwierzęta dzikie	dolphin	delfin	w52c31aafd79a
+v096	Przyroda · Zwierzęta dzikie	frog	żaba	w3205bbd52dff
+v096	Przyroda · Zwierzęta dzikie	snake	wąż	wc81f1256695c
+v096	Przyroda · Zwierzęta dzikie	lizard	jaszczurka	wed52992335da
+v096	Przyroda · Zwierzęta dzikie	bear	niedźwiedź	w7da3f9f2b59e
+v096	Przyroda · Zwierzęta dzikie	wolf	wilk	web571bf4359b
+v096	Przyroda · Zwierzęta dzikie	fox	lis	w8256c03b8966
+v096	Przyroda · Zwierzęta dzikie	deer	jeleń	wde8eaed9ae83
+v096	Przyroda · Zwierzęta dzikie	lion	lew	w31cda78b59ba
+v096	Przyroda · Zwierzęta dzikie	tiger	tygrys	wbc5ba555a1c4
+v096	Przyroda · Zwierzęta dzikie	elephant	słoń	w8e1ca3928f0f
+v096	Przyroda · Zwierzęta dzikie	monkey	małpa	w1fcd0e1f9550
+v096	Przyroda · Zwierzęta dzikie	hedgehog	jeż	we87f81c2421f
+v096	Przyroda · Zwierzęta dzikie	squirrel	wiewiórka	w15fef103eaf7
+v096	Przyroda · Zwierzęta dzikie	seal	foka	w3b886ba3a5ce
+v097	Życie społeczne · Państwo, prawo i wartości	country	kraj	w720f23f7e4f4
+v097	Życie społeczne · Państwo, prawo i wartości	state	państwo	wa6150f556beb
+v097	Życie społeczne · Państwo, prawo i wartości	law	prawo	w249ccb99ff0e
+v097	Życie społeczne · Państwo, prawo i wartości	constitution	konstytucja	w9c4f4218959b
+v097	Życie społeczne · Państwo, prawo i wartości	citizen	obywatel	wfa9dc914b7b0
+v097	Życie społeczne · Państwo, prawo i wartości	tax	podatek	w37a5dc9d4748
+v097	Życie społeczne · Państwo, prawo i wartości	border	granica	w89c70c89a50e
+v097	Życie społeczne · Państwo, prawo i wartości	flag	flaga	w09fc064b354f
+v097	Życie społeczne · Państwo, prawo i wartości	nation	naród	w435a24c4c1ce
+v097	Życie społeczne · Państwo, prawo i wartości	union	unia	we7d6ec56b193
+v097	Życie społeczne · Państwo, prawo i wartości	duty	obowiązek	wa218191e10a1
+v097	Życie społeczne · Państwo, prawo i wartości	freedom	wolność	w7dc9ba73b728
+v097	Życie społeczne · Państwo, prawo i wartości	equality	równość	w9755c4151e4c
+v097	Życie społeczne · Państwo, prawo i wartości	rights	prawa	wa71cd6d01488
+v097	Życie społeczne · Państwo, prawo i wartości	peace	pokój	w3106c55d4596
+v097	Życie społeczne · Państwo, prawo i wartości	justice	sprawiedliwość	w28484e97af21
+v097	Życie społeczne · Państwo, prawo i wartości	tolerance	tolerancja	w9d6298c2d2fc
+v097	Życie społeczne · Państwo, prawo i wartości	solidarity	solidarność	w0935ec9a3fc3
+v097	Życie społeczne · Państwo, prawo i wartości	passport	paszport	waa6af8a16e0e
+v097	Życie społeczne · Państwo, prawo i wartości	anthem	hymn	we9b775925754
+v098	Życie społeczne · Problemy społeczne	poverty	bieda	w6215034ba9fc
+v098	Życie społeczne · Problemy społeczne	homeless	bezdomny	w55eb2ab94592
+v098	Życie społeczne · Problemy społeczne	hunger	głód	wbc697a4be933
+v098	Życie społeczne · Problemy społeczne	unemployment	bezrobocie	w6601400ea2c5
+v098	Życie społeczne · Problemy społeczne	discrimination	dyskryminacja	w4c53b4d7fa1e
+v098	Życie społeczne · Problemy społeczne	racism	rasizm	w988228118837
+v098	Życie społeczne · Problemy społeczne	prejudice	uprzedzenie	w6eed277c7129
+v098	Życie społeczne · Problemy społeczne	inequality	nierówność	wd520c18de201
+v098	Życie społeczne · Problemy społeczne	refugee	uchodźca	w1891220cbdf9
+v098	Życie społeczne · Problemy społeczne	immigrant	imigrant	wdde544b28e90
+v098	Życie społeczne · Problemy społeczne	minority	mniejszość	w7e5e96051242
+v098	Życie społeczne · Problemy społeczne	charity	organizacja charytatywna	w9f644732a240
+v098	Życie społeczne · Problemy społeczne	donation	darowizna	w9d42088178c6
+v098	Życie społeczne · Problemy społeczne	volunteer	wolontariusz	wcdfdb94888ca
+v098	Życie społeczne · Problemy społeczne	help	pomagać	w39d46fa09562
+v098	Życie społeczne · Problemy społeczne	support	wspierać	w7fd823849874
+v098	Życie społeczne · Problemy społeczne	protest	protest	w8a8a321e596e
+v098	Życie społeczne · Problemy społeczne	demonstration	demonstracja	w53e043077b26
+v098	Życie społeczne · Problemy społeczne	strike	strajk	wa1fea3356062
+v098	Życie społeczne · Problemy społeczne	campaign	kampania	wb56b64d0dff7
+v098	Życie społeczne · Problemy społeczne	aid	pomoc	we505186a0b32
+v098	Życie społeczne · Problemy społeczne	solidarity	solidarność	w0935ec9a3fc3
+v098	Życie społeczne · Problemy społeczne	tolerance	tolerancja	w9d6298c2d2fc
+v098	Życie społeczne · Problemy społeczne	respect	szacunek	wf6d84c64d821
+v099	Życie społeczne · Przestępstwa i sprawcy	crime	przestępstwo	w3944eba938e0
+v099	Życie społeczne · Przestępstwa i sprawcy	criminal	przestępca	w8daeceb3589e
+v099	Życie społeczne · Przestępstwa i sprawcy	thief	złodziej	we0366288c533
+v099	Życie społeczne · Przestępstwa i sprawcy	theft	kradzież	w8691b2598ff3
+v099	Życie społeczne · Przestępstwa i sprawcy	burglar	włamywacz	w47992a387e3a
+v099	Życie społeczne · Przestępstwa i sprawcy	burglary	włamanie	w3f1a8c629537
+v099	Życie społeczne · Przestępstwa i sprawcy	robbery	rozbój	wb6381ce46e51
+v099	Życie społeczne · Przestępstwa i sprawcy	murder	morderstwo	w250e53e0b6a1
+v099	Życie społeczne · Przestępstwa i sprawcy	murderer	morderca	wdf84813f90c1
+v099	Życie społeczne · Przestępstwa i sprawcy	fraud	oszustwo	web0d44a3138a
+v099	Życie społeczne · Przestępstwa i sprawcy	bribery	łapówkarstwo	w1e94f23b1144
+v099	Życie społeczne · Przestępstwa i sprawcy	smuggling	przemyt	w161b9de4755a
+v099	Życie społeczne · Przestępstwa i sprawcy	vandalism	wandalizm	w8545806831a9
+v099	Życie społeczne · Przestępstwa i sprawcy	violence	przemoc	wade250f05352
+v099	Życie społeczne · Przestępstwa i sprawcy	steal	kraść	w26f10edc2a01
+v099	Życie społeczne · Przestępstwa i sprawcy	rob	okradać	wa99b9eadad04
+v099	Życie społeczne · Przestępstwa i sprawcy	cheat	oszukiwać	w13cbc053bd23
+v099	Życie społeczne · Przestępstwa i sprawcy	shoplifting	kradzież sklepowa	we94ca67e7a1e
+v099	Życie społeczne · Przestępstwa i sprawcy	hacking	włamanie komputerowe	wafe6dcda6118
+v099	Życie społeczne · Przestępstwa i sprawcy	gang	gang	w72d0090c3c58
+v100	Życie społeczne · Władza i wybory	government	rząd	wbdf6ff12a355
+v100	Życie społeczne · Władza i wybory	president	prezydent	wb17267e8b5f9
+v100	Życie społeczne · Władza i wybory	prime minister	premier	w13dfd33f6877
+v100	Życie społeczne · Władza i wybory	minister	minister	wee34b30c92d2
+v100	Życie społeczne · Władza i wybory	parliament	parlament	w7fdd59c45670
+v100	Życie społeczne · Władza i wybory	election	wybory	w45dd5fc469cb
+v100	Życie społeczne · Władza i wybory	vote	głosować	w4b4f6340de2c
+v100	Życie społeczne · Władza i wybory	voter	wyborca	w33a428d7ff05
+v100	Życie społeczne · Władza i wybory	party	partia	w3b576c9a80b4
+v100	Życie społeczne · Władza i wybory	politician	polityk	w5929c11e91bd
+v100	Życie społeczne · Władza i wybory	politics	polityka	w385fc381eded
+v100	Życie społeczne · Władza i wybory	society	społeczeństwo	wfedea51b5979
+v100	Życie społeczne · Władza i wybory	democracy	demokracja	wc85dcd280e7e
+v100	Życie społeczne · Władza i wybory	army	armia	w8e06f040b0e9
+v100	Życie społeczne · Władza i wybory	war	wojna	wc59efec9fd11
+v100	Życie społeczne · Władza i wybory	campaign	kampania	wb56b64d0dff7
+v100	Życie społeczne · Władza i wybory	candidate	kandydat	w83a1034e6a53
+v100	Życie społeczne · Władza i wybory	majority	większość	w05110a64f879
+v100	Życie społeczne · Władza i wybory	opposition	opozycja	wd9c937adac88
+v100	Życie społeczne · Władza i wybory	referendum	referendum	w63eea90d8165
+v101	Życie społeczne · Śledztwo, sąd i kara	witness	świadek	w8580a31aca50
+v101	Życie społeczne · Śledztwo, sąd i kara	victim	ofiara	w27b8c88299c5
+v101	Życie społeczne · Śledztwo, sąd i kara	suspect	podejrzany	wbd5f0a4f0b4c
+v101	Życie społeczne · Śledztwo, sąd i kara	evidence	dowód	w985a6341730e
+v101	Życie społeczne · Śledztwo, sąd i kara	police	policja	w5047176cd9ce
+v101	Życie społeczne · Śledztwo, sąd i kara	arrest	aresztować	wb482dc244fad
+v101	Życie społeczne · Śledztwo, sąd i kara	investigate	badać sprawę	w6c7f1209bbe5
+v101	Życie społeczne · Śledztwo, sąd i kara	court	sąd	wbb9293b21537
+v101	Życie społeczne · Śledztwo, sąd i kara	judge	sędzia	w8205e7958d49
+v101	Życie społeczne · Śledztwo, sąd i kara	trial	proces	wcb280f18a2a4
+v101	Życie społeczne · Śledztwo, sąd i kara	guilty	winny	w7fe7deda402d
+v101	Życie społeczne · Śledztwo, sąd i kara	innocent	niewinny	w7bbe536a873d
+v101	Życie społeczne · Śledztwo, sąd i kara	sentence	wyrok	wd8807cf1d731
+v101	Życie społeczne · Śledztwo, sąd i kara	fine	grzywna	we3caa263f93c
+v101	Życie społeczne · Śledztwo, sąd i kara	prison	więzienie	weae9a25707a9
+v101	Życie społeczne · Śledztwo, sąd i kara	punishment	kara	w30cc57f35d79
+v101	Życie społeczne · Śledztwo, sąd i kara	lawyer	adwokat	w5342692b46b8
+v101	Życie społeczne · Śledztwo, sąd i kara	prosecutor	prokurator	w81f7a50646d8
+v101	Życie społeczne · Śledztwo, sąd i kara	appeal	apelacja	w6ae74b6f157e
+v101	Życie społeczne · Śledztwo, sąd i kara	bail	kaucja	w6ab5b6cacc56

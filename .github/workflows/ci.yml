@@ -1,0 +1,77 @@
+# Testy, Lint i paczki (debug + release R8 + wariant Vosk + iOS klib) przy kazdym pushu i PR-ze.
+name: CI
+
+on:
+  push:
+    branches: [master, kmp-ios]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testy:
+    name: Testy, Lint i paczki Android + iOS klib
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Testy jednostkowe (debug i release)
+        run: ./gradlew --no-daemon :app:testDebugUnitTest :app:testReleaseUnitTest
+
+      - name: Android Lint
+        run: ./gradlew --no-daemon :app:lintDebug
+
+      - name: Paczki debug i release (R8 + shrinkResources)
+        run: ./gradlew --no-daemon :app:assembleDebug :app:assembleRelease
+
+      - name: Wariant offline (Vosk) — kompilacja, testy i R8 release
+        run: ./gradlew --no-daemon :app:compileDebugKotlinAndroid :app:testDebugUnitTest :app:assembleRelease -Pvosk=true
+
+      - name: iOS — kompilacja kodu Kotlina (klib)
+        run: ./gradlew --no-daemon :app:compileKotlinIosArm64 :app:compileKotlinIosSimulatorArm64 :app:compileKotlinIosX64
+
+      - name: Raporty z testow i Linta
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: raporty-testow
+          path: |
+            app/build/reports/
+            app/build/test-results/
+          retention-days: 7
+
+  ios:
+    name: iOS — framework MaturaKit (symulator)
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Framework dla symulatora
+        run: ./gradlew --no-daemon :app:linkDebugFrameworkIosSimulatorArm64
+
+      - name: Projekt Xcode (XcodeGen)
+        run: |
+          command -v xcodegen >/dev/null 2>&1 || brew install xcodegen
+          cd iosApp && xcodegen generate && test -d Matura.xcodeproj
