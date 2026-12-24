@@ -30,6 +30,16 @@ import org.robolectric.annotation.Config
 class A11yLiveRegionProbeTest {
 
     private companion object {
+        /**
+         * Ile wezlow klikalnych edytora wolno miec bez nazwy: zadnego.
+         *
+         * Do 0.9.18 limit wynosil 18: 3 pola tekstowe naglowka (tytul zestawu, jezyk hasel,
+         * jezyk tlumaczen) i piec wierszy po trzy wezly (haslo, tlumaczenie, kasowanie wiersza).
+         * Pole tekstowe nie mialo nazwy, a kosze przy wierszach to same ikony. Dzis pola maja
+         * nazwy ze Strings.kt ("Haslo 3", "Tlumaczenie 3"), kosz nazywa sie "Usun wiersz 3",
+         * a przycisk zamiany stron niesie napis, ktory stal pod nim. Pelna bramka edytora, ze
+         * wszystkimi jego stanami, jest w ZestawyEkranyTest.
+         */
         const val LIMIT_BEZ_NAZWY_W_EDYTORZE = 0
     }
 
@@ -39,7 +49,7 @@ class A11yLiveRegionProbeTest {
     @Test
     fun edytor_zestawu_ma_nazwane_wszystkie_wezly_klikalne() {
         rule.setContent {
-            SetEditorScreen(str = Str(UiLanguage.PL), existing = null, onBack = {}, onSave = {})
+            SetEditorScreen(str = Str(UiLanguage.PL), existing = null, onBack = {}, onSave = { true })
         }
 
         val klikalne = rule.onAllNodes(

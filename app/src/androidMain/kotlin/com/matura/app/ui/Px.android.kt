@@ -63,6 +63,7 @@ internal fun androidDrawable(nazwa: String): Int = when (nazwa) {
     "icon_target" -> R.drawable.icon_target
     "icon_trash" -> R.drawable.icon_trash
     "icon_trophy" -> R.drawable.icon_trophy
+    "icon_xp" -> R.drawable.icon_xp
     "key_arrows" -> R.drawable.key_arrows
     "key_arrows_pressed" -> R.drawable.key_arrows_pressed
     "key_backspace" -> R.drawable.key_backspace

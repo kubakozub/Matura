@@ -28,10 +28,16 @@
         </intent>
     </queries>
 
+    <!-- Ekrany dzialaja w pionie i w poziomie, wiec pion nie moze byc sprzetem WYMAGANYM:
+         inaczej Google Play ukrylby gre przed urzadzeniami, ktore go nie zglaszaja. -->
+    <uses-feature android:name="android.hardware.screen.portrait" android:required="false" />
+
+    <!-- appCategory="game": sklep i system traktuja aplikacje jak gre (tryb gry, statystyki). -->
     <application
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:enableOnBackInvokedCallback="true"
+        android:appCategory="game"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
@@ -40,12 +46,18 @@
 
         <!-- Bez sztywnego screenOrientation="portrait": Android 16 (SDK 36) ignoruje go na
              duzych ekranach (tablety, rozlozone skladane, Chromebooki), a ekrany gry maja
-             uklad dwukolumnowy w poziomie. Pelna lista configChanges chroni trwajaca runde
-             i edytor zestawu przed odtworzeniem Activity przy obrocie i podziale ekranu. -->
+             uklad dwukolumnowy w poziomie.
+
+             configChanges: zmiany ustawien telefonu, ktore ekran przyjmuje w locie, zamiast dac
+             sie systemowi zbudowac od nowa. Ekrany trzymaja stan w zwyklym remember, wiec kazda
+             nowa instancja MainActivity to powrot na ekran z imieniem, runda urwana bez wyniku
+             i utracony wpisywany zestaw. Restart niczego tu nie wnosil: interfejs jest w calosci
+             w Compose, ktory sam czyta na nowo konfiguracje i gestosc, a grafiki leza
+             w drawable-nodpi. Pilnuja tego ZmianaKonfiguracjiTest i MainActivityNaEkranieTest. -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|uiMode|density"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|layoutDirection|locale"
             android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.Matura">
             <intent-filter>

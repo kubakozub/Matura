@@ -34,7 +34,9 @@
     "w00d102d532f5": {
       "term": "detest",
       "sens": "nie znosić",
-      "aliasy": []
+      "aliasy": [
+        "nie cierpieć, nie znosić"
+      ]
     },
     "w00f3bd6e1814": {
       "term": "lose",
@@ -204,7 +206,9 @@
     "w05d9a04bd634": {
       "term": "examination",
       "sens": "badanie",
-      "aliasy": []
+      "aliasy": [
+        "badanie lekarskie, badanie"
+      ]
     },
     "w05e75ab28a27": {
       "term": "front door",
@@ -404,7 +408,9 @@
     "w0ae4c6938924": {
       "term": "changeable",
       "sens": "zmienna",
-      "aliasy": []
+      "aliasy": [
+        "zmienny, zmienna"
+      ]
     },
     "w0b0bb92086e7": {
       "term": "result",
@@ -614,7 +620,9 @@
     "w10d1b76410a7": {
       "term": "half board",
       "sens": "dwa posiłki",
-      "aliasy": []
+      "aliasy": [
+        "niepełne wyżywienie"
+      ]
     },
     "w10d30331d416": {
       "term": "wash",
@@ -629,7 +637,9 @@
     "w11adf5d97197": {
       "term": "chickenpox",
       "sens": "ospa",
-      "aliasy": []
+      "aliasy": [
+        "ospa wietrzna, ospa"
+      ]
     },
     "w11d511e954ad": {
       "term": "grandmother",
@@ -1034,7 +1044,9 @@
     "w1a99e7a33673": {
       "term": "niece",
       "sens": "siostrzenica",
-      "aliasy": []
+      "aliasy": [
+        "bratanica, siostrzenica"
+      ]
     },
     "w1aa2507abeff": {
       "term": "public transport",
@@ -1099,7 +1111,10 @@
     "w1ceddb9b69b3": {
       "term": "stomachache",
       "sens": "ból brzucha",
-      "aliasy": []
+      "aliasy": [],
+      "aliasyHasla": [
+        "stomach ache"
+      ]
     },
     "w1d0649fe5307": {
       "term": "yoga",
@@ -1144,7 +1159,9 @@
     "w1dda3762778e": {
       "term": "cheerful",
       "sens": "pogodny",
-      "aliasy": []
+      "aliasy": [
+        "pogodny, radosny"
+      ]
     },
     "w1de49578bd7f": {
       "term": "piercing",
@@ -1169,7 +1186,9 @@
     "w1e85947105a6": {
       "term": "departure lounge",
       "sens": "poczekalnia",
-      "aliasy": []
+      "aliasy": [
+        "hala odlotów"
+      ]
     },
     "w1e94f23b1144": {
       "term": "bribery",
@@ -1454,7 +1473,9 @@
     "w267b77d4456b": {
       "term": "nurse",
       "sens": "pielęgniarka",
-      "aliasy": []
+      "aliasy": [
+        "pielęgniarka szkolna"
+      ]
     },
     "w269238ff5d30": {
       "term": "win",
@@ -1479,11 +1500,6 @@
     "w26f10edc2a01": {
       "term": "steal",
       "sens": "kraść",
-      "aliasy": []
-    },
-    "w26f6ecb91260": {
-      "term": "nurse",
-      "sens": "pielęgniarka szkolna",
       "aliasy": []
     },
     "w2700eefef10d": {
@@ -1609,7 +1625,9 @@
     "w2b2459204e2d": {
       "term": "household",
       "sens": "gospodarstwo",
-      "aliasy": []
+      "aliasy": [
+        "gospodarstwo domowe"
+      ]
     },
     "w2b6c5332af6e": {
       "term": "self-service",
@@ -2061,7 +2079,10 @@
     "w36fb17af81b0": {
       "term": "dizzy",
       "sens": "zawroty głowy",
-      "aliasy": []
+      "aliasy": [],
+      "aliasyHasla": [
+        "dizziness"
+      ]
     },
     "w372cfce397f6": {
       "term": "kit",
@@ -2386,7 +2407,9 @@
     "w428dcdace8a6": {
       "term": "miserable",
       "sens": "przygnębiony",
-      "aliasy": []
+      "aliasy": [
+        "nieszczęśliwy, przygnębiony"
+      ]
     },
     "w4292f5630c05": {
       "term": "article",
@@ -2798,7 +2821,9 @@
     "w4d92abbdfbac": {
       "term": "resit",
       "sens": "poprawka",
-      "aliasy": []
+      "aliasy": [
+        "egzamin poprawkowy, poprawka"
+      ]
     },
     "w4dd5a2359069": {
       "term": "remote control",
@@ -2913,7 +2938,9 @@
     "w506e16a12830": {
       "term": "nosebleed",
       "sens": "krwawienie nosa",
-      "aliasy": []
+      "aliasy": [
+        "krwawienie z nosa"
+      ]
     },
     "w506f3983ac40": {
       "term": "stream",
@@ -3058,7 +3085,9 @@
     "w537311f30cf0": {
       "term": "streaming",
       "sens": "transmisja",
-      "aliasy": []
+      "aliasy": [
+        "transmisja strumieniowa"
+      ]
     },
     "w53a12bcb715d": {
       "term": "cinema",
@@ -3425,7 +3454,9 @@
     "w5b4bb1e884f3": {
       "term": "housekeeping",
       "sens": "obsługa pokoi",
-      "aliasy": []
+      "aliasy": [
+        "sprzątanie pokoi"
+      ]
     },
     "w5b631339d420": {
       "term": "chapter",
@@ -4155,7 +4186,9 @@
     "w6bd778ebbe53": {
       "term": "paramedic",
       "sens": "ratownik",
-      "aliasy": []
+      "aliasy": [
+        "ratownik medyczny"
+      ]
     },
     "w6bfed3f5cd38": {
       "term": "skiing",
@@ -4350,7 +4383,9 @@
     "w6f4eb40b8010": {
       "term": "parking garage",
       "sens": "parking podziemny",
-      "aliasy": []
+      "aliasy": [
+        "parking wielopoziomowy"
+      ]
     },
     "w6f7d3bcde249": {
       "term": "motorway",
@@ -4450,11 +4485,6 @@
     "w720f23f7e4f4": {
       "term": "country",
       "sens": "kraj",
-      "aliasy": []
-    },
-    "w721175295af5": {
-      "term": "staffroom",
-      "sens": "pokój nauczycielski",
       "aliasy": []
     },
     "w72465b2b68a5": {
@@ -4635,7 +4665,9 @@
     "w75068976aa70": {
       "term": "timetable",
       "sens": "rozkład zajęć",
-      "aliasy": []
+      "aliasy": [
+        "plan lekcji, rozkład zajęć"
+      ]
     },
     "w750b77be7dd4": {
       "term": "get married",
@@ -4935,7 +4967,9 @@
     "w7c2485a83082": {
       "term": "meet friends",
       "sens": "spotykać się",
-      "aliasy": []
+      "aliasy": [
+        "spotykać przyjaciół"
+      ]
     },
     "w7c3e21947b5f": {
       "term": "carrot",
@@ -4970,7 +5004,9 @@
     "w7d66adef8d8b": {
       "term": "kind",
       "sens": "uprzejmy",
-      "aliasy": []
+      "aliasy": [
+        "miły, życzliwy"
+      ]
     },
     "w7d9a2cf93294": {
       "term": "return ticket",
@@ -5095,7 +5131,9 @@
     "w81050ebeda08": {
       "term": "wood",
       "sens": "zagajnik",
-      "aliasy": []
+      "aliasy": [
+        "las, lasek"
+      ]
     },
     "w81075fc8d6ff": {
       "term": "tattoo",
@@ -5180,7 +5218,9 @@
     "w820e1e8e4601": {
       "term": "exercise book",
       "sens": "ćwiczeniówka",
-      "aliasy": []
+      "aliasy": [
+        "zeszyt, zeszyt ćwiczeń"
+      ]
     },
     "w82312d599f36": {
       "term": "applause",
@@ -5480,7 +5520,9 @@
     "w89220e10febf": {
       "term": "newsagent's",
       "sens": "kiosk",
-      "aliasy": []
+      "aliasy": [
+        "salonik prasowy, kiosk"
+      ]
     },
     "w898a71ba542d": {
       "term": "divorce",
@@ -5765,7 +5807,9 @@
     "w907a021bc9e5": {
       "term": "chilly",
       "sens": "chłodno",
-      "aliasy": []
+      "aliasy": [
+        "zimnawo, chłodno"
+      ]
     },
     "w90e7aaefb159": {
       "term": "bathroom",
@@ -5805,7 +5849,10 @@
     "w92683d78f15e": {
       "term": "wedding",
       "sens": "ślub",
-      "aliasy": []
+      "aliasy": [
+        "ślub, wesele",
+        "wesele"
+      ]
     },
     "w92b601b81350": {
       "term": "motivated",
@@ -5815,7 +5862,9 @@
     "w931081066571": {
       "term": "brunch",
       "sens": "drugie śniadanie",
-      "aliasy": []
+      "aliasy": [
+        "późne śniadanie"
+      ]
     },
     "w9362a959c491": {
       "term": "lease",
@@ -5855,7 +5904,10 @@
     "w94ac90186849": {
       "term": "staff room",
       "sens": "pokój nauczycielski",
-      "aliasy": []
+      "aliasy": [],
+      "aliasyHasla": [
+        "staffroom"
+      ]
     },
     "w94c00ee16584": {
       "term": "hail",
@@ -6430,7 +6482,9 @@
     "wa3210b7ca441": {
       "term": "supporter",
       "sens": "zwolennik",
-      "aliasy": []
+      "aliasy": [
+        "kibic"
+      ]
     },
     "wa33fe7f4a0ce": {
       "term": "song",
@@ -6497,6 +6551,11 @@
       "sens": "fasola",
       "aliasy": []
     },
+    "wa542804b26db": {
+      "term": "assembly hall",
+      "sens": "aula",
+      "aliasy": []
+    },
     "wa584494c2ebc": {
       "term": "ice cream",
       "sens": "lody",
@@ -6540,7 +6599,9 @@
     "wa637fd63419e": {
       "term": "dimple",
       "sens": "dołek",
-      "aliasy": []
+      "aliasy": [
+        "dołeczek, dołek"
+      ]
     },
     "wa65baa06c9d7": {
       "term": "lemonade",
@@ -6590,7 +6651,9 @@
     "wa7592e573189": {
       "term": "boarding",
       "sens": "wejście",
-      "aliasy": []
+      "aliasy": [
+        "wejście na pokład"
+      ]
     },
     "wa7931aa9d2af": {
       "term": "bank account",
@@ -7035,7 +7098,9 @@
     "wb330a903e61c": {
       "term": "excursion",
       "sens": "wycieczka fakultatywna",
-      "aliasy": []
+      "aliasy": [
+        "wycieczka"
+      ]
     },
     "wb39c74617b3c": {
       "term": "audience",
@@ -7295,7 +7360,9 @@
     "wbb483ae82202": {
       "term": "smart",
       "sens": "elegancki",
-      "aliasy": []
+      "aliasy": [
+        "elegancki, schludny"
+      ]
     },
     "wbb749ada5815": {
       "term": "special effects",
@@ -7365,7 +7432,9 @@
     "wbc1438d10540": {
       "term": "one-way",
       "sens": "jednokierunkowy",
-      "aliasy": []
+      "aliasy": [
+        "w jedną stronę"
+      ]
     },
     "wbc336172424d": {
       "term": "slice",
@@ -7555,7 +7624,10 @@
     "wc07e705b535c": {
       "term": "licence",
       "sens": "prawo jazdy",
-      "aliasy": []
+      "aliasy": [],
+      "aliasyHasla": [
+        "driving licence"
+      ]
     },
     "wc090ca0b18e1": {
       "term": "raincoat",
@@ -7925,7 +7997,10 @@
     "wc92737e9477a": {
       "term": "checkup",
       "sens": "badanie kontrolne",
-      "aliasy": []
+      "aliasy": [],
+      "aliasyHasla": [
+        "check-up"
+      ]
     },
     "wc948dde5fa02": {
       "term": "hang washing",
@@ -8418,7 +8493,9 @@
     "wd66d7a32978b": {
       "term": "gig",
       "sens": "koncert klubowy",
-      "aliasy": []
+      "aliasy": [
+        "koncert, występ"
+      ]
     },
     "wd6ce610fcba0": {
       "term": "terraced house",
@@ -8433,7 +8510,9 @@
     "wd6da910b0a60": {
       "term": "flexitime",
       "sens": "ruchomy czas",
-      "aliasy": []
+      "aliasy": [
+        "elastyczne godziny pracy"
+      ]
     },
     "wd6ec4275ce49": {
       "term": "iron clothes",
@@ -8558,7 +8637,9 @@
     "wd985d4eab112": {
       "term": "single-sex school",
       "sens": "szkoła żeńska/męska",
-      "aliasy": []
+      "aliasy": [
+        "szkoła żeńska, szkoła męska"
+      ]
     },
     "wd99cb2c2e26e": {
       "term": "eyelashes",
@@ -8728,7 +8809,9 @@
     "wde4ade840ffe": {
       "term": "sibling",
       "sens": "rodzeństwo",
-      "aliasy": []
+      "aliasy": [
+        "brat lub siostra"
+      ]
     },
     "wde546d9f41f4": {
       "term": "timetable",
@@ -8753,7 +8836,9 @@
     "wde9a345c7a89": {
       "term": "supper",
       "sens": "wieczerza",
-      "aliasy": []
+      "aliasy": [
+        "kolacja, wieczerza"
+      ]
     },
     "wdef89599ec8c": {
       "term": "tablet",
@@ -8808,11 +8893,6 @@
     "we00acf1fd684": {
       "term": "announcement",
       "sens": "komunikat",
-      "aliasy": []
-    },
-    "we00c6868dd82": {
-      "term": "wedding",
-      "sens": "wesele",
       "aliasy": []
     },
     "we0366288c533": {
@@ -9133,7 +9213,9 @@
     "we7a46f9516df": {
       "term": "pupil",
       "sens": "uczeń",
-      "aliasy": []
+      "aliasy": [
+        "uczeń, uczennica"
+      ]
     },
     "we7b335f72e27": {
       "term": "blind",
@@ -9473,7 +9555,9 @@
     "wef91aec0e08b": {
       "term": "pill",
       "sens": "tabletka",
-      "aliasy": []
+      "aliasy": [
+        "pigułka, tabletka"
+      ]
     },
     "wefa32646f9c6": {
       "term": "thoughtless",
@@ -9588,7 +9672,9 @@
     "wf2a1d1d6053d": {
       "term": "boring",
       "sens": "nudne",
-      "aliasy": []
+      "aliasy": [
+        "nudny"
+      ]
     },
     "wf2aab20308df": {
       "term": "seat belt",
@@ -9833,7 +9919,10 @@
     "wf9488d5656ff": {
       "term": "nameday",
       "sens": "imieniny",
-      "aliasy": []
+      "aliasy": [],
+      "aliasyHasla": [
+        "name day"
+      ]
     },
     "wf9b05946a9a3": {
       "term": "holiday",
@@ -9918,7 +10007,9 @@
     "wfc356fbe9238": {
       "term": "nephew",
       "sens": "bratanek",
-      "aliasy": []
+      "aliasy": [
+        "bratanek, siostrzeniec"
+      ]
     },
     "wfc39e018d34e": {
       "term": "premiere",
@@ -10048,7 +10139,9 @@
     "wfef3f4959607": {
       "term": "arm",
       "sens": "ręka",
-      "aliasy": []
+      "aliasy": [
+        "ramię, ręka"
+      ]
     },
     "wff030e388f40": {
       "term": "lorry driver",

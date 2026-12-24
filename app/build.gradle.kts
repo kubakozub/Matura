@@ -111,8 +111,8 @@ android {
         applicationId = "com.matura.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = 36
-        versionName = "0.9.19"
+        versionCode = 37
+        versionName = "0.10.0"
 
     }
 

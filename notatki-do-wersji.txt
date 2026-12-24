@@ -1,13 +1,19 @@
-Informacje o wersji 0.9.19 — do wklejenia w Google Play Console (limit 500 znaków)
+Informacje o wersji 0.10.0 — do wklejenia w Google Play Console (limit 500 znaków)
 
 === pl-PL ===
-• Podsumowanie nauki po każdej rundzie: zobacz przećwiczone słowa, postęp działu i uruchom krótką poprawkę błędów jednym dotknięciem.
-• Ulepszona sesja „Dzisiejsze 5 minut” i ekran Trudnych słów z wymową nagrań i lektorem zapasowym.
-• Wygodny układ dwukolumnowy w poziomie na telefonach i tabletach.
-• Obsługa haseł z apostrofem i synonimów, płynniejsza animacja, mniejszy rozmiar aplikacji i pełna obsługa czytników ekranu.
+• Ucz się i zdobywaj XP: cel dnia, seria dni, 13 etapów do matury i odznaki.
+• Nowe menu z odliczaniem do matury i jednym przyciskiem na dziś.
+• Po rundzie widzisz, co umiesz i co poprawić. Wynik możesz udostępnić.
+• Runda 5 nowych słów bez stresu.
+• Edytor zestawów pamięta szkic i cofa usunięcie.
+• Ponad 40 poprawionych tłumaczeń. Twój postęp zostaje.
+• Celniejszy głos.
 
 === en-US ===
-• Post-round study summary in every mode: see practised words, topic progress, and launch a quick retry for missed words in one tap.
-• Improved “Today's 5 minutes” daily session and Hard Words review with bundled audio and TTS fallback.
-• Clean two-column landscape layout on phones, foldables, and tablets.
-• Apostrophe & synonym matching fixes, smoother frame pacing, smaller download size, and full screen-reader accessibility.
+• Learn and earn XP: daily goal, day streak, 13 stages up to the exam, and badges.
+• New menu with an exam countdown and one button for today.
+• After each round, see what you know and what to fix. Share your result.
+• A calm round of 5 new words.
+• The set editor keeps drafts and undoes deletions.
+• Over 40 corrected translations. Your progress stays.
+• More accurate voice input.

@@ -24,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.matura.app.data.BuiltInSets
@@ -117,6 +118,8 @@ fun BlokNaukiPoRundzie(
     str: Str,
     onPopraw: ((List<Entry>) -> Unit)? = null,
     modifier: Modifier = Modifier,
+    /** Falsz, gdy ekran pokazal juz te same slowa wlasna lista (tryb klasyczny). */
+    zListaSlow: Boolean = true,
 ) {
     val zakres = remember(set) { set.entries.map { it.id } }
     val wynik = Podsumowanie.rundy(
@@ -143,8 +146,11 @@ fun BlokNaukiPoRundzie(
         val mapa = remember(set) { set.entries.associateBy { it.id } }
         wynik.doPoprawki.mapNotNull { mapa[it] }
     }
+    // Pytanie RAZEM z odpowiedzia, w kierunku, w ktorym padlo: to jest chwila, w ktorej uczen
+    // chce wiedziec, jak bylo dobrze, a sama lista pytan tylko przypominala o pomylce.
     val etykietyPoprawki = wpisyPoprawki.map { e ->
-        if (options.direction == Direction.DEF_TO_TERM) e.definition else e.term
+        val kierunek = slad.proby.lastOrNull { it.entryId == e.id }?.direction ?: options.direction
+        if (kierunek == Direction.DEF_TO_TERM) "${e.definition} = ${e.term}" else "${e.term} = ${e.definition}"
     }
 
     PodsumowanieRundy(
@@ -155,6 +161,7 @@ fun BlokNaukiPoRundzie(
         postep = postep,
         tekstyDzialu = str.tekstyDzialu(),
         slowaDoPoprawki = etykietyPoprawki,
+        pokazSlowa = zListaSlow,
         naglowekPoprawki = str.roundRetryHeader,
         etykietaPoprawki = str.roundRetryStart,
         etykietaPominiecia = str.roundRetrySkip,
@@ -185,6 +192,7 @@ fun PodsumowanieRundy(
     etykietaPominiecia: String = "",
     onPopraw: (() -> Unit)? = null,
     onPomin: (() -> Unit)? = null,
+    pokazSlowa: Boolean = true,
 ) {
     Column(
         modifier
@@ -214,7 +222,7 @@ fun PodsumowanieRundy(
         ) {
             Spacer(Modifier.height(13.dp))
             PoprawkaBlok(
-                slowa = slowaDoPoprawki,
+                slowa = if (pokazSlowa) slowaDoPoprawki else emptyList(),
                 naglowek = naglowekPoprawki,
                 etykietaPoprawki = etykietaPoprawki,
                 etykietaPominiecia = etykietaPominiecia,
@@ -230,17 +238,7 @@ private fun PostepDzialuBlok(postep: PostepDzialu, teksty: TekstyDzialu) {
     PixelText(teksty.naglowek, color = Palette.Muted, glyphHeight = 8.dp)
     Spacer(Modifier.height(7.dp))
 
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .height(10.dp)
-            .border(2.dp, Palette.Ink)
-    ) {
-        Segment(postep.nowe, KategoriaDzialu.NOWE)
-        Segment(postep.doPowtorki, KategoriaDzialu.DO_POWTORKI)
-        Segment(postep.wNauce, KategoriaDzialu.W_NAUCE)
-        Segment(postep.utrwalone, KategoriaDzialu.UTRWALONE)
-    }
+    PasekDzialu(postep)
 
     Spacer(Modifier.height(8.dp))
     Row(Modifier.fillMaxWidth()) {
@@ -253,6 +251,22 @@ private fun PostepDzialuBlok(postep: PostepDzialu, teksty: TekstyDzialu) {
         Pill("${teksty.doPowtorki} ${postep.doPowtorki}", kolorPlakietki(KategoriaDzialu.DO_POWTORKI))
         Spacer(Modifier.width(8.dp))
         Pill("${teksty.utrwalone} ${postep.utrwalone}", kolorPlakietki(KategoriaDzialu.UTRWALONE))
+    }
+}
+
+/** Cztery segmenty dzialu. Utrwalone od lewej: pasek ma ROSNAC od poczatku, jak kazdy pasek postepu. */
+@Composable
+internal fun PasekDzialu(postep: PostepDzialu, modifier: Modifier = Modifier, wysokosc: Dp = 10.dp) {
+    Row(
+        modifier
+            .fillMaxWidth()
+            .height(wysokosc)
+            .border(2.dp, Palette.Ink)
+    ) {
+        Segment(postep.utrwalone, KategoriaDzialu.UTRWALONE)
+        Segment(postep.wNauce, KategoriaDzialu.W_NAUCE)
+        Segment(postep.doPowtorki, KategoriaDzialu.DO_POWTORKI)
+        Segment(postep.nowe, KategoriaDzialu.NOWE)
     }
 }
 
@@ -286,12 +300,10 @@ private fun PoprawkaBlok(
     ) {
         PixelText(naglowek, color = Palette.Gold, glyphHeight = 8.dp)
         Spacer(Modifier.height(6.dp))
-        Text(
-            slowa.joinToString("  ·  "),
-            color = Palette.Bone,
-            fontSize = 13.sp,
-            lineHeight = 18.sp,
-        )
+        slowa.forEachIndexed { i, para ->
+            if (i > 0) Spacer(Modifier.height(4.dp))
+            Text(para, color = Palette.Bone, fontSize = 14.sp, lineHeight = 19.sp)
+        }
         Spacer(Modifier.height(11.dp))
         Row(
             Modifier.fillMaxWidth(),

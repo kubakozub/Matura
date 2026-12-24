@@ -172,11 +172,15 @@ private fun buildQuestion(
     }
 
     val correctAnswers = Matching.answersForPrompt(entries, prompt, termToDef)
-    val promptKey = Matching.normalize(prompt)
     for (j in entries.indices.shuffled(rnd)) {
         if (j == idx) continue
+        // Wiersz, którego strona PYTANIA jest tym samym pytaniem co prompt, to inny wariant
+        // tego samego hasła: jego odpowiedź jest de facto poprawna, więc nie może być fałszem
+        // (inaczej "ręka"(arm) dostałaby "hand" jako rzekomy fałsz). Wystarczy jedno wspólne
+        // znaczenie, komórki nie muszą być identyczne: przy "uczeń" (pupil) wypada też wiersz
+        // "uczeń, student" (student).
         val candPrompt = (if (termToDef) entries[j].term else entries[j].definition).trim()
-        if (Matching.normalize(candPrompt) == promptKey) continue
+        if (Matching.samePrompt(candPrompt, prompt)) continue
         val cand = (if (termToDef) entries[j].definition else entries[j].term).trim()
         if (cand.isEmpty()) continue
         val candAnswers = Matching.acceptedAnswers(cand)
@@ -193,11 +197,10 @@ private fun hasFalseCandidate(entries: List<Entry>, entry: Entry, termToDef: Boo
     val correct = (if (termToDef) entry.definition else entry.term).trim()
     if (prompt.isEmpty() || correct.isEmpty()) return false
     val correctAnswers = Matching.answersForPrompt(entries, prompt, termToDef)
-    val promptKey = Matching.normalize(prompt)
     for (other in entries) {
         if (other === entry) continue
         val candPrompt = (if (termToDef) other.term else other.definition).trim()
-        if (Matching.normalize(candPrompt) == promptKey) continue
+        if (Matching.samePrompt(candPrompt, prompt)) continue
         val cand = (if (termToDef) other.definition else other.term).trim()
         if (cand.isEmpty()) continue
         val candAnswers = Matching.acceptedAnswers(cand)
@@ -219,6 +222,10 @@ fun TrueFalseScreen(
     progress: Map<String, WordProgress> = emptyMap(),
     today: Int = Srs.dayOf(currentTimeMillis()),
     onPopraw: ((List<Entry>) -> Unit)? = null,
+    /** Blok nagrod za runde; sklada go App. Patrz PlayScreen. */
+    nagroda: (@Composable () -> Unit)? = null,
+    /** Komunikat aplikacji (nieudany zapis) nad przyciskami ekranu wyniku. */
+    uwaga: String? = null,
 ) {
     val lang = options.uiLanguage
 
@@ -390,30 +397,32 @@ fun TrueFalseScreen(
         }
     }
 
+    if (phase == TfPhase.OVER) {
+        TfGameOver(
+            score = score,
+            level = level,
+            correctCount = correctCount,
+            bestStreak = bestStreak,
+            lang = lang,
+            str = str,
+            slad = slad,
+            set = set,
+            options = options,
+            today = today,
+            onPopraw = onPopraw,
+            onAgain = { restarts += 1 },
+            onMenu = onExit,
+            nagroda = nagroda.takeIf { reported },
+            uwaga = uwaga,
+        )
+        return
+    }
+
     ScreenScaffold(
         title = t("PRAWDA / FAŁSZ", "TRUE / FALSE", lang),
         onBack = onExit,
         backLabel = str.back,
     ) {
-        if (phase == TfPhase.OVER) {
-            TfGameOver(
-                score = score,
-                level = level,
-                correctCount = correctCount,
-                bestStreak = bestStreak,
-                lang = lang,
-                str = str,
-                slad = slad,
-                set = set,
-                options = options,
-                today = today,
-                onPopraw = onPopraw,
-                onAgain = { restarts += 1 },
-                onMenu = onExit,
-            )
-            return@ScreenScaffold
-        }
-
         val q = question ?: return@ScreenScaffold
 
         BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -767,113 +776,33 @@ private fun TfGameOver(
     onPopraw: ((List<Entry>) -> Unit)?,
     onAgain: () -> Unit,
     onMenu: () -> Unit,
+    nagroda: (@Composable () -> Unit)?,
+    uwaga: String?,
 ) {
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val wide = maxWidth > maxHeight && maxWidth >= 560.dp
-        if (wide) {
-            Row(
-                Modifier.fillMaxSize().padding(bottom = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(
-                    Modifier.weight(1f).verticalScroll(rememberScrollState()),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    PixelImage(pixel(Px.skull), Modifier.size(46.dp))
-                    Spacer(Modifier.height(8.dp))
-                    PixelText(t("KONIEC GRY", "GAME OVER", lang), color = Palette.Danger, glyphHeight = 15.dp)
-                    Spacer(Modifier.height(12.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        PixelImage(pixel(Px.coin), Modifier.size(22.dp))
-                        Spacer(Modifier.width(8.dp))
-                        PixelText("$score", color = Palette.Gold, glyphHeight = 22.dp)
-                    }
-                    Spacer(Modifier.height(12.dp))
-                    Column(
-                        Modifier
-                            .fillMaxWidth()
-                            .background(Palette.Surface)
-                            .border(2.dp, Palette.Ink)
-                            .padding(horizontal = 12.dp, vertical = 4.dp)
-                    ) {
-                        StatRow(t("Poziom", "Level", lang), "$level", icon = pixel(Px.icon_star))
-                        StatRow(t("Poprawne odpowiedzi", "Correct answers", lang), "$correctCount", icon = pixel(Px.icon_target))
-                        StatRow(t("Najdłuższa seria", "Best streak", lang), "$bestStreak", icon = pixel(Px.icon_trophy))
-                    }
-                    Spacer(Modifier.height(14.dp))
-                    PrimaryButton(t("JESZCZE RAZ", "PLAY AGAIN", lang), Modifier.fillMaxWidth(), onClick = onAgain)
-                    Spacer(Modifier.height(8.dp))
-                    GhostButton(t("DO MENU", "TO MENU", lang), Modifier.fillMaxWidth(), onClick = onMenu)
-                }
-                Column(Modifier.weight(1.15f).verticalScroll(rememberScrollState())) {
-                    BlokNaukiPoRundzie(
-                        slad = slad,
-                        set = set,
-                        options = options,
-                        today = today,
-                        str = str,
-                        onPopraw = onPopraw,
-                    )
-                }
-            }
-        } else {
-            Column(
-                Modifier.fillMaxSize().padding(bottom = 12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Column(
-                    Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState()),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Spacer(Modifier.height(6.dp))
-                    PixelImage(pixel(Px.skull), Modifier.size(50.dp))
-                    Spacer(Modifier.height(10.dp))
-                    PixelText(t("KONIEC GRY", "GAME OVER", lang), color = Palette.Danger, glyphHeight = 17.dp)
-                    Spacer(Modifier.height(14.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        PixelImage(pixel(Px.coin), Modifier.size(24.dp))
-                        Spacer(Modifier.width(9.dp))
-                        PixelText("$score", color = Palette.Gold, glyphHeight = 24.dp)
-                    }
-                    Spacer(Modifier.height(14.dp))
-
-                    Column(
-                        Modifier
-                            .fillMaxWidth()
-                            .background(Palette.Surface)
-                            .border(2.dp, Palette.Ink)
-                            .padding(horizontal = 14.dp, vertical = 6.dp)
-                    ) {
-                        StatRow(t("Poziom", "Level", lang), "$level", icon = pixel(Px.icon_star))
-                        StatRow(t("Poprawne odpowiedzi", "Correct answers", lang), "$correctCount", icon = pixel(Px.icon_target))
-                        StatRow(t("Najdłuższa seria", "Best streak", lang), "$bestStreak", icon = pixel(Px.icon_trophy))
-                    }
-
-                    Spacer(Modifier.height(14.dp))
-                    BlokNaukiPoRundzie(
-                        slad = slad,
-                        set = set,
-                        options = options,
-                        today = today,
-                        str = str,
-                        onPopraw = onPopraw,
-                    )
-                }
-
-                Row(
-                    Modifier.fillMaxWidth().padding(top = 10.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    PrimaryButton(t("JESZCZE RAZ", "PLAY AGAIN", lang), Modifier.weight(1f), onClick = onAgain)
-                    GhostButton(t("DO MENU", "TO MENU", lang), Modifier.weight(1f), onClick = onMenu)
-                }
-            }
+    val naglowek = naglowekKonca(str)
+    EkranWyniku(
+        ikona = pixel(naglowek.ikona),
+        tytul = naglowek.tytul,
+        kolorTytulu = naglowek.kolor,
+        punkty = score,
+        opisPunktow = str.score + " " + score,
+        glowny = PrzyciskWyniku(str.playAgain, onAgain),
+        drugi = PrzyciskWyniku(str.toMenu, onMenu),
+        uwaga = uwaga,
+    ) {
+        nagroda?.invoke()
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .background(Palette.Surface)
+                .border(2.dp, Palette.SurfaceHigh)
+                .padding(horizontal = 14.dp, vertical = 6.dp)
+        ) {
+            StatRow(str.level, "$level", icon = pixel(Px.icon_star))
+            StatRow(t("Poprawne odpowiedzi", "Correct answers", lang), "$correctCount", icon = pixel(Px.icon_target))
+            StatRow(str.bestStreakLabel, "$bestStreak", icon = pixel(Px.icon_trophy))
         }
+        BlokNaukiPoRundzie(slad = slad, set = set, options = options, today = today, str = str, onPopraw = onPopraw)
     }
 }
 

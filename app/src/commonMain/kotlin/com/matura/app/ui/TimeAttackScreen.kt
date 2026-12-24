@@ -92,6 +92,10 @@ fun TimeAttackScreen(
     progress: Map<String, WordProgress> = emptyMap(),
     today: Int = Srs.dayOf(currentTimeMillis()),
     onPopraw: ((List<Entry>) -> Unit)? = null,
+    /** Blok nagrod za runde; sklada go App. Patrz PlayScreen. */
+    nagroda: (@Composable () -> Unit)? = null,
+    /** Komunikat aplikacji (nieudany zapis) nad przyciskami ekranu wyniku. */
+    uwaga: String? = null,
 ) {
     val lang = options.uiLanguage
 
@@ -275,6 +279,8 @@ fun TimeAttackScreen(
             onPopraw = onPopraw,
             onAgain = { round += 1 },
             onMenu = onExit,
+            nagroda = nagroda.takeIf { reported },
+                uwaga = uwaga,
         )
         return
     }
@@ -804,6 +810,8 @@ private fun ResultScreen(
     onPopraw: ((List<Entry>) -> Unit)?,
     onAgain: () -> Unit,
     onMenu: () -> Unit,
+    nagroda: (@Composable () -> Unit)?,
+    uwaga: String?,
 ) {
     val medal: ImageBitmap? = when {
         correct >= 25 -> pixel(Px.medal_gold)
@@ -811,132 +819,30 @@ private fun ResultScreen(
         correct >= 8 -> pixel(Px.medal_bronze)
         else -> null
     }
-
-    BoxWithConstraints(
-        Modifier
-            .fillMaxSize()
-            .background(Palette.Background)
-            .padding(horizontal = 18.dp, vertical = 14.dp),
+    EkranWyniku(
+        ikona = medal ?: pixel(Px.icon_clock),
+        tytul = t("KONIEC CZASU", "TIME'S UP", lang),
+        kolorTytulu = Palette.Gold,
+        punkty = score,
+        opisPunktow = str.score + " " + score,
+        glowny = PrzyciskWyniku(str.playAgain, onAgain),
+        drugi = PrzyciskWyniku(str.toMenu, onMenu),
+        uwaga = uwaga,
     ) {
-        val wide = maxWidth > maxHeight && maxWidth >= 560.dp
-        if (wide) {
-            Row(
-                Modifier.fillMaxSize(),
-                horizontalArrangement = Arrangement.spacedBy(18.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(
-                    Modifier.weight(1f).verticalScroll(rememberScrollState()),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    PixelImage(medal ?: pixel(Px.icon_clock), Modifier.size(46.dp))
-                    Spacer(Modifier.height(10.dp))
-                    PixelText(
-                        t("KONIEC CZASU", "TIME'S UP", lang),
-                        color = Palette.Danger,
-                        glyphHeight = 15.dp,
-                        maxWidthDp = 280.dp,
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        PixelImage(pixel(Px.coin), Modifier.size(22.dp))
-                        Spacer(Modifier.width(8.dp))
-                        PixelText("$score", color = Palette.Gold, glyphHeight = 22.dp)
-                    }
-                    Spacer(Modifier.height(12.dp))
-                    Column(
-                        Modifier
-                            .fillMaxWidth()
-                            .background(Palette.Surface)
-                            .border(3.dp, Palette.Ink)
-                            .padding(horizontal = 13.dp, vertical = 6.dp)
-                    ) {
-                        StatRow(label = t("Poprawne odpowiedzi", "Correct answers", lang), value = "$correct", icon = pixel(Px.checkmark))
-                        StatRow(label = t("Pominięte", "Skipped", lang), value = "$skipped", icon = pixel(Px.cross))
-                        StatRow(label = str.bestStreakLabel, value = "$bestStreak", icon = pixel(Px.icon_star))
-                        StatRow(label = str.level, value = "$level", icon = pixel(Px.icon_trophy))
-                    }
-                    Spacer(Modifier.height(14.dp))
-                    PrimaryButton(t("JESZCZE RAZ", "PLAY AGAIN", lang), Modifier.fillMaxWidth(), onClick = onAgain)
-                    Spacer(Modifier.height(8.dp))
-                    GhostButton(t("DO MENU", "TO MENU", lang), Modifier.fillMaxWidth(), onClick = onMenu)
-                }
-                Column(Modifier.weight(1.15f).verticalScroll(rememberScrollState())) {
-                    BlokNaukiPoRundzie(
-                        slad = slad,
-                        set = set,
-                        options = options,
-                        today = today,
-                        str = str,
-                        onPopraw = onPopraw,
-                    )
-                }
-            }
-        } else {
-            Column(
-                Modifier.fillMaxSize(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Column(
-                    Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState()),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    PixelImage(medal ?: pixel(Px.icon_clock), Modifier.size(50.dp))
-                    Spacer(Modifier.height(12.dp))
-                    PixelText(
-                        t("KONIEC CZASU", "TIME'S UP", lang),
-                        color = Palette.Danger,
-                        glyphHeight = 17.dp,
-                        maxWidthDp = 300.dp,
-                    )
-                    Spacer(Modifier.height(14.dp))
-
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        PixelImage(pixel(Px.coin), Modifier.size(24.dp))
-                        Spacer(Modifier.width(9.dp))
-                        PixelText("$score", color = Palette.Gold, glyphHeight = 24.dp)
-                    }
-
-                    Spacer(Modifier.height(14.dp))
-
-                    Column(
-                        Modifier
-                            .fillMaxWidth()
-                            .background(Palette.Surface)
-                            .border(3.dp, Palette.Ink)
-                            .padding(horizontal = 14.dp, vertical = 6.dp)
-                    ) {
-                        StatRow(label = t("Poprawne odpowiedzi", "Correct answers", lang), value = "$correct", icon = pixel(Px.checkmark))
-                        StatRow(label = t("Pominięte", "Skipped", lang), value = "$skipped", icon = pixel(Px.cross))
-                        StatRow(label = str.bestStreakLabel, value = "$bestStreak", icon = pixel(Px.icon_star))
-                        StatRow(label = str.level, value = "$level", icon = pixel(Px.icon_trophy))
-                    }
-
-                    Spacer(Modifier.height(14.dp))
-                    BlokNaukiPoRundzie(
-                        slad = slad,
-                        set = set,
-                        options = options,
-                        today = today,
-                        str = str,
-                        onPopraw = onPopraw,
-                    )
-                }
-
-                Row(
-                    Modifier.fillMaxWidth().padding(top = 10.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    PrimaryButton(t("JESZCZE RAZ", "PLAY AGAIN", lang), Modifier.weight(1f), onClick = onAgain)
-                    GhostButton(t("DO MENU", "TO MENU", lang), Modifier.weight(1f), onClick = onMenu)
-                }
-            }
+        nagroda?.invoke()
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .background(Palette.Surface)
+                .border(2.dp, Palette.SurfaceHigh)
+                .padding(horizontal = 14.dp, vertical = 6.dp)
+        ) {
+            StatRow(t("Poprawne odpowiedzi", "Correct answers", lang), "$correct", icon = pixel(Px.checkmark))
+            StatRow(t("Pominięte", "Skipped", lang), "$skipped", icon = pixel(Px.cross))
+            StatRow(str.bestStreakLabel, "$bestStreak", icon = pixel(Px.icon_star))
+            StatRow(str.level, "$level", icon = pixel(Px.icon_trophy))
         }
+        BlokNaukiPoRundzie(slad = slad, set = set, options = options, today = today, str = str, onPopraw = onPopraw)
     }
 }
 

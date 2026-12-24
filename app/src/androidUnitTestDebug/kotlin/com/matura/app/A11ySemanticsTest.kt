@@ -67,7 +67,7 @@ class A11ySemanticsTest {
         }
     }
 
-    private fun wymagajEtykiet(ekran: String) {
+    internal fun wymagajEtykiet(ekran: String) {
         val nieme = bezEtykiety()
         if (nieme.isNotEmpty()) {
             println("########## $ekran — WEZLY BEZ ETYKIETY ##########")
@@ -87,6 +87,7 @@ class A11ySemanticsTest {
             MenuScreen(
                 str = Str(UiLanguage.PL),
                 profile = Profile(name = "Ala"),
+                stan = StanyGrywalizacji.menu(StanyGrywalizacji.wToku),
                 onDaily = {}, onHardWords = {}, onPlay = {}, onSets = {}, onOptions = {},
                 onAchievements = {}, onScores = {}, onExit = {},
             )
@@ -104,6 +105,12 @@ class A11ySemanticsTest {
             )
         }
         wymagajEtykiet("OPCJE")
+    }
+
+    @Test
+    fun osiagniecia_kazdy_przycisk_ma_nazwe() {
+        rule.setContent { StanyGrywalizacji.Osiagniecia() }
+        wymagajEtykiet("OSIAGNIECIA")
     }
 
     @Test

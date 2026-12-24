@@ -95,6 +95,10 @@ expect fun EkranTestuMowy(str: Str, onBack: () -> Unit)
 @Composable
 expect fun EkranTestuMikrofonu(str: Str, onBack: () -> Unit)
 
+/** Systemowe okno "Udostepnij" z samym tekstem; wysyla go aplikacja wybrana przez ucznia. */
+@Composable
+expect fun rememberUdostepnij(): (String) -> Unit
+
 /** Otwiera adres w przegladarce systemowej (polityka prywatnosci). */
 @Composable
 expect fun rememberOtworzAdres(): (String) -> Unit

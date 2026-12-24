@@ -15,6 +15,7 @@ import com.matura.app.ui.MenuScreen
 import com.matura.app.ui.OptionsScreen
 import com.matura.app.ui.PrivacyScreen
 import com.matura.app.ui.SetEditorScreen
+import com.matura.app.ui.SetsScreen
 import com.matura.app.ui.Str
 import com.matura.app.ui.TimeAttackScreen
 import org.junit.Assert.assertEquals
@@ -65,7 +66,7 @@ class TouchTargetAuditTest {
         return cele
     }
 
-    private fun wymagajProgu(tag: String, limitJednaOs: Int = 0) {
+    internal fun wymagajProgu(tag: String, limitJednaOs: Int = 0) {
         val cele = zmierz(tag)
         val obieOsie = cele.filter { zaMaly(it.szerokosc) && zaMaly(it.wysokosc) }
         val jednaOs = cele.filter { zaMaly(it.szerokosc) != zaMaly(it.wysokosc) }
@@ -87,6 +88,7 @@ class TouchTargetAuditTest {
             MenuScreen(
                 str = Str(UiLanguage.PL),
                 profile = Profile(name = "Ala"),
+                stan = StanyGrywalizacji.menu(StanyGrywalizacji.wToku),
                 onDaily = {}, onHardWords = {}, onPlay = {}, onSets = {}, onOptions = {},
                 onAchievements = {}, onScores = {}, onExit = {},
             )
@@ -119,15 +121,33 @@ class TouchTargetAuditTest {
     }
 
     @Test
+    fun osiagniecia_maja_pelne_cele() {
+        rule.setContent { StanyGrywalizacji.Osiagniecia() }
+        wymagajProgu("OSIAGNIECIA", limitJednaOs = 0)
+    }
+
+    @Test
     fun prywatnosc_ma_pelne_cele() {
         rule.setContent { PrivacyScreen(str = Str(UiLanguage.PL), onBack = {}) }
         wymagajProgu("PRYWATNOSC", limitJednaOs = 0)
     }
 
     @Test
+    fun lista_zestawow_ma_pelne_cele() {
+        val wlasny = BuiltInSets.all().first().copy(id = "user-1", title = "Słówka z lekcji 12", builtIn = false)
+        rule.setContent {
+            SetsScreen(
+                str = Str(UiLanguage.PL), sets = BuiltInSets.all() + wlasny,
+                onBack = {}, onCreate = {}, onEdit = {}, onDelete = {}, szkice = setOf("user-1"),
+            )
+        }
+        wymagajProgu("LISTA ZESTAWOW", limitJednaOs = 0)
+    }
+
+    @Test
     fun edytor_zestawu_ma_pelne_cele() {
         rule.setContent {
-            SetEditorScreen(str = Str(UiLanguage.PL), existing = null, onBack = {}, onSave = {})
+            SetEditorScreen(str = Str(UiLanguage.PL), existing = null, onBack = {}, onSave = { true })
         }
         wymagajProgu("EDYTOR ZESTAWU", limitJednaOs = 0)
     }

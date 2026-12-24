@@ -66,6 +66,7 @@ object Px {
     val icon_target = Obraz("icon_target")
     val icon_trash = Obraz("icon_trash")
     val icon_trophy = Obraz("icon_trophy")
+    val icon_xp = Obraz("icon_xp")
     val key_arrows = Obraz("key_arrows")
     val key_arrows_pressed = Obraz("key_arrows_pressed")
     val key_backspace = Obraz("key_backspace")

@@ -13,6 +13,9 @@ import com.matura.app.platform.currentTimeMillis
 /** Czas scienny w milisekundach od epoki (odpowiednik currentTimeMillis()). */
 expect fun currentTimeMillis(): Long
 
+/** Przesuniecie strefy telefonu wzgledem UTC w chwili [nowMs], z czasem letnim, w milisekundach. */
+expect fun przesuniecieStrefyMs(nowMs: Long): Int
+
 /** Monotoniczny licznik w nanosekundach — tylko do ziaren losowania i pomiaru odstepow. */
 expect fun nanoTime(): Long
 

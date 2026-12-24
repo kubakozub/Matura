@@ -128,4 +128,19 @@ class PolitykaPrywatnosciTest {
         assertFalse("sprzecznosc: imie jest zapisywane jako nazwa gracza", ogon.contains("Imienia,"))
         assertTrue(ogon.contains("zostaje na telefonie"))
     }
+
+    // --- 0.10.0: punkty, data matury, szkic zestawu i udostepnianie ----------------------
+
+    @Test fun polityka_wymienia_wszystko_co_zapis_dostal_w_0_10_0() {
+        for (wariant in listOf(BEZ_EKRANU, Z_EKRANEM)) {
+            for (co in listOf("punkty nauki (XP)", "serię dni", "zdobyte odznaki", "datę matury", "niedokończony zestaw")) {
+                assertTrue("polityka PL nie wymienia: $co", politykaPl(wariant).contains(co))
+            }
+            for (co in listOf("study points (XP)", "day streak", "earned badges", "exam date", "unfinished word set")) {
+                assertTrue("polityka EN nie wymienia: $co", politykaEn(wariant).contains(co))
+            }
+            assertTrue(politykaPl(wariant).contains("sam tekst wyniku, bez nazwy gracza"))
+            assertTrue(politykaEn(wariant).contains("without your player name"))
+        }
+    }
 }

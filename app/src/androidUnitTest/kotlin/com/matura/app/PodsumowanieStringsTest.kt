@@ -112,31 +112,31 @@ class PodsumowanieStringsTest {
     }
 
     @Test
-    fun `targetKills konczy runde naukowo ze statusem roundCleared`() {
+    fun `runda skonczona zamyka sie sama, gdy kazde slowo ma poprawna odpowiedz`() {
         val zestaw = WordSet(
             id = "cel-test",
             title = "Cel",
-            entries = listOf(Entry(term = "dog", definition = "pies", id = "d1")),
+            entries = listOf(
+                Entry(term = "dog", definition = "pies", id = "d1"),
+                Entry(term = "cat", definition = "kot", id = "d2"),
+            ),
         )
         val silnik = GameEngine(
             set = zestaw,
-            config = GameConfig(direction = Direction.TERM_TO_DEF, targetKills = 2),
+            config = GameConfig(direction = Direction.TERM_TO_DEF, calm = true, finite = true),
             random = Random(1),
         )
-        repeat(2) {
-            var safety = 0
-            while (silnik.snapshot().monsters.isEmpty() && safety++ < 200) {
-                silnik.tick(0.05f)
-            }
-            silnik.setTyped("pies")
-            assertTrue(silnik.submit() is SubmitResult.Fired)
-            var lot = 0
-            while (silnik.snapshot().projectiles.isNotEmpty() && lot++ < 100) {
-                silnik.tick(0.05f)
-            }
+        val odpowiedzi = mapOf("dog" to "pies", "cat" to "kot")
+        var kroki = 0
+        while (!silnik.gameOver && kroki++ < 2000) {
+            silnik.tick(0.05f)
+            val haslo = silnik.snapshot().monsters.firstOrNull()?.prompt ?: continue
+            silnik.setTyped(odpowiedzi.getValue(haslo))
+            silnik.submit()
         }
-        assertTrue(silnik.gameOver)
-        assertTrue(silnik.roundCleared)
-        assertEquals(2, silnik.kills)
+        val koniec = silnik.snapshot()
+        assertTrue(koniec.gameOver)
+        assertTrue(koniec.completed)
+        assertEquals(2, koniec.targetsDone)
     }
 }

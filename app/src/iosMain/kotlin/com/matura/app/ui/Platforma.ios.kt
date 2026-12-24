@@ -26,6 +26,7 @@ import platform.Foundation.NSURL
 import platform.Foundation.dataWithContentsOfFile
 import platform.Speech.SFSpeechRecognizer
 import platform.Speech.SFSpeechRecognizerAuthorizationStatus
+import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIApplication
 import platform.UIKit.UIApplicationOpenSettingsURLString
 import platform.darwin.dispatch_async
@@ -135,6 +136,15 @@ private fun EkranNiedostepny(tytul: String, str: Str, onBack: () -> Unit) {
                 fontSize = 14.sp,
             )
         }
+    }
+}
+
+@Composable
+actual fun rememberUdostepnij(): (String) -> Unit = remember {
+    { tekst ->
+        val okno = UIActivityViewController(activityItems = listOf(tekst), applicationActivities = null)
+        UIApplication.sharedApplication.keyWindow?.rootViewController
+            ?.presentViewController(okno, animated = true, completion = null)
     }
 }
 

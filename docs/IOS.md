@@ -35,7 +35,7 @@ Granica między kodem wspólnym a systemem to dwa pliki z deklaracjami `expect`:
 | Zasób | Android | iOS |
 |---|---|---|
 | Grafiki pikselowe (155 PNG) | `androidMain/res/drawable-nodpi/*.png` | ten sam katalog, dołączany przez `project.yml` jako folder `drawable-nodpi` |
-| Nagrania wymowy (1955 plików) | `androidMain/assets/audio/*.ogg` (Opus) | `iosApp/Generated/audio/*.m4a` (AAC) z `tools/ios-audio.sh` — `AVAudioPlayer` nie gra Ogg |
+| Nagrania wymowy (1958 plików) | `androidMain/assets/audio/*.ogg` (Opus) | `iosApp/Generated/audio/*.m4a` (AAC) z `tools/ios-audio.sh` — `AVAudioPlayer` nie gra Ogg |
 | Indeks słów → nagrań | `assets/audio/index.json` | kopia w `Generated/audio/index.json` |
 
 Po dodaniu albo usunięciu grafiki: `python3 tools/gen-obrazy.py` (generuje `Px.kt` i
@@ -115,7 +115,7 @@ Działa na Linuksie i Windows dzięki `kotlin.native.enableKlibsCrossCompilation
 1. **Identyfikator** `com.matura.app` zarejestrować w Apple Developer i App Store Connect.
 2. **Wersja** — `MARKETING_VERSION` i `CURRENT_PROJECT_VERSION` w `iosApp/project.yml`
    trzymamy równo z `versionName` / `versionCode` z `app/build.gradle.kts`
-   (**0.9.19 / 36**). Przy każdym wydaniu zmienić **oba** pliki.
+   (**0.10.0 / 37**). Przy każdym wydaniu zmienić **oba** pliki.
 3. Xcode → *Any iOS Device* → **Product → Archive** → *Distribute App* → TestFlight.
 4. **Prywatność**: `PrivacyInfo.xcprivacy` deklaruje brak śledzenia i zbierania danych
    (`NSPrivacyAccessedAPICategoryFileTimestamp` — `C617.1`), a `Info.plist` zawiera polskie

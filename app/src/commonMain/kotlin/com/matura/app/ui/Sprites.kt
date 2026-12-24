@@ -282,7 +282,7 @@ fun DrawScope.drawSprite(
 }
 
 /**
- * Draws a sprite rotated about a pivot, with the sprite's left edge at the pivot —
+ * Draws a sprite rotated about a pivot, with the sprite's left edge at the pivot:
  * how the pack expects the turret barrel to be mounted on its base.
  */
 fun DrawScope.drawSpriteRotatedFromPivot(
@@ -308,7 +308,7 @@ fun DrawScope.drawSpriteRotatedFromPivot(
     }
 }
 
-/** Image composable that never smooths — for sprites inside normal Compose layouts. */
+/** Image composable that never smooths: for sprites inside normal Compose layouts. */
 @Composable
 fun PixelImage(
     sprite: ImageBitmap,

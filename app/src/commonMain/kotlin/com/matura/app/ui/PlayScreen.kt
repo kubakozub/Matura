@@ -44,6 +44,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -67,6 +72,7 @@ import com.matura.app.game.GameConfig
 import com.matura.app.game.GameEngine
 import com.matura.app.game.GameSnapshot
 import com.matura.app.game.LearningEvent
+import com.matura.app.game.Reveal
 import com.matura.app.game.Matching
 import com.matura.app.game.Monster
 import com.matura.app.game.SubmitResult
@@ -86,6 +92,7 @@ import kotlinx.coroutines.delay
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -120,6 +127,17 @@ fun opisStanuMikrofonu(stan: VoiceStan, lang: UiLanguage): String = when (stan) 
  * aplikacji w tlo.
  */
 fun wstrzymacRunde(paused: Boolean, gameOver: Boolean): Boolean = !paused && !gameOver
+
+/**
+ * Czy potworek, ktory doszedl do dziala, ma byc pokazany jako STRATA: drgniecie planszy i ton
+ * bledu.
+ *
+ * Silnik zglasza [FlashKind.LIFE_LOST] takze w rundzie spokojnej, chociaz zycia tam nie ubywa
+ * (nie dostal osobnej wartosci, zeby nie ruszac dzwiekow). Runda spokojna obiecuje uczniowi,
+ * ze za nieznane slowo nic nie traci, wiec ekran nie moze w tej samej chwili trzasc plansza
+ * i grac tonu porazki. Jedyna informacja zwrotna jest wtedy pokazana odpowiedz.
+ */
+fun czyStrata(flash: FlashKind?, calm: Boolean): Boolean = flash == FlashKind.LIFE_LOST && !calm
 
 /**
  * Podpis po awarii drogi glosowej (wyczerpana drabinka silnikow, brak okna systemowego).
@@ -162,14 +180,51 @@ fun PlayScreen(
     onOptionsChange: (Options) -> Unit = {},
     progress: Map<String, WordProgress> = emptyMap(),
     today: Int = Srs.dayOf(currentTimeMillis()),
+    /**
+     * RUNDA SPOKOJNA (GameConfig.calm): potworek przy dziale nie zabiera zycia i nie konczy
+     * rundy. Ekran nie rysuje wtedy serc i nie robi z przepuszczonego slowa straty (bez
+     * drgniecia planszy i bez tonu bledu): informacja zwrotna to pokazana odpowiedz.
+     */
+    calm: Boolean = false,
+    /**
+     * RUNDA SKONCZONA (GameConfig.finite): zamyka sie sama, gdy kazde slowo dostalo poprawna
+     * odpowiedz. W rogu planszy stoi wtedy licznik zaliczonych slow.
+     */
+    finite: Boolean = false,
+    /**
+     * Runda zamknela sie sama, bo uczen odpowiedzial na wszystko (GameSnapshot.completed).
+     * Wolane raz na runde, tuz przed [onFinished]; po koncu zyc i po wyjsciu w polowie nie
+     * jest wolane wcale. Osobne od [onFinished], bo rekord gry nie mowi, DLACZEGO runda sie
+     * skonczyla, a od tego zalezy, czy trasa sesji idzie dalej.
+     */
+    onCompleted: () -> Unit = {},
+    /**
+     * Runda jest krokiem czegos wiekszego (dzienna sesja, cwiczenie trudnych slow): glownym
+     * przyciskiem ekranu wyniku jest wtedy [continueLabel] i to wolajacy decyduje, dokad
+     * prowadzi. JESZCZE RAZ schodzi na drugie miejsce, a DO MENU znika, bo z takiej rundy
+     * nie wraca sie do menu. null zostawia zwykly uklad: JESZCZE RAZ i DO MENU.
+     */
+    onContinue: (() -> Unit)? = null,
+    continueLabel: String = str.next,
+    /**
+     * Komunikat aplikacji, ktory ma byc widoczny nad runda (dzis: nieudany zapis); null, gdy nie
+     * ma czego pokazywac. Aplikacja kladzie go zwykle karta u dolu okna, nad kazdym ekranem. Tu
+     * oddaje go ekranowi gry, bo tylko on wie, czy na ekranie stoi plansza, czy wynik: w trakcie
+     * rundy karta lezy tam, gdzie dotad, a po rundzie nad przyciskami wyniku, a nie na nich.
+     */
+    uwaga: String? = null,
     onAttempt: (Attempt) -> Unit,
-    targetKills: Int = 0,
     onPopraw: ((List<Entry>) -> Unit)? = null,
+    /**
+     * Blok nagrod za te runde (punkty nauki, cel dnia, seria, odznaki); sklada go App, bo tylko
+     * ona zna dorobek. Rysowany dopiero po zgloszeniu rundy, wiec nie pokaze liczb sprzed zapisu.
+     */
+    nagroda: (@Composable () -> Unit)? = null,
 ) {
     var restarts by remember { mutableIntStateOf(0) }
     // Systemowy back = czyste wyjscie (bez cichego gubienia rundy na SetPick).
     BackHandler { onExit() }
-    val engine = remember(set.id, set.entries, restarts, options.lives, options.direction, options.speed, targetKills) {
+    val engine = remember(set.id, set.entries, restarts, options.lives, options.direction, options.speed, calm, finite) {
         GameEngine(
             set = set,
             config = GameConfig(
@@ -182,7 +237,8 @@ fun PlayScreen(
                 // silnik i kasowala trwajaca gre.
                 progress = progress,
                 today = today,
-                targetKills = targetKills,
+                calm = calm,
+                finite = finite,
             ),
         )
     }
@@ -200,6 +256,8 @@ fun PlayScreen(
     var flashState by remember(engine) { mutableStateOf<FlashKind?>(null) }
     var gameOverState by remember(engine) { mutableStateOf(engine.gameOver) }
     var endSnap by remember(engine) { mutableStateOf<GameSnapshot?>(if (engine.gameOver) frameHolder.snap else null) }
+    // Odkryta odpowiedz dla czytnika ekranu. Osobny stan, bo Canvas czyta klatke poza kompozycja.
+    var odkrycie by remember(engine) { mutableStateOf<String?>(null) }
     var paused by remember(engine) { mutableStateOf(false) }
     var reported by remember(engine) { mutableStateOf(false) }
 
@@ -264,6 +322,8 @@ fun PlayScreen(
                 syncInput()
                 if (flashState != live.flash) flashState = live.flash
                 syncBoardIfChanged(live)
+                val opis = live.reveal?.let { it.prompt + ": " + it.solution }
+                if (opis != odkrycie) odkrycie = opis
                 if (live.gameOver && !gameOverState) {
                     endSnap = live
                     gameOverState = true
@@ -275,7 +335,9 @@ fun PlayScreen(
 
     LaunchedEffect(flashState) {
         val f = flashState
-        if (f != null && f != lastFlash) sfx.play(f, options.soundEnabled)
+        // Ton bledu jest tonem straty, a runda spokojna strat nie ma (patrz [czyStrata]).
+        val bezStraty = f == FlashKind.LIFE_LOST && !czyStrata(f, calm)
+        if (f != null && f != lastFlash && !bezStraty) sfx.play(f, options.soundEnabled)
         lastFlash = f
     }
 
@@ -283,6 +345,7 @@ fun PlayScreen(
         if (gameOverState && !reported) {
             reported = true
             val finalSnap = endSnap ?: engine.snapshot().also { endSnap = it }
+            if (finalSnap.completed) onCompleted()
             onFinished(
                 ScoreRecord(
                     playerName = playerName,
@@ -325,16 +388,26 @@ fun PlayScreen(
     var oknoWypowiedz by remember(engine) { mutableIntStateOf(0) }
     var jezykNasluchuPolski by remember(engine) { mutableStateOf(true) }
 
-    val polskieOdpowiedzi = remember(set) {
-        set.entries.flatMap { Matching.acceptedAnswers(it.definition) }.toSet()
-    }
-    val angielskieOdpowiedzi = remember(set) {
-        set.entries.flatMap { Matching.acceptedAnswers(it.term) }.toSet()
-    }
+    // Jezyk stron bierzemy z ZESTAWU, a nie z kolumny: zestaw ucznia z zamienionymi stronami byl
+    // dotad sluchany w jezyku pytania, wiec zadna odpowiedz glosem nie trafiala.
+    val haslaPolskie = remember(set) { stronaPolska(true, set.termLanguage, set.definitionLanguage) }
+    val tlumaczeniaPolskie = remember(set) { stronaPolska(false, set.termLanguage, set.definitionLanguage) }
+    // Zamkniety slownik glosu to CALY zestaw. Listy buduja sie raz: cele pamietaja postacie, z
+    // ktorych liczy sie podobienstwo.
+    fun wierszeGlosu(polskie: Boolean): List<VoiceMatch.Target> = set.entries.flatMap { e ->
+        buildList {
+            if (haslaPolskie == polskie) add(e.term)
+            if (tlumaczeniaPolskie == polskie) add(e.definition)
+        }
+    }.map { VoiceMatch.Target(0, Matching.acceptedAnswers(it)) }
+    val wierszePolskie = remember(set) { wierszeGlosu(true) }
+    val wierszeAngielskie = remember(set) { wierszeGlosu(false) }
+    val polskieOdpowiedzi = remember(set) { wierszePolskie.flatMap { it.answers }.toSet() }
+    val angielskieOdpowiedzi = remember(set) { wierszeAngielskie.flatMap { it.answers }.toSet() }
 
     fun answeringPolish(): Boolean = when (options.direction) {
-        Direction.DEF_TO_TERM -> false
-        Direction.TERM_TO_DEF -> true
+        Direction.DEF_TO_TERM -> haslaPolskie
+        Direction.TERM_TO_DEF -> tlumaczeniaPolskie
         Direction.RANDOM -> {
             val onBoard = engine.snapshot().monsters.flatMap { it.answers }
             odpowiedziPoPolsku(onBoard, polskieOdpowiedzi, angielskieOdpowiedzi)
@@ -372,15 +445,20 @@ fun PlayScreen(
         if (paused) return
         val live = engine.snapshot()
         if (live.gameOver) return
-        val board = (live.monsters.flatMap { it.answers } + live.crates.flatMap { it.answers }).distinct()
+        val board = live.monsters.map { VoiceMatch.Target(it.id, it.answers) } +
+            live.crates.map { VoiceMatch.Target(it.id, it.answers) }
         if (board.isEmpty()) return
-        val result = VoiceMatch.match(alternatives, board, jezykNasluchuPolski)
-        if (!isFinal && result.best.score < 0.9) return
-        if (!result.accepted) {
+        val decyzja = VoiceMatch.decide(
+            alternatives, board,
+            others = if (jezykNasluchuPolski) wierszePolskie else wierszeAngielskie,
+            polish = jezykNasluchuPolski,
+            isFinal = isFinal,
+        )
+        val answer = decyzja.answer
+        if (answer == null) {
             if (isFinal) voiceMsg = t("\u201E", "\u201C", lang) + alternatives.first().trim() + "\u201D"
             return
         }
-        val answer = result.best.answer ?: return
         if (!zaliczycWypowiedz(answer, lastSpoken, wypowiedz, lastSpokenWypowiedz)) return
         lastSpoken = answer
         lastSpokenWypowiedz = wypowiedz
@@ -519,7 +597,11 @@ fun PlayScreen(
         } catch (_: Throwable) { voiceMsg = str.micDeniedSettings }
     }
 
+    // Pod systemowym pytaniem o mikrofon plansza musi stac: aktywnosc jest wtedy tylko
+    // przyslonieta (nie ma ON_STOP), wiec potworki szly dalej i uczen tracil zycie, czytajac okno.
+    var pauzaOdZgody by remember(engine) { mutableStateOf(false) }
     val micPermission = rememberProsbaOZgode { granted ->
+        if (pauzaOdZgody) { pauzaOdZgody = false; paused = false }
         when {
             !granted -> odmowaMikrofonu()
             wznowicPoZgodzie(true, paused, engine.gameOver) -> startVoice()
@@ -538,6 +620,7 @@ fun PlayScreen(
             VoicePath.REQUEST_PERMISSION -> {
                 uzasadnieniePrzed = uprawnienia.uzasadnienie() == true
                 prosbyOZgode += 1
+                if (wstrzymacRunde(paused, engine.gameOver)) { paused = true; pauzaOdZgody = true }
                 micPermission()
             }
             VoicePath.ENGINE -> startVoice()
@@ -588,13 +671,36 @@ fun PlayScreen(
         if (nasluchPrzedDiagnostyka) { nasluchPrzedDiagnostyka = false; startVoice() }
     }
 
-    val podpisTrybu = if (engine.plannedLearning) t("NAUKA", "STUDY", lang) else t("REKORD", "SCORE", lang)
+    // Runda spokojna jest NAUKA takze wtedy, gdy uczen nie ma jeszcze zadnej historii: jej wynik
+    // nie idzie do rankingu, wiec REKORD bylby nieprawda.
+    val podpisTrybu = if (engine.plannedLearning || calm) t("NAUKA", "STUDY", lang) else t("REKORD", "SCORE", lang)
 
     val podpisPaska = when {
         voiceMsg.isNotEmpty() -> voiceMsg
         voice.status.isNotEmpty() -> voice.status
         voice.maSilnik || voice.listening -> opisStanuMikrofonu(voice.stan, lang)
         else -> ""
+    }
+
+    // KONIEC RUNDY: ekran wyniku stoi ZAMIAST planszy, paska glosu i klawiatury, a nie nad nimi:
+    // klawisze pod nakladka zostawaly pod palcem i w drzewie czytnika ekranu.
+    if (gameOverState) {
+        WynikRundyKlasycznej(
+            snap = endSnap ?: frameHolder.snap,
+            str = str,
+            slad = slad,
+            set = set,
+            options = options,
+            today = today,
+            onPopraw = onPopraw,
+            onAgain = { restarts++ },
+            onMenu = onExit,
+            onContinue = onContinue,
+            continueLabel = continueLabel,
+            uwaga = uwaga,
+            nagroda = nagroda.takeIf { reported },
+        )
+        return
     }
 
     @Composable
@@ -604,7 +710,9 @@ fun PlayScreen(
                 .padding(5.dp)
                 .border(3.dp, Palette.Ink)
         ) {
-            Canvas(Modifier.fillMaxSize()) {
+            // Odkryta odpowiedz jest rysunkiem na Canvasie: bez opisu czytnik ekranu jej nie widzi.
+            val opisPlanszy = odkrycie?.let { o -> Modifier.semantics { contentDescription = o } } ?: Modifier
+            Canvas(Modifier.fillMaxSize().then(opisPlanszy)) {
                 // Odczyt frameTick i muzzleState tylko w fazie rysowania.
                 frameTick.intValue
                 val live = frameHolder.snap
@@ -709,10 +817,15 @@ fun PlayScreen(
             )
 
             if (options.systemKeyboard || klawiaturaTymczasowa) {
+                // Stan pola trzymamy z kompozycja klawiatury. Pole skladane co klatke z samego
+                // tekstu gubilo ja i system zaczynal wpis od nowa po kazdej literze: dyktowanie
+                // Gboarda urywalo sie albo wpisywalo pierwsze slowo dwa razy.
+                var pole by remember { mutableStateOf(TextFieldValue(typedState, TextRange(typedState.length))) }
+                if (pole.text != typedState) pole = TextFieldValue(typedState, TextRange(typedState.length))
                 val fokus = remember { FocusRequester() }
                 LaunchedEffect(Unit) { runCatching { fokus.requestFocus() } }
                 BasicTextField(
-                    value = TextFieldValue(typedState, TextRange(typedState.length)),
+                    value = pole,
                     onValueChange = { nowa ->
                         wznowPoAwarii()
                         if (paused) return@BasicTextField
@@ -725,6 +838,7 @@ fun PlayScreen(
                             engine.setTyped(czyste)
                             syncInput()
                         }
+                        pole = if (czyste == nowa.text) nowa else TextFieldValue(czyste, TextRange(czyste.length))
                     },
                     singleLine = true,
                     textStyle = TextStyle(color = Palette.Ink, fontSize = 22.sp, textAlign = TextAlign.Center),
@@ -812,22 +926,9 @@ fun PlayScreen(
             }
         }
 
-        if (gameOverState) {
-            val finalSnap = endSnap ?: frameHolder.snap
-            GameOverOverlay(
-                snap = finalSnap,
-                str = str,
-                lang = lang,
-                sprites = sprites,
-                font = font,
-                slad = slad,
-                set = set,
-                options = options,
-                today = today,
-                onPopraw = onPopraw,
-                onAgain = { restarts++ },
-                onMenu = onExit,
-            )
+        // Komunikat aplikacji (nieudany zapis) nad klawiatura, zeby nie zaslaniac planszy ani serc.
+        if (uwaga != null) {
+            InfoCard(uwaga, Modifier.align(Alignment.BottomCenter).padding(12.dp))
         }
 
         diagnostyka?.let { tekst ->
@@ -872,13 +973,17 @@ private fun AnswerBar(typed: String, cursor: Int, font: PixelFont, height: Dp = 
     }
 }
 
+/**
+ * Wynik rundy klasycznej: dwa zakonczenia na jednym ukladzie ([EkranWyniku]).
+ *
+ * Koniec zyc zostaje przy czaszce i czerwonym KONIEC GRY. Runda skonczona, ktora zamknela sie
+ * sama, dostaje puchar i wlasny tytul: uczen, ktory odpowiedzial na wszystko, nie moze zobaczyc
+ * ekranu porazki. Pod punktami najpierw nagroda, potem slowa do powtorki i podsumowanie nauki.
+ */
 @Composable
-private fun GameOverOverlay(
+private fun WynikRundyKlasycznej(
     snap: GameSnapshot,
     str: Str,
-    lang: UiLanguage,
-    sprites: Sprites,
-    font: PixelFont,
     slad: SladRundy,
     set: WordSet,
     options: Options,
@@ -886,121 +991,50 @@ private fun GameOverOverlay(
     onPopraw: ((List<Entry>) -> Unit)?,
     onAgain: () -> Unit,
     onMenu: () -> Unit,
+    onContinue: (() -> Unit)?,
+    continueLabel: String,
+    uwaga: String?,
+    nagroda: (@Composable () -> Unit)?,
 ) {
-    val ikona = if (snap.roundCleared) Px.icon_trophy else Px.skull
-    val naglowek = if (snap.roundCleared) str.roundComplete else str.gameOver
-    val kolorNaglowka = if (snap.roundCleared) Palette.Accent else Palette.Danger
-    val seriaEtykieta = t("SERIA", "STREAK", lang)
-
-    BoxWithConstraints(
-        Modifier
-            .fillMaxSize()
-            .background(Palette.Ink.copy(alpha = 0.92f))
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+    val jeszczeRaz = PrzyciskWyniku(str.playAgain, onAgain)
+    val naglowek = if (snap.completed) {
+        NaglowekKonca(Px.icon_trophy, str.roundComplete, Palette.Accent)
+    } else {
+        naglowekKonca(str)
+    }
+    EkranWyniku(
+        ikona = pixel(naglowek.ikona),
+        tytul = naglowek.tytul,
+        kolorTytulu = naglowek.kolor,
+        punkty = snap.score,
+        opisPunktow = str.score + " " + snap.score,
+        glowny = if (onContinue != null) PrzyciskWyniku(continueLabel, onContinue) else jeszczeRaz,
+        drugi = if (onContinue != null) jeszczeRaz else PrzyciskWyniku(str.toMenu, onMenu),
+        uwaga = uwaga,
+        podPunktami = { szerokosc ->
+            PixelText(
+                "LVL ${snap.level}  ${str.killsLabel} ${snap.kills}  x${snap.bestStreak}",
+                color = Palette.Muted,
+                glyphHeight = 9.dp,
+                maxWidthDp = szerokosc,
+                // Skroty z planszy (LVL, x5) czytane na glos nic nie znacza, wiec czytnik dostaje
+                // te same trzy liczby z pelnymi nazwami.
+                opis = str.level + " " + snap.level + ", " + str.killsLabel + " " + snap.kills +
+                    ", " + str.bestStreakLabel + " " + snap.bestStreak,
+            )
+        },
     ) {
-        val wide = maxWidth > maxHeight && maxWidth >= 560.dp
-        if (wide) {
-            Row(
-                Modifier.fillMaxSize(),
-                horizontalArrangement = Arrangement.spacedBy(18.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(
-                    Modifier
-                        .weight(1f)
-                        .verticalScroll(rememberScrollState()),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    PixelImage(pixel(ikona), Modifier.size(48.dp))
-                    Spacer(Modifier.height(10.dp))
-                    PixelText(naglowek, color = kolorNaglowka, glyphHeight = 15.dp, font = font)
-                    Spacer(Modifier.height(12.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        PixelImage(sprites.coin, Modifier.size(24.dp))
-                        Spacer(Modifier.width(8.dp))
-                        PixelText("${snap.score}", color = Palette.Gold, glyphHeight = 22.dp, font = font)
-                    }
-                    Spacer(Modifier.height(10.dp))
-                    PixelText(
-                        "LVL ${snap.level}  ${str.killsLabel} ${snap.kills}  $seriaEtykieta ${snap.bestStreak}",
-                        color = Palette.Muted,
-                        glyphHeight = 8.dp,
-                        font = font,
-                    )
-                    Spacer(Modifier.height(18.dp))
-                    PrimaryButton(str.playAgain, Modifier.fillMaxWidth(), onClick = onAgain)
-                    Spacer(Modifier.height(10.dp))
-                    GhostButton(str.toMenu, Modifier.fillMaxWidth(), onClick = onMenu)
-                }
-
-                Column(
-                    Modifier
-                        .weight(1.15f)
-                        .verticalScroll(rememberScrollState()),
-                ) {
-                    BlokNaukiPoRundzie(
-                        slad = slad,
-                        set = set,
-                        options = options,
-                        today = today,
-                        str = str,
-                        onPopraw = onPopraw,
-                    )
-                }
-            }
-        } else {
-            Column(
-                Modifier.fillMaxSize(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Column(
-                    Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState()),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    PixelImage(pixel(ikona), Modifier.size(52.dp))
-                    Spacer(Modifier.height(10.dp))
-                    PixelText(naglowek, color = kolorNaglowka, glyphHeight = 16.dp, font = font)
-                    Spacer(Modifier.height(12.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        PixelImage(sprites.coin, Modifier.size(24.dp))
-                        Spacer(Modifier.width(9.dp))
-                        PixelText("${snap.score}", color = Palette.Gold, glyphHeight = 24.dp, font = font)
-                    }
-                    Spacer(Modifier.height(10.dp))
-                    PixelText(
-                        "LVL ${snap.level}  ${str.killsLabel} ${snap.kills}  $seriaEtykieta ${snap.bestStreak}",
-                        color = Palette.Muted,
-                        glyphHeight = 8.dp,
-                        font = font,
-                    )
-                    Spacer(Modifier.height(16.dp))
-                    BlokNaukiPoRundzie(
-                        slad = slad,
-                        set = set,
-                        options = options,
-                        today = today,
-                        str = str,
-                        onPopraw = onPopraw,
-                    )
-                }
-
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(top = 10.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    PrimaryButton(str.playAgain, Modifier.weight(1f), onClick = onAgain)
-                    GhostButton(str.toMenu, Modifier.weight(1f), onClick = onMenu)
-                }
-            }
-        }
+        nagroda?.invoke()
+        ListaDoPowtorki(snap.missedWords, str)
+        BlokNaukiPoRundzie(
+            slad = slad,
+            set = set,
+            options = options,
+            today = today,
+            str = str,
+            onPopraw = onPopraw,
+            zListaSlow = false,
+        )
     }
 }
 
@@ -1076,7 +1110,8 @@ private fun DrawScope.drawField(
         )
     }
 
-    val shake = if (snap.flash == FlashKind.LIFE_LOST) unit * 0.006f else 0f
+    // Not in a calm round: nothing is lost there, so nothing shakes (see czyStrata).
+    val shake = if (czyStrata(snap.flash, snap.calm)) unit * 0.006f else 0f
 
     translate(
         left = if (shake > 0f) (snap.elapsed * 97f % 2f - 1f) * shake else 0f,
@@ -1103,13 +1138,16 @@ private fun DrawScope.drawField(
             )
         }
 
+        // Where the words stand, for the one part of the HUD that gives way to them (drawHud).
+        val labels = ArrayList<Rect>(snap.crates.size + snap.monsters.size)
+
         for (c in snap.crates) {
             val x = px(c.x)
             val y = py(c.y)
             val hgt = unit * 0.085f
             val blink = if (c.ttl < 4f) (if ((c.ttl * 6f).toInt() % 2 == 0) 0.4f else 1f) else 1f
             drawSprite(sprites.crateAmmo, x, y, hgt, alpha = blink)
-            drawCentredLabel(
+            labels += drawCentredLabel(
                 font, c.prompt, x, y - hgt * 0.62f, fs * 0.85f,
                 if (c.id in highlightedCrates) Palette.Accent else theme.hudInk,
                 clampToCanvas = true,
@@ -1128,7 +1166,7 @@ private fun DrawScope.drawField(
             if (m.hitFlash > 0f) {
                 drawSprite(sprites.hitFlash, x, y, hgt * 1.05f, alpha = (m.hitFlash / 0.18f).coerceIn(0f, 1f))
             }
-            drawCentredLabel(
+            labels += drawCentredLabel(
                 font, m.prompt, x, y - hgt * 0.62f, fs,
                 if (m.id in highlighted) Palette.Accent else theme.hudInk,
                 clampToCanvas = true,
@@ -1149,7 +1187,7 @@ private fun DrawScope.drawField(
             rotate(degrees = a, pivot = Offset(x, y)) { drawSprite(sprite, x, y, hgt) }
         }
 
-        drawHud(snap, w, h, unit, fs, sprites, font, modeLabel)
+        drawHud(snap, w, h, unit, fs, sprites, font, modeLabel, labels)
 
         if (snap.levelUpBanner > 0f) {
             val alpha = (snap.levelUpBanner / GameEngine.LEVEL_BANNER_TIME).coerceIn(0f, 1f)
@@ -1159,6 +1197,112 @@ private fun DrawScope.drawField(
             drawCentredLabel(font, "LVL ${snap.level}", w / 2f, by + bh * 0.18f, fs, Palette.Ink, outline = null)
         }
     }
+
+    // Outside the shake and after everything else: this is text to be read, so it stands still
+    // and nothing is drawn over it.
+    snap.reveal?.let { drawReveal(it, font, unit, fs) }
+}
+
+/** How long before it disappears the revealed answer starts to fade, in seconds. */
+private const val REVEAL_FADE = 0.5f
+
+/**
+ * How far from the middle of the board the pause button reaches, with a little air. The button
+ * is a composable laid over the canvas, so the HUD drawn on the canvas cannot measure it: BACK and
+ * the widest pause label ("Resume") with the gap between them take up to about 190 dp.
+ */
+private val PAUSE_BUTTON_REACH = 98.dp
+
+/**
+ * The answer the game was waiting for, shown for [GameEngine.REVEAL_TIME] after a monster has
+ * reached the cannon: the prompt, and under it the solution in gold, on a dark plate.
+ *
+ * Without it the classic mode taught nothing on first contact: an unknown word walked in, took
+ * a life and vanished, and the student never saw what it meant.
+ *
+ * WHERE: right BELOW the cannon. A monster's label is drawn above the monster, so the label of
+ * the one that arrives next (the word the student is typing right now) sits level with the
+ * cannon or above it. Measured on 60 simulated rounds per board size: a plate above the cannon
+ * lay on the label of a monster less than six seconds from the cannon in 20 to 48 percent of
+ * the frames it was visible, a plate below it in 0 to 2 percent. Below, the plate only crosses
+ * the bodies of monsters coming from the lower lanes and now and then the tail of a far label.
+ *
+ * It keeps clear of the HUD: the two bottom corners hold the score and the level, so the plate
+ * never goes lower than the row they stand in, and it is centred, away from both.
+ *
+ * Text longer than the canvas is drawn smaller, in whole steps, because the bitmap font only
+ * stays sharp at integer scales. One that does not fit even at scale 1 is centred, as a long
+ * monster label is.
+ */
+private fun DrawScope.drawReveal(reveal: Reveal, font: PixelFont, unit: Float, fs: Float) {
+    val alpha = (reveal.ttl / REVEAL_FADE).coerceIn(0f, 1f)
+    if (alpha <= 0f) return
+
+    fun textWidth(scale: Float) =
+        max(font.widthPx(reveal.prompt, scale), font.widthPx(reveal.solution, scale))
+    fun plateWidth(scale: Float) = textWidth(scale) + 6f * scale
+
+    // The plate may run from edge to edge: asking for a margin as well would drop a long answer
+    // a whole size on a board where it fits.
+    var scale = fs
+    while (scale > 1f && plateWidth(scale) > size.width) scale -= 1f
+
+    // Vertical rhythm in font pixels: accents reach 3 px above a glyph and ogonki 3 px below it,
+    // so 4 px of padding keep every mark inside the plate. The lines stand 8 px apart: an
+    // ogonek of the prompt and an accent of the answer then still have 2 px between them. With
+    // less, the dot of "ż" in the answer hung right under the prompt and read as its ogonek.
+    val glyph = PixelFont.GLYPH_H * scale
+    val lineGap = 8f * scale
+    val plateW = plateWidth(scale)
+    val plateH = 4f * scale + glyph + lineGap + glyph + 4f * scale
+    val left = clampToCanvas(size.width / 2f - plateW / 2f, plateW, 0f)
+    // Bottom HUD row, same numbers as drawHud: the plate stops above it when the board is so
+    // low that the two would meet.
+    val gap = 2f * fs
+    val hudTop = size.height - unit * 0.030f - unit * 0.048f
+    val top = (size.height * GameEngine.CANNON_Y + unit * 0.058f)
+        .coerceAtMost(hudTop - gap - plateH)
+        .coerceAtLeast(gap)
+
+    drawRect(
+        color = Palette.Ink.copy(alpha = 0.80f * alpha),
+        topLeft = Offset(left, top),
+        size = Size(plateW, plateH),
+    )
+    drawRect(
+        color = Palette.SurfaceHigh.copy(alpha = alpha),
+        topLeft = Offset(left, top),
+        size = Size(plateW, plateH),
+        style = Stroke(width = scale),
+    )
+
+    val outline = Palette.Ink.copy(alpha = alpha)
+    val promptY = top + 4f * scale
+    drawPixelText(
+        font, reveal.prompt,
+        x = size.width / 2f - font.widthPx(reveal.prompt, scale) / 2f,
+        y = promptY,
+        scale = scale,
+        color = Palette.Bone.copy(alpha = alpha),
+        outline = outline,
+    )
+    drawPixelText(
+        font, reveal.solution,
+        x = size.width / 2f - font.widthPx(reveal.solution, scale) / 2f,
+        y = promptY + glyph + lineGap,
+        scale = scale,
+        color = Palette.Gold.copy(alpha = alpha),
+        outline = outline,
+    )
+}
+
+/**
+ * Keeps something [width] wide inside the canvas, [margin] away from both edges. Wider than
+ * the canvas, it is centred instead, so that it runs off both sides evenly.
+ */
+private fun DrawScope.clampToCanvas(x: Float, width: Float, margin: Float): Float = when {
+    width + 2 * margin >= size.width -> (size.width - width) / 2f   // dłuższe niż ekran
+    else -> x.coerceIn(margin, size.width - width - margin)
 }
 
 private fun DrawScope.drawCentredLabel(
@@ -1170,25 +1314,14 @@ private fun DrawScope.drawCentredLabel(
     color: Color,
     outline: Color? = Palette.Ink,
     clampToCanvas: Boolean = false,
-) {
+): Rect {
     val width = font.widthPx(text, scale)
     var x = cx - width / 2f
-    if (clampToCanvas) {
-        val margin = 2f * scale
-        x = when {
-            width + 2 * margin >= size.width -> (size.width - width) / 2f
-            else -> x.coerceIn(margin, size.width - width - margin)
-        }
-    }
-    drawPixelText(
-        font = font,
-        text = text,
-        x = x,
-        y = bottomY - PixelFont.GLYPH_H * scale,
-        scale = scale,
-        color = color,
-        outline = outline,
-    )
+    if (clampToCanvas) x = clampToCanvas(x, width, 2f * scale)
+    val top = bottomY - PixelFont.GLYPH_H * scale
+    drawPixelText(font = font, text = text, x = x, y = top, scale = scale, color = color, outline = outline)
+    // Accents and ogonki reach 3 font pixels above and below the glyph.
+    return Rect(x, top - 3f * scale, x + width, bottomY + 3f * scale)
 }
 
 private fun DrawScope.drawTurret(
@@ -1231,21 +1364,62 @@ private fun DrawScope.drawHud(
     sprites: Sprites,
     font: PixelFont,
     modeLabel: String,
+    /** Where the words of monsters and crates stand in this frame. */
+    labels: List<Rect>,
 ) {
     val pad = unit * 0.030f
     val iconH = unit * 0.048f
     val midY = pad + iconH / 2f
     val textTop = midY - PixelFont.GLYPH_H * fs / 2f
 
-    // lives, top-left — dla >4 zyc zwarty licznik, zeby nie wchodzic pod srodkowe przyciski Wroc/Pauza.
-    if (snap.maxLives <= 4) {
-        for (i in 0 until snap.maxLives) {
-            val sprite = if (i < snap.lives) sprites.heart else sprites.heartEmpty
-            drawSprite(sprite, pad + iconH / 2f + i * (iconH + unit * 0.012f), midY, iconH)
+    // lives, top-left; more than 4 is a compact counter, so it never runs under the Back/Pause
+    // buttons. A calm round takes no lives: hearts that can never empty would only promise
+    // a penalty that does not exist, so they are not drawn at all.
+    var leftEnd = pad
+    if (!snap.calm) {
+        val step = iconH + unit * 0.012f
+        if (snap.maxLives <= 4) {
+            for (i in 0 until snap.maxLives) {
+                val sprite = if (i < snap.lives) sprites.heart else sprites.heartEmpty
+                drawSprite(sprite, pad + iconH / 2f + i * step, midY, iconH)
+            }
+            leftEnd += snap.maxLives * step
+        } else {
+            val count = "${snap.lives}/${snap.maxLives}"
+            drawSprite(sprites.heart, pad + iconH / 2f, midY, iconH)
+            drawPixelText(font, count, pad + step, textTop, fs, Palette.Bone)
+            leftEnd += step + font.widthPx(count, fs)
         }
-    } else {
-        drawSprite(sprites.heart, pad + iconH / 2f, midY, iconH)
-        drawPixelText(font, "${snap.lives}/${snap.maxLives}", pad + iconH + unit * 0.012f, textTop, fs, Palette.Bone)
+    }
+
+    // Progress of a finite round, in the same corner: how many words have had a correct answer
+    // and how many there are. Both numbers are zero unless the round is finite.
+    if (snap.targetsTotal > 0) {
+        val textX = iconH + unit * 0.012f
+        // The widest reading of this round decides the place, so the counter does not move
+        // when 9/12 becomes 10/12.
+        val width = textX + font.widthPx("${snap.targetsTotal}/${snap.targetsTotal}", fs)
+        var x = pad
+        var y = midY
+        if (!snap.calm) {
+            // With hearts on the board the counter stands on their row as long as it ends before
+            // the buttons in the middle; otherwise it goes one row down.
+            val beside = leftEnd + unit * 0.012f
+            if (beside + width <= w / 2f - PAUSE_BUTTON_REACH.toPx()) x = beside
+            else y += iconH + unit * 0.014f
+        } else if (pad + width > w / 2f - PAUSE_BUTTON_REACH.toPx()) {
+            y += iconH + unit * 0.014f
+        }
+        // The counter gives way to a word: digits drawn over a label left neither readable,
+        // and the word is the one the student has to read to answer.
+        val box = Rect(x, y - iconH / 2f, x + width, y + iconH / 2f)
+        if (labels.none { it.overlaps(box) }) {
+            drawSprite(sprites.iconTarget, x + iconH / 2f, y, iconH * 0.8f)
+            drawPixelText(
+                font, "${snap.targetsDone}/${snap.targetsTotal}",
+                x + textX, y - PixelFont.GLYPH_H * fs / 2f, fs, Palette.Bone,
+            )
+        }
     }
 
     var rx = w - pad

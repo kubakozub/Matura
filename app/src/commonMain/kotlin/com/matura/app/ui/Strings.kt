@@ -27,11 +27,11 @@ class Str(val lang: UiLanguage) {
      * Stad prog ok. 28 znakow na wariant — dluzsze haslo wyjdzie poza ekran zamiast sie zawinac.
      */
     val appTagline get() = pick("Słówka na maturę podstawową", "Polish matura vocabulary")
-    val playAnonymously get() = pick("GRAJ ANONIMOWO", "PLAY ANONYMOUSLY")
+    val zacznijGre get() = pick("ZACZYNAMY", "LET'S GO")
     val offlineNote
         get() = pick(
-            "Bez kont i bez logowania — wpisz nazwę i graj. Wyniki zapisują się lokalnie na telefonie.",
-            "No accounts, no sign-in — pick a name and play. Scores are stored locally on your device."
+            "Bez kont i bez logowania. Wpisz nazwę i graj. Postęp i wyniki zostają w Twoim telefonie.",
+            "No accounts, no sign-in. Pick a name and play. Your progress and scores stay on your phone."
         )
     val modeClassic get() = pick("KLASYCZNY", "CLASSIC")
     val modeTrueFalse get() = pick("PRAWDA / FAŁSZ", "TRUE / FALSE")
@@ -184,6 +184,7 @@ class Str(val lang: UiLanguage) {
     )
 
     // ---- Etap 3: trudne slowa i codzienna sesja ----------------------------
+    val playMenuDesc get() = pick("Wybierz dział i tryb, graj o wynik", "Pick a topic and a mode, play for score")
     val hardWordsMenu get() = pick("TRUDNE SŁOWA", "HARD WORDS")
     val hardWordsMenuDesc get() = pick("Słowa, przy których się potykasz", "The words you keep missing")
     val dailyMenu get() = pick("DZISIEJSZE 5 MINUT", "TODAY'S 5 MINUTES")
@@ -379,8 +380,8 @@ class Str(val lang: UiLanguage) {
     val confirmDelete get() = pick("Na pewno?", "Sure?")
     val deleteHint
         get() = pick(
-            "Wbudowanych zestawów nie da się usunąć. Własne kasujesz koszem — dwa razy, żeby nie zrobić tego przypadkiem.",
-            "Built-in sets cannot be removed. Your own go with the bin — twice, so it does not happen by accident."
+            "Wbudowanych zestawów nie da się usunąć. Własne kasujesz koszem: dwa razy, żeby nie zrobić tego przypadkiem.",
+            "Built-in sets cannot be removed. Your own go with the bin: twice, so it does not happen by accident."
         )
     val swapLanguages get() = pick("Zamień strony", "Swap sides")
     val builtIn get() = pick("wbudowany", "built-in")
@@ -402,14 +403,137 @@ class Str(val lang: UiLanguage) {
     )
     val commaHint
         get() = pick(
-            "Kilka tłumaczeń rozdziel przecinkiem — każde będzie zaliczone.",
-            "Separate alternative translations with commas — each one is accepted."
+            "Kilka tłumaczeń rozdziel przecinkiem: każde będzie zaliczone.",
+            "Separate alternative translations with commas, each one is accepted."
         )
     val needTwoEntries
         get() = pick(
             "Zestaw musi mieć przynajmniej jedno wypełnione hasło z tłumaczeniem.",
             "A set needs at least one row with both sides filled in."
         )
+
+    // ---- LISTA ZESTAWOW: wlasne na gorze, katalog tylko do odczytu ----------
+    // Naglowki, przyciski i plakietki rysuje PixelText, wiec trzymaja sie znakow arkusza.
+    val mySets get() = pick("MOJE ZESTAWY", "MY SETS")
+    val noOwnSets get() = pick(
+        "Nie masz jeszcze własnych zestawów. Utwórz pierwszy albo skopiuj któryś z katalogu.",
+        "No sets of your own yet. Create one or copy one from the catalogue.",
+    )
+    val catalogue get() = pick("KATALOG", "CATALOGUE")
+    val catalogueNote get() = pick(
+        "Zestawy z katalogu są tylko do odczytu. Chcesz któryś przerobić? Skopiuj go do swoich: " +
+            "postęp w jego słówkach skopiuje się razem z nim.",
+        "Catalogue sets are read-only. Want to rework one? Copy it to your own sets: " +
+            "your progress on its words is copied with it.",
+    )
+    /** Dzial dla zestawu z katalogu bez tematu w tytule: uczen mogl go zmienic do wersji 0.9.18. */
+    val catalogueOther get() = pick("Pozostałe", "Other")
+    val topicExpanded get() = pick("rozwinięty", "expanded")
+    val topicCollapsed get() = pick("zwinięty", "collapsed")
+    /** Przycisk na karcie zestawu wlasnego. Krotszy niz [editSet], bo obok stoi jeszcze kosz. */
+    val edit get() = pick("Edytuj", "Edit")
+    val copyToMine get() = pick("SKOPIUJ DO MOICH", "COPY TO MINE")
+    val savedPill get() = pick("ZAPISANO", "SAVED")
+    val draftPill get() = pick("SZKIC", "DRAFT")
+    /** Druga linia przycisku "Utworz zestaw", gdy na dysku czeka szkic nowego zestawu. */
+    val unfinishedDraft get() = pick("masz niedokończony szkic", "you have an unfinished draft")
+
+    // ---- EDYTOR ZESTAWU -------------------------------------------------------
+    /** Dopisek do tytulu kopii zestawu z katalogu. Slowo, a nie nawias: font nie ma nawiasow. */
+    val copySuffix get() = pick("kopia", "copy")
+    val copySet get() = pick("Kopia zestawu", "Copy of a set")
+    val copyNote get() = pick(
+        "To kopia zestawu z katalogu. Oryginał zostaje bez zmian. Po zapisaniu kopia trafi do " +
+            "Twoich zestawów razem z postępem w tych słówkach.",
+        "This is a copy of a catalogue set. The original stays as it is. Once saved, the copy " +
+            "lands in your sets together with your progress on these words.",
+    )
+    // Nazwy pol i przyciskow dla czytnika ekranu: pole bez tresci nie ma skad wziac nazwy,
+    // a kosz przy wierszu to sama ikona.
+    val termLanguage get() = pick("Język haseł", "Language of the terms")
+    val definitionLanguage get() = pick("Język tłumaczeń", "Language of the translations")
+    fun termLabel(n: Int) = pick("Hasło $n", "Term $n")
+    fun definitionLabel(n: Int) = pick("Tłumaczenie $n", "Translation $n")
+    fun deleteRow(n: Int) = pick("Usuń wiersz $n", "Delete row $n")
+    fun rowsCount(n: Int): String = "$n " + pick(
+        Podsumowanie.forma(n, FormyLiczby("wiersz", "wiersze", "wierszy")),
+        if (n == 1) "row" else "rows",
+    )
+
+    val unsavedChanges get() = pick("Masz niezapisane zmiany.", "You have unsaved changes.")
+    val discardChanges get() = pick("ODRZUĆ ZMIANY", "DISCARD CHANGES")
+    val backToEditing get() = pick("WRÓĆ DO EDYCJI", "KEEP EDITING")
+
+    /**
+     * Wiersze z jedna strona. [numery] to numery z ekranu, rosnaco. Trzy i wiecej kolejnych
+     * skleja sie w zakres ("4-25"): przy zestawie wpisanym najpierw jedna kolumna komunikat
+     * mialby inaczej dwadziescia liczb.
+     */
+    fun incompleteRows(numery: List<Int>): String {
+        val lista = listaNumerow(numery, pick("i", "and"))
+        return if (numery.size == 1) {
+            pick(
+                "Wiersz $lista ma wypełnioną tylko jedną stronę.",
+                "Row $lista has only one side filled in.",
+            )
+        } else {
+            pick(
+                "Wiersze $lista mają wypełnioną tylko jedną stronę.",
+                "Rows $lista have only one side filled in.",
+            )
+        } + " " + pick(
+            "Do zestawu trafiają tylko wiersze z hasłem i tłumaczeniem.",
+            "Only rows with both a term and a translation go into the set.",
+        )
+    }
+    private fun listaNumerow(numery: List<Int>, spojnik: String): String {
+        val kawalki = ArrayList<String>()
+        var i = 0
+        while (i < numery.size) {
+            var j = i
+            while (j + 1 < numery.size && numery[j + 1] == numery[j] + 1) j++
+            if (j - i >= 2) {
+                kawalki.add("${numery[i]}-${numery[j]}")
+            } else {
+                for (k in i..j) kawalki.add("${numery[k]}")
+            }
+            i = j + 1
+        }
+        if (kawalki.size < 2) return kawalki.joinToString()
+        return kawalki.dropLast(1).joinToString() + " $spojnik " + kawalki.last()
+    }
+    val fillInRows get() = pick("UZUPEŁNIĘ", "I'LL FILL THEM IN")
+    /** Liczba stoi w napisie, zeby uczen widzial, ile wierszy odpadnie, zanim dotknie przycisku. */
+    fun saveWithoutRows(n: Int) = pick(
+        if (n == 1) "ZAPISZ BEZ TEGO WIERSZA" else "ZAPISZ BEZ NICH: $n",
+        if (n == 1) "SAVE WITHOUT THAT ROW" else "SAVE WITHOUT THEM: $n",
+    )
+    val missingTerm get() = pick("brakuje hasła", "term missing")
+    val missingDefinition get() = pick("brakuje tłumaczenia", "translation missing")
+
+    /**
+     * Zapis zestawu sie nie udal i edytor zostaje otwarty. Ogolny [saveFailed] mowi "ostatnia
+     * zmiana moze nie przetrwac", a tu byloby to nieprawda w obie strony: zestawu na dysku nie
+     * ma wcale, za to wpisane wiersze nigdzie nie zniknely.
+     */
+    val setNotSaved get() = pick(
+        "Nie udało się zapisać zestawu na telefonie. Zestaw NIE jest zapisany, ale Twoje wiersze " +
+            "nadal tu są. Sprawdź wolne miejsce i spróbuj jeszcze raz.",
+        "Could not save the set on this device. The set is NOT saved, but your rows are still " +
+            "here. Check free space and try again.",
+    )
+
+    val draftFound get() = pick(
+        "Znaleziono niedokończony szkic z ostatniego razu.",
+        "Found an unfinished draft from last time.",
+    )
+    fun draftSummary(tytul: String, wiersze: Int) =
+        tytul.ifBlank { untitledSet } + ": " + rowsCount(wiersze)
+    val restoreDraft get() = pick("PRZYWRÓĆ", "RESTORE")
+    val discardDraft get() = pick("ODRZUĆ", "DISCARD")
+
+    fun rowDeleted(n: Int) = pick("Usunięto wiersz $n.", "Row $n deleted.")
+    val undo get() = pick("COFNIJ", "UNDO")
 
     val sound get() = pick("Dźwięk", "Sound")
     val lives get() = pick("Życia", "Lives")
@@ -428,9 +552,9 @@ class Str(val lang: UiLanguage) {
     val speedNote
         get() = pick(
             "Tempo ustawia szybkość potworków. Na WOLNO masz więcej czasu na wpisanie " +
-                "dłuższych haseł — punkty liczą się tak samo.",
+                "dłuższych haseł: punkty liczą się tak samo.",
             "Speed sets how fast monsters walk. On SLOW you get more time for longer " +
-                "answers — scoring is unchanged."
+                "answers: scoring is unchanged."
         )
     val language get() = pick("Język", "Language")
     val direction get() = pick("Kierunek tłumaczenia", "Translation direction")
@@ -460,13 +584,32 @@ class Str(val lang: UiLanguage) {
     val score get() = pick("Punkty", "Score")
     val level get() = pick("Poziom", "Level")
     val gameOver get() = pick("KONIEC GRY", "GAME OVER")
+
+    /** Przegrana runda, ktora pobila rekord: ten sam moment, ale to nie porazka. */
+    val roundOver get() = pick("KONIEC RUNDY", "ROUND OVER")
+    /** Tytul ekranu wyniku, gdy runda skonczona zamknela sie sama: kazde slowo ma odpowiedz. */
+    val roundComplete get() = pick("RUNDA UKOŃCZONA", "ROUND COMPLETE")
     val playAgain get() = pick("JESZCZE RAZ", "PLAY AGAIN")
     val toMenu get() = pick("DO MENU", "TO MENU")
+    /** Glowny przycisk ekranu wyniku, gdy runda jest krokiem czegos wiekszego (sesja, trudne slowa). */
+    val next get() = pick("DALEJ", "NEXT")
+
+    // ---- EKRAN WYNIKU: slowa, ktore doszly do dziala --------------------------
+    // Naglowek rysuje czcionka pikselowa, wiec bez nawiasow i cudzyslowow; wiersze listy i
+    // zdanie o pustej liscie ida zwyklym Text.
+    val toReview get() = pick("DO POWTÓRKI", "TO REVIEW")
+    /** Jedna linia takze na telefonie 320 dp (13 sp), stad zdanie bez zadnych dopowiedzen. */
+    val nothingMissed get() = pick(
+        "Żadne słowo nie doszło do działka.",
+        "No word reached the cannon.",
+    )
+    /** Licznik przy slowie przepuszczonym wiecej niz raz, dla czytnika ekranu (na ekranie stoi "×2"). */
+    fun missedTimes(n: Int): String = pick("$n razy", "$n times")
     val pause get() = pick("Pauza", "Pause")
     val resume get() = pick("Wróć do gry", "Resume")
     val killsLabel get() = pick("Pokonane", "Defeated")
     val bestStreakLabel get() = pick("Najdłuższa seria", "Best streak")
-    val noScores get() = pick("Brak wyników — zagraj pierwszą grę.", "No scores yet — play your first game.")
+    val noScores get() = pick("Brak wyników: zagraj pierwszą grę.", "No scores yet: play your first game.")
     val gamesPlayed get() = pick("Rozegrane gry", "Games played")
     val totalKills get() = pick("Łącznie pokonanych", "Total defeated")
     val bestScore get() = pick("Najlepszy wynik", "Best score")
@@ -479,14 +622,8 @@ class Str(val lang: UiLanguage) {
         )
     val topSet get() = pick("Najpopularniejszy zestaw", "Most played set")
     val bestRuns get() = pick("Najlepsze gry", "Best games")
-    val roundComplete get() = pick("RUNDA UKOŃCZONA", "ROUND COMPLETE")
 
     // ---- Etykiety dostepnosci edytora zestawow (TalkBack / VoiceOver) -------
-    fun rowTermLabel(nr: Int): String = pick("Hasło w wierszu $nr", "Term in row $nr")
-    fun rowDefinitionLabel(nr: Int): String = pick("Tłumaczenie w wierszu $nr", "Definition in row $nr")
-    fun deleteRowLabel(nr: Int): String = pick("Usuń wiersz $nr", "Delete row $nr")
-    val termLanguageLabel get() = pick("Język haseł", "Term language")
-    val definitionLanguageLabel get() = pick("Język tłumaczeń", "Definition language")
 
     val iosDiagnosticsUnavailable
         get() = pick(
@@ -620,7 +757,7 @@ private fun punktAudioEn(testMikrofonuOsiagalny: Boolean): String =
 
 private val POLITYKA_PL_GLOWA = """
 MATURA — słówka angielskie · polityka prywatności
-Ostatnia aktualizacja: 16 września 2026
+Ostatnia aktualizacja: 24 grudnia 2026
 
 W SKRÓCIE
 Gra działa na Twoim urządzeniu. Nie ma kont, logowania, reklam ani śledzenia. Aplikacja nie ma uprawnienia dostępu do internetu, więc sama nie może niczego wysłać.
@@ -631,8 +768,14 @@ CO ZAPISUJEMY (tylko na urządzeniu)
 • ustawienia (życia, tempo, kierunek tłumaczenia, język, dźwięk, klawiatura),
 • zestawy słówek, które sam(a) dodasz,
 • postęp nauki (które słowa znasz i kiedy wracają do powtórki),
+• punkty nauki (XP), cel dnia, serię dni, liczbę dni nauki i zdobyte odznaki (same liczby i nazwy odznak, bez listy odpowiedzi),
+• datę matury ustawioną w opcjach,
+• niedokończony zestaw słówek z edytora, żeby nie zginął, gdy wyjdziesz bez zapisywania,
 • przerwaną sesję „Dzisiejsze 5 minut”, żeby dało się ją wznowić.
 Te dane leżą w pamięci aplikacji i znikają po jej odinstalowaniu. Nie mamy do nich dostępu.
+
+UDOSTĘPNIANIE
+Przycisk UDOSTĘPNIJ przekazuje wybranej przez Ciebie aplikacji sam tekst wyniku, bez nazwy gracza. Wysyła go tamta aplikacja, nie gra.
 
 DŹWIĘK I WYMOWA
 Efekty gry to proste tony liczone na urządzeniu. Wymowa haseł pochodzi z nagrań dołączonych do aplikacji — nic nie jest pobierane z sieci. Hasła, których w tych nagraniach nie ma (na przykład z Twoich własnych zestawów), czyta lektor systemowy telefonu: dostaje on sam tekst hasła i to on decyduje, jak go wypowie.
@@ -658,7 +801,7 @@ kuba1k@gmail.com · https://matura.uk/polityka-prywatnosci
 
 private val POLITYKA_EN_GLOWA = """
 MATURA — English vocabulary · privacy policy
-Last updated: 16 September 2026
+Last updated: 24 December 2026
 
 IN SHORT
 The game runs on your device. No accounts, no sign-in, no ads, no tracking. The app has no internet permission, so it cannot send anything anywhere by itself.
@@ -669,8 +812,14 @@ WHAT IS STORED (on the device only)
 • settings (lives, speed, translation direction, language, sound, keyboard),
 • word sets you add yourself,
 • learning progress (which words you know and when they come back for review),
+• study points (XP), the daily goal, the day streak, the number of study days and earned badges (numbers and badge names only, no list of answers),
+• the exam date set in options,
+• an unfinished word set from the editor, so that it is not lost when you leave without saving,
 • an interrupted “Today's 5 minutes” session, so that it can be resumed.
 This data lives in the app storage and is removed when you uninstall the app. We have no access to it.
+
+SHARING
+The SHARE button hands the app you choose the result text only, without your player name. That app sends it, not the game.
 
 SOUND AND PRONUNCIATION
 Game effects are simple tones computed on the device. Word pronunciation comes from recordings bundled with the app — nothing is downloaded. Words that are not in those recordings (for example from your own sets) are read out by your phone's system text-to-speech: it receives the word itself and decides how to say it.

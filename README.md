@@ -11,20 +11,20 @@
 
 Gra do nauki angielskiego słownictwa maturalnego w Kotlin Multiplatform i Compose Multiplatform (`1.7.3`): wspólny kod dla **Androida** i **iOS** ([`docs/IOS.md`](docs/IOS.md)).
 
-**Wersja 0.9.19** · 102 zestawy · 2084 hasła · 1955 nagrań wymowy · 14 działów matury podstawowej
+**Wersja 0.10.0** · 102 zestawy · 2084 hasła · 1958 nagrań wymowy · 14 działów matury podstawowej
 
 > Aplikacja nazywała się wcześniej **Verbume**. Zmieniła się nazwa i identyfikator
 > pakietu (`com.verbume.app` → `com.matura.app`); mechanika, słownictwo i grafika
 > zostały rozwinięte o system powtórek SRS, 4 tryby rozgrywki, wymowę i wsparcie iOS.
 
-## Co nowego w 0.9.19
+## Co nowego w 0.10.0
 
-- **Kotlin Multiplatform + iOS (`MaturaKit`).** Cała logika gry, system powtórek SRS, zapis i wszystkie ekrany Compose działają ze wspólnego kodu (`commonMain`) na Androidzie i iOS (`iosArm64` / `iosSimulatorArm64`).
-- **Podsumowanie nauki po każdej rundzie i krótka poprawka.** Ekrany końca gry wszystkich czterech trybów wyświetlają blok `PodsumowanieRundy` (przećwiczone hasła, nowe słowa, termin najbliższej powtórki, pasek postępu działu) oraz przycisk **POPRAW** uruchamiający krótką rundę z maksymalnie 5 słowami, przy których uczeń się potknął.
-- **Domknięta sesja „Dzisiejsze 5 minut”.** Krok 1 (*Powtórka*) i krok 2 (*Gra*) prowadzą dokładnie to samo słownictwo do ustalonego celu trafień (`RUNDA UKOŃCZONA`), automatycznie przesuwają stan sesji i wracają na ekran sesji.
-- **Podłączony zapasowy głos offline (`-Pvosk=true`).** W wariancie z modelami Vosk `GlosZapasowy` płynnie przełącza nasłuch na `VoskVoiceInput` z zamkniętą gramatyką bieżącej planszy, gdy na urządzeniu brak usługi mowy albo silnik systemowy milczy.
-- **Wydajność, dostępność i R8.** Kafelkowane tło planszy i dekodowane bitmapy są buforowane w pamięci, ruch potworków 60/120 Hz nie rekomponuje klawiatury, zapis prób idzie w kolejce w tle bez blokowania klatki, a wydanie release jest minifikowane przez R8 (`~9 MB`). Wszystkie przyciski i pola edytora spełniają wymóg celów dotyku `>= 48 × 48 dp` (WCAG 2.5.5) i pełnych etykiet TalkBack/VoiceOver.
-- **Układ poziomy na telefonach, składanych i tabletach.** Wszystkie cztery tryby i ekrany końcowe obsługują układ dwukolumnowy w orientacji poziomej.
+- **Nauka daje punkty (XP), etapy i odznaki.** XP rosną za słowa wpisane albo wypowiedziane z pamięci i zaliczone w terminie, a w trybach wyboru po trochu za pierwsze spotkanie ze słowem (do 5 słów dziennie), więc nie da się ich nabić powtarzaniem jednej rundy. Do tego cel dnia, seria dni z zapasem dni wolnych, 13 etapów od *Deklaracji złożonej* do *Wakacji* i profil z zasadami (`learn/Nagrody.kt`, `learn/Odznaki.kt`).
+- **Menu dla maturzysty.** Odliczanie do matury z datą do ustawienia w opcjach, jeden duży przycisk dnia, paski postępu przy działach, na telefonie poziomo dwie kolumny.
+- **Koniec rundy mówi, co dalej.** Rekord, zdobyte punkty, brakujące XP do celu, słowa do poprawki, runda pięciu nowych słów i udostępnienie wyniku (bez nazwy gracza).
+- **Edytor zestawów.** Szkic przeżywa wyjście z edytora, usunięty wiersz da się cofnąć, a zestaw z katalogu otwiera się jako kopia razem z postępem.
+- **Głos.** Rozpoznane słowo porównujemy z całym zestawem, a plansza czeka, aż odpowiesz na pytanie o mikrofon.
+- **Słownik.** Ponad 40 poprawionych tłumaczeń (np. *boring*, *brunch*, *parking garage*, *dizziness*); postęp poprawionych słów zostaje.
 
 ## Co jest zaimplementowane
 
@@ -37,10 +37,10 @@ Gra do nauki angielskiego słownictwa maturalnego w Kotlin Multiplatform i Compo
 | **WIELOKROTNY WYBÓR** | 4 kafle (1 poprawny + 3 gwarantowanie rozłączne dystraktory), priorytet słów zaległych z SRS |
 | **NA CZAS (TIME ATTACK)** | Budżet 60/90/120 s zależny od tempa, bonus `+2 s` za trafienie, kara `-3 s` / `-5 s`, klawiatura gry lub systemowa |
 | **DZISIEJSZE 5 MINUT** | Codzienna trasa powtórek Leitnera (`learn/Srs.kt`, `learn/Sesja.kt`) z możliwością przerwania i wznowienia |
-| **TRUDNE SŁOWA + wymowa** | Lista słów z pomyłkami lub po terminie, 1955 nagrań `.ogg` w pakiecie + fallback do systemowego TTS (`en-GB` / `en-US`) |
+| **TRUDNE SŁOWA + wymowa** | Lista słów z pomyłkami lub po terminie, 1958 nagrań `.ogg` w pakiecie + fallback do systemowego TTS (`en-GB` / `en-US`) |
 | **Tryb głosowy** | Drabinka silników systemowych + okno dyktowania + klawiatura telefonu (oraz offline Vosk z `-Pvosk=true`); `SFSpeechRecognizer` na iOS |
-| **ZESTAWY i edytor** | 102 wbudowane zestawy (2084 hasła w 14 działach CKE) + tworzenie, edycja, zamiana stron i dwukrokowe usuwanie własnych zestawów |
-| **OPCJE, WYNIKI, OSIĄGNIĘCIA** | Życia `1–9`, tempo (`WOLNO` / `NORMALNIE` / `SZYBKO`), kierunek (`hasło → tłumaczenie`, `tłumaczenie → hasło`, `losowo`), 3 motywy tła, język `PL/EN`, 8 osiągnięć, osobne rankingi per tryb |
+| **ZESTAWY i edytor** | 102 wbudowane zestawy (2084 hasła w 14 działach CKE) + tworzenie, edycja ze szkicem i cofaniem, kopia zestawu z katalogu, zamiana stron i dwukrokowe usuwanie własnych zestawów |
+| **OPCJE, WYNIKI, OSIĄGNIĘCIA** | Życia `1–9`, tempo (`WOLNO` / `NORMALNIE` / `SZYBKO`), kierunek (`hasło → tłumaczenie`, `tłumaczenie → hasło`, `losowo`), 3 motywy tła, język `PL/EN`, cel dnia i data matury, odznaki za naukę, osobne rankingi per tryb |
 
 ### Dopasowywanie odpowiedzi
 
@@ -89,6 +89,7 @@ app/src/commonMain/kotlin/com/matura/app/     kod wspólny Androida i iOS
   game/VoiceMatch.kt         dopasowanie rozpoznanej mowy do słów na planszy
   learn/Srs.kt               pudełka Leitnera, sufity rozpoznania i terminy powtórek
   learn/Sesja.kt             codzienna trasa „Dzisiejsze 5 minut”
+  learn/Nagrody.kt           XP, etapy, cel dnia, seria i odznaki (Odznaki.kt)
   learn/Trudne.kt            dobór trudnych słów do poprawki
   learn/Podsumowanie.kt      statystyki nauki po rundzie i postęp działu
   learn/EntryId.kt           trwała tożsamość wpisu liczona własnym SHA-256 (Sha256.kt)
@@ -103,6 +104,7 @@ app/src/commonMain/kotlin/com/matura/app/     kod wspólny Androida i iOS
   ui/VoicePolicy.kt          wybór ścieżki głosu — czysta logika bez systemu
   ui/Keyboard.kt             klawiatura ekranowa z pełnymi opisami dostępności
   ui/Screens.kt              start, menu, zestawy, edytor, opcje, osiągnięcia, wyniki
+  ui/Grywalizacja.kt         karta gracza, nagroda po rundzie, profil z odznakami
   ui/Common.kt               wspólne komponenty (ScreenScaffold, przyciski >= 48 dp)
   ui/Sprites.kt              rejestr 155 grafik pixel-art i cache kafelkowanego tła
   ui/PixelFont.kt            renderer fontu bitmapowego font_8x8

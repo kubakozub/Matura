@@ -20,8 +20,8 @@ configFiles:
 settings:
   base:
     # Wersja jak na Androidzie (app/build.gradle.kts: versionName / versionCode).
-    MARKETING_VERSION: "0.9.19"
-    CURRENT_PROJECT_VERSION: "36"
+    MARKETING_VERSION: "0.10.0"
+    CURRENT_PROJECT_VERSION: "37"
 
 targets:
   Matura:

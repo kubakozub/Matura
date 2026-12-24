@@ -117,6 +117,21 @@ actual fun EkranTestuMowy(str: Str, onBack: () -> Unit) = VoiceTestScreen(str = 
 actual fun EkranTestuMikrofonu(str: Str, onBack: () -> Unit) = RawMicTestScreen(str = str, onBack = onBack)
 
 @Composable
+actual fun rememberUdostepnij(): (String) -> Unit {
+    val kontekst by rememberUpdatedState(LocalContext.current)
+    return remember {
+        { tekst ->
+            runCatching {
+                val wyslij = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, tekst)
+                kontekst.startActivity(
+                    Intent.createChooser(wyslij, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+            }
+        }
+    }
+}
+
+@Composable
 actual fun rememberOtworzAdres(): (String) -> Unit {
     val kontekst by rememberUpdatedState(LocalContext.current)
     return remember {

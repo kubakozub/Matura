@@ -221,7 +221,8 @@ class PostepIntegracjaTest {
     ): Boolean = repo.recordAttempt(
         proba(entryId = entryId, outcome = outcome, id = znacznik),
         poludnie(DZIS),
-    ) { stan -> Sesja.zaliczOdpowiedz(stan, plan, entryId, outcome) }
+        { stan -> Sesja.zaliczOdpowiedz(stan, plan, entryId, outcome) },
+    )
 
     @Test
     fun `dzienna sesja notuje odpowiedzi z rundy - pasek i podsumowanie zgadzaja sie z praca ucznia`() {

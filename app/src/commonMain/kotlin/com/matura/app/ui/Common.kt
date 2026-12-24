@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.matura.app.learn.PostepDzialu
 
 /**
  * Everything is square-edged and hard-bordered so it sits with the pixel art.
@@ -85,6 +86,9 @@ fun MenuButton(
     trailing: String? = null,
     icon: ImageBitmap? = null,
     trailingIcon: ImageBitmap? = null,
+    /** Pasek postepu nauki pod podpisem i to samo slowami; kolory nie sa jedynym nosnikiem. */
+    postep: PostepDzialu? = null,
+    podpisPostepu: String? = null,
     onClick: () -> Unit,
 ) {
     val ink = if (enabled) Palette.Bone else Palette.Dim
@@ -111,6 +115,14 @@ fun MenuButton(
                 if (subtitle != null) {
                     Spacer(Modifier.height(4.dp))
                     Text(subtitle, color = Palette.Muted, fontSize = 12.sp, lineHeight = 16.sp)
+                }
+                if (postep != null) {
+                    Spacer(Modifier.height(7.dp))
+                    PasekDzialu(postep, wysokosc = 8.dp)
+                    if (podpisPostepu != null) {
+                        Spacer(Modifier.height(4.dp))
+                        Text(podpisPostepu, color = Palette.Muted, fontSize = 11.sp, lineHeight = 15.sp)
+                    }
                 }
             }
             if (trailingIcon != null) {
